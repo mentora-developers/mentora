@@ -75,12 +75,6 @@ refuses, the row is removed and the send units given back; when Gmail may have
 sent it anyway (the answer was lost, or Gmail failed while answering), all are
 kept, so a retry cannot send a second first email.
 
-A find or a named draft opened from a day's Quest task carries
-quest_task_id. It is checked (app/nodes/quest/links.py: an open task of this
-student, set for Beaker) and stored on the find and on every card drafted from
-it, so the Quest page can pre-fill the check-in; a bad one is ignored, never
-refused.
-
 Events for the page's checklist go through `emit`. Everything a request can be
 refused for is checked before the first event, so the router can still answer
 those with a plain HTTP error; after it, every outcome is a final event.
@@ -109,9 +103,7 @@ from app.nodes.agents.outreach import research, voices
 from app.nodes.agents.outreach.draft import DraftFailed
 from app.nodes.agents.outreach.research import Emit, progress_line
 from app.nodes.agents.registry import get_agent
-from app.nodes.quest import links
-from app.nodes.quest.common import student_context
-from app.nodes.quest.schedule import valid_zone
+from app.nodes.common import student_context, valid_zone
 
 logger = logging.getLogger(__name__)
 
@@ -328,8 +320,8 @@ def _limit(kind: str) -> int:
 
 def _resolve_tz(user_id: str, hint: Optional[str]) -> Optional[str]:
     """The student's zone, for the dates they see (a follow-up's due day): the
-    stored one wins, and the browser's is saved the first time we see one (as
-    Quest does). Budgets never use it (they count in UTC). None means UTC."""
+    stored one wins, and the browser's is saved the first time we see one.
+    Budgets never use it (they count in UTC). None means UTC."""
     try:
         stored = usage.student_tz(user_id)
     except Exception as exc:                        # a date is not worth a 500 after a paid draft
@@ -822,14 +814,6 @@ def _picks(body: dict, candidates: list, drafted: set[int]) -> list[tuple[int, s
     return out
 
 
-async def _quest_task(user_id: str, body: dict) -> Optional[str]:
-    """The request's quest_task_id when it names an open Beaker task of this
-    student, else None (silently: a stale link never stops a draft)."""
-    if not body.get("quest_task_id"):
-        return None
-    return await asyncio.to_thread(links.valid_quest_task, user_id, body.get("quest_task_id"), "beaker")
-
-
 def _person(raw) -> dict:
     raw = raw if isinstance(raw, dict) else {}
     name = _clip(raw.get("name"), 120)
@@ -890,9 +874,6 @@ def _card_fields(found: dict, choice: dict, why: str) -> dict:
         "why": _clip(why, 600),
         "sources": found.get("sources") if isinstance(found.get("sources"), list) else [],
         "research": found,
-        # Only when the request came from a Quest task, so a plain draft
-        # inserts exactly the columns it always has.
-        **({"quest_task_id": choice["quest_task_id"]} if choice.get("quest_task_id") else {}),
     }
 
 
@@ -989,8 +970,6 @@ def _deliver(user_id: str, try_id: str, card: Optional[dict], new_card: dict, dr
     saved = None
     if card:
         patch = dict(draft_only)
-        if new_card.get("quest_task_id") and not card.get("quest_task_id"):
-            patch["quest_task_id"] = new_card["quest_task_id"]
         if card.get("stage") == "to_contact":
             patch["stage"] = "drafted"
             patch["position"] = _top_position(user_id, "drafted")
@@ -1085,8 +1064,7 @@ async def _research_and_draft(user_id: str, try_row: dict, target: dict, choice:
                         emit=emit)
 
 
-async def _answer(user_id: str, try_row: dict, body: dict, emit: Emit,
-                  quest_task: Optional[str] = None) -> dict:
+async def _answer(user_id: str, try_row: dict, body: dict, emit: Emit) -> dict:
     """Beaker asked its one question (only tries from before pass 1 have one);
     draft from the research saved on the card, with the student's answer. No
     search, no charge."""
@@ -1104,8 +1082,6 @@ async def _answer(user_id: str, try_row: dict, body: dict, emit: Emit,
         "voice": card.get("voice") if voices.valid_voice(card.get("voice")) else voices.DEFAULT_VOICE,
         "length": card.get("length") if voices.valid_length(card.get("length")) else voices.DEFAULT_LENGTH,
         "student_note": card.get("student_note") or "",
-        # The request's Quest task, else the one the question's card already carries.
-        "quest_task_id": quest_task or card.get("quest_task_id"),
     }
     try:
         record_text, record = await _record(user_id, emit)
@@ -1127,7 +1103,6 @@ async def draft(user_id: str, body: dict, emit: Emit) -> dict:
         if body.get("try_id") in (None, ""):
             choice = _choices(body)
             target = _person(body.get("person"))
-            choice["quest_task_id"] = await _quest_task(user_id, body)
             await _spend_draft(user_id)
             try_row = await _new_try(user_id, mode="person", goal="")
             return await _in_time(user_id, try_row["id"], _research_and_draft(
@@ -1140,7 +1115,7 @@ async def draft(user_id: str, body: dict, emit: Emit) -> dict:
                 raise AgentError(409, "card_deleted", "That card was deleted, so Beaker cannot finish this one."
                                  + (GAVE_BACK["draft"] if closed["refunded"] else ""))
             return await _in_time(user_id, try_row["id"],
-                                  _answer(user_id, try_row, body, emit, await _quest_task(user_id, body)))
+                                  _answer(user_id, try_row, body, emit))
 
         # A pick from the look-alikes of the name the student typed. Its page
         # came from a search for that name, but the name is the student's, so
@@ -1155,7 +1130,6 @@ async def draft(user_id: str, body: dict, emit: Emit) -> dict:
                   "url": picked.get("source_url") if isinstance(picked.get("source_url"), str) else ""}
         if not target["name"]:
             raise AgentError(422, "bad_candidate", "Pick one of the people on the list.")
-        choice["quest_task_id"] = await _quest_task(user_id, body)
         return await _in_time(user_id, try_row["id"], _research_and_draft(
             user_id, try_row, target, choice, why=picked.get("why") or "", emit=emit, may_be_ambiguous=False))
 
@@ -1183,13 +1157,13 @@ def _exclusions(user_id: str) -> dict:
     return {"names": names, "emails": _sent_keys(user_id)}
 
 
-async def _new_find(user_id: str, goal: str, hint: Optional[str], quest_task: Optional[str]) -> dict:
+async def _new_find(user_id: str, goal: str, hint: Optional[str]) -> dict:
     """The ledger row for a find just spent. If it cannot be written the find
     goes straight back: nothing was searched with it."""
     def insert():
         return _first(_sb().from_("outreach_finds").insert({
             "user_id": user_id, "status": "searching", "goal": goal, "purpose_hint": hint, "candidates": [],
-            "updated_at": _iso_now(), **({"quest_task_id": quest_task} if quest_task else {}),
+            "updated_at": _iso_now(),
         }).execute().data or [])
     try:
         row = await asyncio.to_thread(insert)
@@ -1313,11 +1287,10 @@ async def find(user_id: str, body: dict, emit: Emit) -> dict:
     goal = _goal(body)
     with _busy(user_id):
         await asyncio.to_thread(_sweep_finds, user_id)
-        quest_task = await _quest_task(user_id, body)
         if not await _spend(user_id, "find"):
             raise AgentError(429, "NO_FINDS", NO_FINDS)
         hint = body.get("purpose") if voices.valid_purpose(body.get("purpose")) else None
-        row = await _new_find(user_id, goal, hint, quest_task)
+        row = await _new_find(user_id, goal, hint)
         try:
             return await _search(user_id, row, body, emit)
         except asyncio.CancelledError:
@@ -1447,8 +1420,6 @@ async def draft_batch(user_id: str, find_id, body: dict, emit: Emit) -> dict:
         if not started:
             await asyncio.to_thread(_refund_drafts, user_id, len(picks))
             raise AgentError(500, "server_error", SERVER_ERROR)
-        # Every card carries the find's Quest task, checked when the find was made.
-        choice["quest_task_id"] = started.get("quest_task_id")
         return await _Batch(user_id, started, picks, choice, emit).run()
 
 

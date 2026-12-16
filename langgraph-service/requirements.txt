@@ -17,7 +17,7 @@ python-multipart>=0.0.9
 pypdf>=4.2.0
 python-docx>=1.1.0
 posthog>=3.0.0
-# Quest works out each student's "today" from their IANA time zone. zoneinfo
+# Chat, Beaker and Talon work out each student's "today" from their IANA time zone. zoneinfo
 # reads the system zone database, and falls back to this package when a slim
 # server image has none.
 tzdata>=2024.1

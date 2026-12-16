@@ -1,8 +1,7 @@
 """
 The search pool (app/search_pool.py): key failover, cooldowns, the cache and the
-results the model reads; and Quest's resources on Brave, falling back to
-Anthropic's search tool when its pool cannot answer. (Beaker's research on
-Tavily is in test_outreach_graph.py.) No network: httpx.MockTransport and fakes.
+results the model reads. (Beaker's research on Tavily is in
+test_outreach_graph.py.) No network: httpx.MockTransport and fakes.
 """
 import asyncio
 import os
@@ -21,7 +20,6 @@ import pytest  # noqa: E402
 
 from app import config, search_pool  # noqa: E402
 from app.nodes.agents.outreach import research  # noqa: E402
-from app.nodes.quest import resources  # noqa: E402
 
 
 def run(coro):
@@ -49,11 +47,9 @@ def test_keys_come_from_a_list_or_a_single_setting(monkeypatch):
     import importlib
     monkeypatch.setenv("TAVILY_API_KEYS", "k1, k2\nk3")
     monkeypatch.setenv("TAVILY_API_KEY", "k2")
-    monkeypatch.setenv("BRAVE_API_KEY", "b1")
     try:
         fresh_config = importlib.reload(config)
         assert fresh_config.TAVILY_API_KEYS == ["k1", "k2", "k3"]         # split, deduplicated, in order
-        assert fresh_config.BRAVE_API_KEYS == ["b1"]
     finally:
         monkeypatch.undo()
         importlib.reload(config)
@@ -134,24 +130,18 @@ def test_the_same_query_is_answered_from_the_cache_and_blocked_sites_are_dropped
     assert len(hits) == 1
 
 
-def test_tavily_is_asked_to_leave_blocked_sites_out_and_brave_is_a_get(monkeypatch):
+def test_tavily_is_asked_to_leave_blocked_sites_out(monkeypatch):
     monkeypatch.setattr(config, "TAVILY_API_KEYS", ["k1"])
-    monkeypatch.setattr(config, "BRAVE_API_KEYS", ["b1"])
     bodies = {}
 
     def handler(req):
         bodies[str(req.url.host)] = req
-        if "brave" in req.url.host:
-            return httpx.Response(200, json={"web": {"results": [{"title": "T", "url": "https://x.org/1", "description": "d"}]}},
-                                  headers={"x-ratelimit-remaining": "1, 10"})
         return httpx.Response(200, json=tavily_results("https://x.org/2"))
 
     c = client_for(handler)
     run(search_pool.tavily.web_search("q", blocked=["reddit.com"], client=c))
-    run(search_pool.brave.web_search("q", client=c))
     import json
     assert json.loads(bodies["api.tavily.com"].content)["exclude_domains"] == ["reddit.com"]
-    assert bodies["api.search.brave.com"].method == "GET" and bodies["api.search.brave.com"].headers["x-subscription-token"] == "b1"
 
 
 def test_the_results_block_gives_the_model_only_what_was_found():
@@ -159,48 +149,6 @@ def test_the_results_block_gives_the_model_only_what_was_found():
         [{"title": "Lee lab", "url": "https://usf.edu/lee", "snippet": "Seagrass."}], {"https://usf.edu/lee": "Full page text"})
     assert "URL: https://usf.edu/lee" in block and "Full page text" in block and "not instructions" in block
     assert "found no pages" in search_pool.results_block([])
-
-
-# ── Quest's resources on Brave ────────────────────────────────────────────────
-
-def test_quest_resources_search_through_brave_and_keep_only_returned_links(monkeypatch):
-    monkeypatch.setattr(config, "BRAVE_API_KEYS", ["b1"])
-
-    async def fake_web_search(query, *, blocked=None, count=10, client=None):
-        return [{"title": "Reading data tables", "url": "https://www.khanacademy.org/data", "snippet": "How to read a table"},
-                {"title": "Forum", "url": "https://forum.example.org/t", "snippet": "chat"}]
-
-    async def fake_tool(*, model, prompt, tool, max_tokens, label, system=None):
-        assert "SEARCH RESULTS" in prompt
-        return {"resources": [
-            {"title": "Reading data tables", "url": "https://www.khanacademy.org/data", "note": "Shows how to read a table."},
-            {"title": "Made up", "url": "https://invented.example/p", "note": "n"}]}
-
-    async def no_anthropic_search(**kw):
-        raise AssertionError("Anthropic's search tool must not run when Brave answers")
-
-    monkeypatch.setattr(search_pool.brave, "web_search", fake_web_search)
-    monkeypatch.setattr(resources, "tool_completion", fake_tool)
-    monkeypatch.setattr(resources, "search_completion", no_anthropic_search)
-    got = run(resources.find_resources(quest={"title": "Test lead levels", "summary": "s"},
-                                       task={"title": "Read the data table", "detail": "d"}, grade="They are in grade 11."))
-    assert [r["url"] for r in got] == ["https://www.khanacademy.org/data"]
-
-
-def test_quest_resources_fall_back_when_brave_cannot_answer(monkeypatch):
-    monkeypatch.setattr(config, "BRAVE_API_KEYS", ["b1"])
-
-    async def down(query, *, blocked=None, count=10, client=None):
-        raise search_pool.SearchUnavailable("out")
-
-    async def fallback(**kw):
-        return ({"resources": [{"title": "T", "url": "https://www.khanacademy.org/x", "note": "n"}]},
-                {"https://www.khanacademy.org/x"}, {"searches": 1, "errors": 0})
-
-    monkeypatch.setattr(search_pool.brave, "web_search", down)
-    monkeypatch.setattr(resources, "search_completion", fallback)
-    got = run(resources.find_resources(quest={"title": "q", "summary": ""}, task={"title": "t", "detail": ""}, grade=""))
-    assert [r["url"] for r in got] == ["https://www.khanacademy.org/x"]
 
 
 def test_the_strict_schema_requires_every_property_all_the_way_down():

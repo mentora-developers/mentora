@@ -545,8 +545,8 @@ function SearchResult({ school, stats, counts, onList, adding, onAdd, first }) {
   );
 }
 
-/** The search, the page's main action: the one accent-edged card, like
- *  Quest's card for today. With nothing on the list yet it says what to do. */
+/** The search, the page's main action: the one accent-edged card. With
+ *  nothing on the list yet it says what to do. */
 function AddSchool({ api, stats, items, counts, onAdded, intro }) {
   const ink = useAccentInk();
   const isMobile = useIsMobile();

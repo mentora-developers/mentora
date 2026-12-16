@@ -425,7 +425,7 @@ def test_the_routing_sends_every_hand_off_tool_to_the_handoff_node():
         assert route_after_advisor(state) == "handoff"
         assert route_after_advisor({**state, "handoffs": 1}) == "tools"
     plain = {"_stop_reason": "tool_use", "rounds": 0, "handoffs": 0,
-             "messages": [{"role": "assistant", "content": [{"type": "tool_use", "id": "t", "name": "view_quest"}]}]}
+             "messages": [{"role": "assistant", "content": [{"type": "tool_use", "id": "t", "name": "view_portfolio"}]}]}
     assert route_after_advisor(plain) == "tools"
 
 

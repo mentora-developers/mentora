@@ -3,7 +3,7 @@
 // a letter, drawn so every state reads at 1x (the "Classic postie" direction,
 // picked from three). A 32 by 32 grid, one character per pixel ("." is empty),
 // with its own palette: the mascot keeps its colors whatever accent the
-// student picked, like the Quest flame.
+// student picked.
 //
 // Light comes from the top left: highlights (cap shine, bill shine, pouch
 // shine) sit top left of each form, shade (under the cap, the pouch's seam and

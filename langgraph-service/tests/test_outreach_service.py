@@ -458,7 +458,7 @@ def test_a_find_spends_one_search_and_keeps_the_people(w, b):
     assert (found["status"], found["goal"], found["candidates"], found["cards"]) == ("ready", GOAL, PEOPLE, {})
     assert found["purpose_hint"] == "research"                  # the one most candidates suggest
     (row,) = w.db.t["outreach_finds"]
-    assert (row["user_id"], row["status"], row["candidates"], row.get("quest_task_id")) == (U, "ready", PEOPLE, None)
+    assert (row["user_id"], row["status"], row["candidates"]) == (U, "ready", PEOPLE)
     # The record is the first checklist line, then the search's own lines.
     assert events.lines()[:2] == [("record", "active"), ("record", "done")]
     assert ("search-1", "done") in events.lines()
@@ -502,7 +502,7 @@ def test_a_find_past_its_deadline_is_stopped_and_given_back(w, b, monkeypatch):
 
 def test_a_find_left_searching_is_given_back_once_by_the_sweep(w, b):
     assert run(svc._spend(U, "find"))
-    row = run(svc._new_find(U, GOAL, None, None))
+    row = run(svc._new_find(U, GOAL, None))
     out = run(svc.status(U, None))                              # in its first minutes it may still be running
     assert out["finds_left"] == 1 and w.db.t["outreach_finds"][0]["status"] == "searching"
     b.now = NOW + timedelta(minutes=6)
@@ -537,13 +537,14 @@ def test_a_find_left_drafting_by_a_stopped_process_is_settled_by_the_sweep(w, b)
     assert b.used("find", V) == 1 and b.used("draft") == 1      # settling refunds nothing
 
 
-def test_a_find_from_a_quest_task_carries_it(w, b, monkeypatch):
-    monkeypatch.setattr(svc.links, "valid_quest_task", lambda uid, tid, agent: tid if agent == "beaker" else None)
-    tid = "11111111-1111-1111-1111-111111111111"
-    found = run(svc.find(U, {"goal": GOAL, "quest_task_id": tid}, Events()))["find"]
-    assert w.db.t["outreach_finds"][0]["quest_task_id"] == tid
-    final = run(svc.draft_batch(U, found["id"], batch_body(0, 1), Events()))
-    assert {b.card(c["contact_id"])["quest_task_id"] for c in final["find"]["cards"].values()} == {tid}
+def test_an_unknown_field_in_the_body_is_ignored_and_never_written(w, b):
+    # An old page may still send a field whose column is gone: it must never reach an insert.
+    extra = {"task_link_id": "11111111-1111-1111-1111-111111111111"}
+    found = run(svc.find(U, {"goal": GOAL, **extra}, Events()))["find"]
+    assert "task_link_id" not in w.db.t["outreach_finds"][0]
+    final = run(svc.draft_batch(U, found["id"], {**batch_body(0, 1), **extra}, Events()))
+    assert final["find"]["cards"] and all("task_link_id" not in b.card(c["contact_id"])
+                                          for c in final["find"]["cards"].values())
 
 
 def test_get_find_is_the_students_own(w, b):

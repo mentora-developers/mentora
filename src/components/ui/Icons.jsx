@@ -59,8 +59,7 @@ const GLYPHS = {
     {s("M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.6-2.7 2.6")}
     {s("M12 16.8h.01")}
   </>,
-  // Kinds of work (the Quest stones' pictures).
-  code: s("M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"),
+  // Kinds of work (onboarding's rail, Beaker's goal helper).
   search: <>
     <circle cx="10.5" cy="10.5" r="6.5" />
     {s("M15.5 15.5 20.5 20.5")}
@@ -77,17 +76,6 @@ const GLYPHS = {
     {s("M9.5 3.5h5M10 3.5v6L4.6 18.4A1.4 1.4 0 0 0 5.8 20.5h12.4a1.4 1.4 0 0 0 1.2-2.1L14 9.5v-6")}
     {s("M7.2 15h9.6")}
   </>,
-  chart: s("M4 4v16h16M8.5 16v-4M12.5 16V8M16.5 16v-6"),
-  list: <>
-    {s("M10 6.5h10M10 12h10M10 17.5h10")}
-    {s("M3.8 6.5l1.2 1.2 2.2-2.4M3.8 12l1.2 1.2 2.2-2.4")}
-    <circle cx="5.3" cy="17.5" r="1.3" />
-  </>,
-  hammer: <>
-    {s("M13.5 10.5 5 19a1.8 1.8 0 0 1-2.5-2.5L11 8")}
-    {s("M10 6.5 13.5 3l7.5 7.5-3.5 3.5z")}
-  </>,
-  upcoming: <circle cx="12" cy="12" r="3" />,
   // Onboarding (the form's rail, the channel doors and the call).
   medal: <><circle cx="12" cy="8" r="6" />{s("M8.21 13.89 7 22l5-3 5 3-1.21-8.12")}</>,
   compass: <><circle cx="12" cy="12" r="9" />{s("M15.8 8.2 14 14l-5.8 1.8L10 10z")}</>,
@@ -170,8 +158,7 @@ function Svg({ size, title, style, strokeWidth = 1.9, children }) {
 
 /** kind: "letter" | "check" | "clock" | "star" | "sparkle" | "question" |
  *  "peak" | "target" | "flag" | "scroll" | "chat" | "person" | "lock", the
- *  kinds of work "code" | "search" | "book" | "pencil" | "flask" | "chart" |
- *  "list" | "hammer" | "upcoming", onboarding's "medal" | "compass" | "info" |
+ *  kinds of work "search" | "book" | "pencil" | "flask", onboarding's "medal" | "compass" | "info" |
  *  "alert" | "plus" | "close" | "mic" | "keyboard" | "hangup" | "lines" |
  *  "checkCircle" | "arrowLeft" | "arrowUp", and the record icons
  *  "reportcard" | "answersheet" | "notebook" | "rocket" | "trophy" | "resume".

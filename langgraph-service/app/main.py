@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from app import costs
 from app.auth import verify_jwt
-from app.config import CORS_ORIGIN, PARKED_ROUTES_ENABLED
+from app.config import CORS_ORIGIN
 from app import llm
 from app.llm import _anthropic
 from app.posthog_client import posthog_client
@@ -20,6 +20,7 @@ from app.db.supabase import get_supabase
 from app.graphs.chat import create_chat_graph
 from app.models import CHAT_DEFAULT, CHAT_MODELS, INTERVIEW_MODEL
 from app.nodes.chat.extract_signals import extract_signals
+from app.nodes.common import valid_zone
 from app.nodes.chat.advisor import MAX_TOOL_ROUNDS, _mark_cache
 from app.nodes.recall.store import spawn
 from app.nodes.agents.interview import elevenlabs
@@ -33,19 +34,11 @@ from app.nodes.onboarding.intake import (
 )
 from app.nodes.portfolio.extract import extract_file_text, extract_portfolio_items
 from app.nodes.portfolio.resume import PdfEngineUnavailable, build_resume_tex, compile_tex_to_pdf
-from app.nodes.quest import service as quest_service
-from app.nodes.scorecard.improve import improve_axis
 from app.nodes.research.run import run_research
-from app.nodes.roadmap.generate import generate_roadmap
-from app.nodes.roadmap.phase import generate_phase
-from app.nodes.roadmap.reflect import reflect_on_phase
-from app.nodes.roadmap.expand import expand_node
-from app.nodes.roadmap.intake import generate_intake_questions
 from app.rate_limit import check_rate_limit, refund_usage
 from app.routers.agents import router as agents_router
 from app.routers.chat_consent import router as chat_consent_router
 from app.routers.counselor import router as counselor_router
-from app.routers.quest import router as quest_router
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +53,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Mentorable LangGraph Service",
-    description="Agentic backend for Mentorable: the advisor chat, onboarding, portfolio, Quest and the Agents",
+    description="Agentic backend for Mentorable: the advisor chat, onboarding, portfolio and the Agents",
     version="0.2.0",
     lifespan=lifespan,
 )
@@ -74,9 +67,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Quest: the daily streak loop. Its endpoints live in their own router because
-# this file was already long enough to hide a missing variable.
-app.include_router(quest_router)
 app.include_router(chat_consent_router)
 app.include_router(agents_router)
 # The counselors' daily email: one route, called by the database's scheduler.
@@ -120,7 +110,6 @@ class Message(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[Message]
-    node_id: Optional[str] = None  # scopes the conversation to one roadmap node
     # The chat_sessions row the page saves this conversation in. Lets the
     # chat's note replace itself (one note per conversation) and stay out of
     # the prompt while that conversation is still going.
@@ -128,11 +117,6 @@ class ChatRequest(BaseModel):
     # A key of app.models.CHAT_MODELS (the page's model picker). Anything else
     # gets CHAT_DEFAULT.
     model: Optional[str] = None
-    # Where the message comes from. "quest" is the Quest page's side panel:
-    # always Haiku, its own daily allowance instead of the chat limit, a
-    # section about today's task at the end of the prompt, and the
-    # change_today_task tool. Anything else is the Chat page, unchanged.
-    surface: Optional[str] = None
 
 
 # What one /chat request may send to the model. A student pasting a long essay
@@ -141,10 +125,6 @@ class ChatRequest(BaseModel):
 CHAT_MAX_MESSAGE_CHARS = 8000
 CHAT_MAX_HISTORY_CHARS = 60000
 CHAT_MAX_HISTORY_MESSAGES = 40
-# Quest panel (surface "quest"): its model, and what it says when the day's
-# allowance (BUDGETS["panel"] in app/nodes/quest/service.py) is spent.
-PANEL_MODEL = "haiku-5-5"
-PANEL_LIMIT_MESSAGE = "That's all the Quest chat for today. Come back tomorrow, or keep going in Chat."
 # The longest /chat waits silently (a model thinking, a slow tool): an SSE
 # comment this often keeps an idle-connection timeout upstream from cutting it.
 CHAT_PING_SECONDS = 10
@@ -224,31 +204,22 @@ def _normalize_chat(messages: list[Message]) -> list[dict]:
     return kept
 
 
-async def _spend_panel(user_id: str) -> None:
-    """One message from the Quest panel's daily allowance, or a 429 the panel
-    shows as a quiet line. The chat's lifetime limit is never touched."""
-    try:
-        allowed = await asyncio.to_thread(quest_service.spend_panel, user_id)
-    except Exception as exc:
-        logger.error(f"[chat] panel allowance check failed for {user_id}: {type(exc).__name__}")
-        raise HTTPException(status_code=503, detail="The Quest chat isn't available right now. Try again soon.")
-    if not allowed:
-        raise HTTPException(status_code=429, detail={"error": "PANEL_LIMIT", "message": PANEL_LIMIT_MESSAGE})
-
-
-async def _give_back(user_id: str, panel: bool) -> None:
-    """Give the message back to whichever allowance paid for it. Never raises."""
-    if not panel:
-        await refund_usage(user_id, "chat")
+def _remember_zone(user_id: str, hint) -> None:
+    """Save the browser's time zone (the X-Timezone header) the first time a
+    student chats, so the advisor's "today" is theirs. It only fills an empty
+    profiles.timezone; a zone already saved is never changed. Never raises."""
+    zone = valid_zone(hint)
+    if not zone:
         return
     try:
-        await asyncio.to_thread(quest_service.refund_panel, user_id)
+        (get_supabase().from_("profiles").update({"timezone": zone})
+         .eq("id", user_id).is_("timezone", "null").execute())
     except Exception as exc:
-        logger.warning(f"[chat] panel refund failed for {user_id}: {type(exc).__name__}")
+        logger.warning(f"[chat] could not save the time zone for {user_id}: {exc}")
 
 
 @app.post("/chat")
-async def chat(request: ChatRequest, user_id: str = Depends(verify_jwt)):
+async def chat(request: ChatRequest, raw: Request, user_id: str = Depends(verify_jwt)):
     normalized = _normalize_chat(request.messages)
     if not normalized or normalized[0]["role"] != "user" or normalized[-1]["role"] != "user":
         raise HTTPException(status_code=400, detail="Messages must start and end with a user message")
@@ -258,38 +229,26 @@ async def chat(request: ChatRequest, user_id: str = Depends(verify_jwt)):
             f"That message is too long for one reply (over {CHAT_MAX_MESSAGE_CHARS:,} characters). "
             "Send a shorter part of it."))
     chat_id = _uuid_or_none(request.session_id)
-    panel = request.surface == "quest"
-    if panel:
-        # The panel is always Haiku, whatever the conversation used before.
-        pick = CHAT_MODELS[PANEL_MODEL]
-    else:
-        pick = CHAT_MODELS.get(request.model or "") or CHAT_MODELS[CHAT_DEFAULT]
+    pick = CHAT_MODELS.get(request.model or "") or CHAT_MODELS[CHAT_DEFAULT]
     if pick["provider"] == "openai" and not llm.openai_enabled():
         raise HTTPException(status_code=503, detail="That model isn't available right now. Pick another one.")
 
-    # Rate limit check: the panel's daily allowance, or the chat's limit.
-    if panel:
-        await _spend_panel(user_id)
-    else:
-        await check_rate_limit(user_id, "chat")
+    await check_rate_limit(user_id, "chat")
+    await asyncio.to_thread(_remember_zone, user_id, raw.headers.get("x-timezone"))
 
-    properties = {"has_node_context": request.node_id is not None, "model": pick["model"]}
-    if panel:
-        properties["surface"] = "quest"
-    posthog_client.capture("chat_message_sent", distinct_id=user_id, properties=properties)
+    posthog_client.capture("chat_message_sent", distinct_id=user_id, properties={"model": pick["model"]})
 
     # The whole reply is the chat graph (app/graphs/chat.py): load_context,
     # build_prompt, then the advisor ⇄ tools loop, streaming through its
     # writer. The advisor says "ready" before its first call, so a prompt that
     # failed to build is still a plain 500 before the stream starts.
-    inputs = {"user_id": user_id, "node_id": request.node_id, "chat_id": chat_id,
-              "surface": "quest" if panel else None,
+    inputs = {"user_id": user_id, "chat_id": chat_id,
               "messages": normalized, "rounds": 0, "handoffs": 0, "_pick": pick}
     graph_stream = chat_graph.astream(inputs, stream_mode="custom")
     first = await anext(graph_stream, None)
     if not (isinstance(first, dict) and first.get("ready")):
         await graph_stream.aclose()
-        await _give_back(user_id, panel)
+        await refund_usage(user_id, "chat")
         raise HTTPException(status_code=500, detail="Failed to build system prompt")
 
     async def generate():
@@ -317,7 +276,7 @@ async def chat(request: ChatRequest, user_id: str = Depends(verify_jwt)):
             # Nothing reached the student and nothing was changed: the message
             # is given back. (A tool may already have written to their record.)
             if not text and not tools_ran:
-                await _give_back(user_id, panel)
+                await refund_usage(user_id, "chat")
             yield f"data: {json.dumps({'error': 'Stream failed'})}\n\n"
 
     return StreamingResponse(
@@ -331,17 +290,8 @@ async def chat(request: ChatRequest, user_id: str = Depends(verify_jwt)):
     )
 
 
-# ── Parked routes ──────────────────────────────────────────────────────────────
-# Scorecard and Roadmap were built for career guidance and are unreachable from
-# the app (src/lib/features.js), but their endpoints still answered anyone
-# signed in, at Sonnet prices, two of them with no limit at all. They answer
-# 404 unless PARKED_ROUTES_ENABLED is set. Their code stays. /research is not
-# gated: the chat page's "Search the web" button still uses it (2 per account).
-
-def _parked():
-    if not PARKED_ROUTES_ENABLED:
-        raise HTTPException(status_code=404, detail="Not found")
-
+# ── Research ───────────────────────────────────────────────────────────────────
+# The chat page's "Search the web" button (2 per account).
 
 @app.post("/research")
 async def research(raw: Request, user_id: str = Depends(verify_jwt)):
@@ -404,221 +354,6 @@ async def research(raw: Request, user_id: str = Depends(verify_jwt)):
             "X-Accel-Buffering": "no",
         },
     )
-
-
-@app.post("/scorecard/improve", dependencies=[Depends(_parked)])
-async def scorecard_improve(raw: Request, user_id: str = Depends(verify_jwt)):
-    try:
-        body = await raw.json()
-    except Exception:
-        body = {}
-    axis = (body.get("axis") or "").strip().lower()
-    if not axis:
-        raise HTTPException(status_code=400, detail="axis is required")
-
-    await check_rate_limit(user_id, "axis_boost")
-
-    try:
-        result = await improve_axis(user_id, axis)
-        posthog_client.capture(
-            "scorecard_improve_triggered",
-            distinct_id=user_id,
-            properties={"axis": axis},
-        )
-        return result
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc))
-    except Exception as exc:
-        logger.error(f"[scorecard] improve error for {user_id}: {exc}")
-        raise HTTPException(status_code=500, detail="Could not generate suggestions")
-
-
-@app.post("/roadmap/intake", dependencies=[Depends(_parked)])
-async def roadmap_intake(raw: Request, user_id: str = Depends(verify_jwt)):
-    """Free Haiku pre-questionnaire — up to 3 gap-only questions. Not rate-limited."""
-    try:
-        body = await raw.json()
-    except Exception:
-        body = {}
-    goal = (body.get("goal") or "").strip()
-    if not goal:
-        raise HTTPException(status_code=400, detail="goal is required")
-    end_month = (body.get("end_month") or "").strip() or None
-    try:
-        return await generate_intake_questions(user_id, goal, end_month)
-    except Exception as exc:
-        logger.error(f"[roadmap] intake error for {user_id}: {exc}")
-        return {"questions": []}  # never block the flow on intake
-
-
-@app.post("/roadmap/generate", dependencies=[Depends(_parked)])
-async def roadmap_generate(raw: Request, user_id: str = Depends(verify_jwt)):
-    try:
-        body = await raw.json()
-    except Exception:
-        body = {}
-    goal = (body.get("goal") or "").strip()
-    if not goal:
-        raise HTTPException(status_code=400, detail="goal is required")
-
-    # End-month picker: derive timeframe_months from the month the user wants to end on
-    # (floor 3, ceil 24). Falls back to an explicit timeframe_months, else lets the model infer.
-    end_month = (body.get("end_month") or "").strip() or None
-    tf = body.get("timeframe_months")
-    try:
-        tf = int(tf) if tf is not None else None
-    except (TypeError, ValueError):
-        tf = None
-    if end_month:
-        try:
-            from datetime import date as _date
-            y, m, _ = end_month.split("-")
-            today = _date.today()
-            diff = (int(y) - today.year) * 12 + (int(m) - today.month)
-            tf = max(3, min(24, diff))
-        except Exception:
-            pass  # malformed end_month → fall back to tf / inference
-
-    intake_answers = body.get("intake_answers")
-    if not isinstance(intake_answers, dict):
-        intake_answers = None
-
-    await check_rate_limit(user_id, "roadmap_gen")
-
-    try:
-        result = await generate_roadmap(user_id, goal, tf, end_month=end_month, intake_answers=intake_answers)
-        posthog_client.capture(
-            "roadmap_generated",
-            distinct_id=user_id,
-            properties={
-                "timeframe_months": tf,
-                "has_intake_answers": intake_answers is not None,
-            },
-        )
-        return result
-    except ValueError as exc:
-        await refund_usage(user_id, "roadmap_gen")  # don't burn the 1/lifetime gen on a soft failure
-        raise HTTPException(status_code=422, detail=str(exc))
-    except Exception as exc:
-        await refund_usage(user_id, "roadmap_gen")
-        logger.error(f"[roadmap] generate error for {user_id}: {exc}")
-        raise HTTPException(status_code=500, detail="Could not generate roadmap")
-
-
-@app.post("/roadmap/node/expand", dependencies=[Depends(_parked)])
-async def roadmap_node_expand(raw: Request, user_id: str = Depends(verify_jwt)):
-    try:
-        body = await raw.json()
-    except Exception:
-        body = {}
-    node_id = (body.get("node_id") or "").strip()
-    if not node_id:
-        raise HTTPException(status_code=400, detail="node_id is required")
-
-    supabase = get_supabase()
-    existing = (
-        supabase.from_("roadmap_nodes").select("id, references")
-        .eq("id", node_id).eq("user_id", user_id).maybe_single().execute()
-    )
-    if not existing.data:
-        raise HTTPException(status_code=404, detail="Node not found")
-
-    # Re-opening an already-expanded node is free (no AI call, no charge). Attach its tasks.
-    if existing.data.get("references"):
-        full = (
-            supabase.from_("roadmap_nodes").select("*")
-            .eq("id", node_id).eq("user_id", user_id).maybe_single().execute()
-        )
-        node = full.data
-        if node:
-            tasks = (
-                supabase.from_("roadmap_tasks").select("*")
-                .eq("node_id", node_id).order("order_index").execute()
-            ).data or []
-            node["tasks"] = tasks
-        return node
-
-    await check_rate_limit(user_id, "node_expand")
-
-    try:
-        result = await expand_node(user_id, node_id)
-        posthog_client.capture("roadmap_node_expanded", distinct_id=user_id)
-        return result
-    except ValueError as exc:
-        await refund_usage(user_id, "node_expand")
-        raise HTTPException(status_code=422, detail=str(exc))
-    except Exception as exc:
-        await refund_usage(user_id, "node_expand")
-        logger.error(f"[roadmap] expand error for {user_id}: {exc}")
-        raise HTTPException(status_code=500, detail="Could not load resources")
-
-
-@app.post("/roadmap/phase/generate", dependencies=[Depends(_parked)])
-async def roadmap_phase_generate(raw: Request, user_id: str = Depends(verify_jwt)):
-    """Materialize one phase's nodes (Opus). Rate-limited: phase_gen (5/lifetime)."""
-    try:
-        body = await raw.json()
-    except Exception:
-        body = {}
-    roadmap_id = (body.get("roadmap_id") or "").strip()
-    if not roadmap_id:
-        raise HTTPException(status_code=400, detail="roadmap_id is required")
-    try:
-        phase_index = int(body.get("phase_index"))
-    except (TypeError, ValueError):
-        raise HTTPException(status_code=400, detail="phase_index is required")
-
-    await check_rate_limit(user_id, "phase_gen")
-
-    try:
-        result = await generate_phase(user_id, roadmap_id, phase_index)
-        posthog_client.capture(
-            "roadmap_phase_generated",
-            distinct_id=user_id,
-            properties={"phase_index": phase_index},
-        )
-        return result
-    except ValueError as exc:
-        await refund_usage(user_id, "phase_gen")  # soft failure shouldn't burn a phase gen
-        raise HTTPException(status_code=422, detail=str(exc))
-    except Exception as exc:
-        await refund_usage(user_id, "phase_gen")
-        logger.error(f"[roadmap] phase generate error for {user_id}: {exc}")
-        raise HTTPException(status_code=500, detail="Could not generate phase")
-
-
-@app.post("/roadmap/phase/complete", dependencies=[Depends(_parked)])
-async def roadmap_phase_complete(raw: Request, user_id: str = Depends(verify_jwt)):
-    """Score the post-phase reflection + mark the phase completed. Free (not rate-limited)."""
-    try:
-        body = await raw.json()
-    except Exception:
-        body = {}
-    roadmap_id = (body.get("roadmap_id") or "").strip()
-    if not roadmap_id:
-        raise HTTPException(status_code=400, detail="roadmap_id is required")
-    try:
-        phase_index = int(body.get("phase_index"))
-    except (TypeError, ValueError):
-        raise HTTPException(status_code=400, detail="phase_index is required")
-    reflection_text = (body.get("reflection_text") or "").strip()
-
-    try:
-        result = await reflect_on_phase(user_id, roadmap_id, phase_index, reflection_text)
-        posthog_client.capture(
-            "roadmap_phase_completed",
-            distinct_id=user_id,
-            properties={
-                "phase_index": phase_index,
-                "has_reflection": len(reflection_text) > 0,
-            },
-        )
-        return result
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc))
-    except Exception as exc:
-        logger.error(f"[roadmap] phase complete error for {user_id}: {exc}")
-        raise HTTPException(status_code=500, detail="Could not complete phase")
 
 
 @app.post("/portfolio/extract")

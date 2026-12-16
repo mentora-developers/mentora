@@ -14,7 +14,7 @@
 //   (a day is 23 or 25 hours long twice a year), and a day's key is never
 //   read back with `new Date("2026-10-20")`: that is midnight in London,
 //   which is the evening before anywhere in the US (see parseDay in
-//   lib/quest.js).
+//   lib/dates.js).
 
 /** answer_request refuses a time further ahead than this. */
 export const MAX_AHEAD_DAYS = 120;

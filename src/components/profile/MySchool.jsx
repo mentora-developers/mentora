@@ -17,9 +17,9 @@ import SchoolShareStep, { JoinSteps, NEVER_SHARED, choiceOwed, forgetChoice, owe
 // the counselor feature. Not linked, it is one quiet field for a join code.
 // The code links them at once, with every section off; then one screen
 // (SchoolShareStep) asks whether they want to share anything else, with the
-// four switches all off and Done working with everything off. Until they
+// three switches all off and Done working with everything off. Until they
 // answer, the card keeps asking, even after a reload. After that, it is the
-// student's control panel over what their counselor can see: the same four
+// student's control panel over what their counselor can see: the same three
 // switches, meeting requests, and the way out. Everything here, the step's
 // switches included, saves the moment it is changed, unlike the rest of
 // Profile (Save changes).

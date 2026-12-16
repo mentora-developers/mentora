@@ -7,7 +7,7 @@
 -- address is at demo.mentorable.invalid. Both must hold, so nothing here can
 -- delete a real person's account: a flagged profile with any other address is
 -- left alone and shows up in the count at the end. Deleting the account takes
--- everything of theirs with it (profile, record, college list, quest, essays,
+-- everything of theirs with it (profile, record, college list, essays,
 -- the link to the school, meeting requests).
 --
 -- Deleting the school removes its counselor rows too. Whoever was given the

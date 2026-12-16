@@ -1,5 +1,5 @@
 {
- "about": "Synthetic students for scripts/eval_memory.py, written for the eval: no real student data. Each has memories (check-ins, follow-up answers, chat lines; days_ago counts back from the eval's fixed date) with facts planted among look-alike distractors, and questions whose answers are memory ids. A question marked changed is about a fact the student later changed; its newer memory is listed first.",
+ "about": "Synthetic students for scripts/eval_memory.py, written for the eval: no real student data. Each has memories (lines they said in chat; days_ago counts back from the eval's fixed date) with facts planted among look-alike distractors, and questions whose answers are memory ids. A question marked changed is about a fact the student later changed; its newer memory is listed first.",
  "students": [
   {
    "id": "maya",
@@ -7,22 +7,22 @@
    "memories": [
     {
      "id": "maya-001",
-     "source": "checkin",
-     "context": "Pick your quest and write down why it matters to you",
+     "source": "chat",
+     "context": "",
      "body": "ok starting this for real. my aunt rosa got a letter from the water dept last year saying her house might have a lead pipe and nobody on her street knew what that meant. i want to actually find out",
      "days_ago": 100
     },
     {
      "id": "maya-002",
-     "source": "checkin",
-     "context": "Read the basics of the federal Lead and Copper Rule",
+     "source": "chat",
+     "context": "",
      "body": "read the epa summary of the lead and copper rule. the action level is 15 ppb but they also say there's no safe level for kids which is kind of terrifying. took notes on my phone",
      "days_ago": 99
     },
     {
      "id": "maya-003",
-     "source": "checkin",
-     "context": "Find where Ohio posts drinking water sampling results",
+     "source": "chat",
+     "context": "",
      "body": "found the ohio epa drinking water watch site. it's super clunky but you can search by water system, and easton's system number is printed on our water bill which is kinda funny",
      "days_ago": 98
     },
@@ -35,8 +35,8 @@
     },
     {
      "id": "maya-005",
-     "source": "checkin",
-     "context": "Download the lead sampling results for Easton's water system",
+     "source": "chat",
+     "context": "",
      "body": "downloaded all the lead results for easton from 2019 to 2025 as a csv. it's like 60 rows, way smaller than i expected for a whole town",
      "days_ago": 96
     },
@@ -49,8 +49,8 @@
     },
     {
      "id": "maya-007",
-     "source": "checkin",
-     "context": "Open the data and note what each column means",
+     "source": "chat",
+     "context": "",
      "body": "went through the columns. site id, sample date, result, and the result is in mg/L not ppb which confused me for like 20 minutes. 0.015 mg/L is the same as 15 ppb",
      "days_ago": 95
     },
@@ -63,36 +63,36 @@
     },
     {
      "id": "maya-009",
-     "source": "checkin",
-     "context": "Convert every result to ppb and sort highest to lowest",
+     "source": "chat",
+     "context": "",
      "body": "converted everything to ppb and sorted it. highest was 41 ppb in 2022 at one site, most are under 5 which is good i guess",
      "days_ago": 94
     },
     {
      "id": "maya-010",
-     "source": "checkin",
-     "context": "Write down three questions the data can't answer",
+     "source": "chat",
+     "context": "",
      "body": "wrote down 3 things this data can't tell me: which houses actually have lead pipes, who lives in them, and whether it's getting better or worse",
      "days_ago": 93
     },
     {
      "id": "maya-011",
-     "source": "checkin",
-     "context": "List which neighborhoods the sampling sites are in",
+     "source": "chat",
+     "context": "",
      "body": "tried to figure out where the sites are but the data only has site ids, no addresses. so i can't tell which neighborhoods these are. kind of stuck",
      "days_ago": 92
     },
     {
      "id": "maya-012",
-     "source": "followup",
-     "context": "List which neighborhoods the sampling sites are in",
+     "source": "chat",
+     "context": "",
      "body": "i think i'll email the water department and ask which streets each site id is on, they have to know right",
      "days_ago": 92
     },
     {
      "id": "maya-013",
-     "source": "checkin",
-     "context": "Count how many sites were sampled each year",
+     "source": "chat",
+     "context": "",
      "body": "counted sites per year. 2019 had 20, 2022 had 20, 2025 had 18. so they only sample every 3 years, i thought it was every year",
      "days_ago": 91
     },
@@ -105,22 +105,22 @@
     },
     {
      "id": "maya-015",
-     "source": "checkin",
-     "context": "Compare Easton's numbers to two nearby towns",
+     "source": "chat",
+     "context": "",
      "body": "pulled the same data for two nearby towns. one has way lower numbers but it's a much newer town. easton's 90th percentile was 9 ppb in 2022, under 15 but not by alot",
      "days_ago": 89
     },
     {
      "id": "maya-016",
-     "source": "checkin",
-     "context": "Check whether schools and the Flats show up in the state data",
+     "source": "chat",
+     "context": "",
      "body": "big problem. none of the schools are in the state data at all, and the 4 sites i can place aren't in the flats, which is the oldest part of town. so the data might miss the places i care about most",
      "days_ago": 88
     },
     {
      "id": "maya-017",
-     "source": "checkin",
-     "context": "Write a short email to the water department asking for site locations",
+     "source": "chat",
+     "context": "",
      "body": "drafted the email. asked which streets the sampling sites are on and if they have anything older than 2019. kept it short and polite, sending it tomorrow morning",
      "days_ago": 87
     },
@@ -133,36 +133,36 @@
     },
     {
      "id": "maya-019",
-     "source": "checkin",
-     "context": "Send the email and start a log of who you contacted",
+     "source": "chat",
+     "context": "",
      "body": "sent the email this morning, fingers crossed",
      "days_ago": 86
     },
     {
      "id": "maya-020",
-     "source": "followup",
-     "context": "Send the email and start a log of who you contacted",
+     "source": "chat",
+     "context": "",
      "body": "i sent it to the general info address on their website since i couldn't find a real person's name, and started a contacts list in my notes",
      "days_ago": 86
     },
     {
      "id": "maya-021",
-     "source": "checkin",
-     "context": "Read about how lead gets into tap water",
+     "source": "chat",
+     "context": "",
      "body": "read about lead service lines today",
      "days_ago": 85
     },
     {
      "id": "maya-022",
-     "source": "followup",
-     "context": "Read about how lead gets into tap water",
+     "source": "chat",
+     "context": "",
      "body": "it's the pipe from the water main to your house. houses built before about 1950 often have lead ones, and most of the flats is from the 1920s",
      "days_ago": 85
     },
     {
      "id": "maya-023",
-     "source": "checkin",
-     "context": "Look up when Easton's water pipes were installed",
+     "source": "chat",
+     "context": "",
      "body": "found an old town history pdf. the water system was built in 1908 and most of the flats went up between 1915 and 1930, so lead lines there are really likely",
      "days_ago": 83
     },
@@ -175,36 +175,36 @@
     },
     {
      "id": "maya-025",
-     "source": "checkin",
-     "context": "Follow up on your email to the water department",
+     "source": "chat",
+     "context": "",
      "body": "the water dept replied!! a guy named mr delgado, he's their water quality supervisor. he said schools aren't in the state data because they test separately, and he'll send me the site list with street names",
      "days_ago": 82
     },
     {
      "id": "maya-026",
-     "source": "checkin",
-     "context": "Set up a spreadsheet to track sites, streets and pipe material",
+     "source": "chat",
+     "context": "",
      "body": "made the tracking sheet at the library with columns for site id, street, year built, pipe material and result. mostly empty for now but it looks official",
      "days_ago": 80
     },
     {
      "id": "maya-027",
-     "source": "checkin",
-     "context": "Read the town's annual water quality report",
+     "source": "chat",
+     "context": "",
      "body": "read this year's water quality report",
      "days_ago": 79
     },
     {
      "id": "maya-028",
-     "source": "followup",
-     "context": "Read the town's annual water quality report",
+     "source": "chat",
+     "context": "",
      "body": "it says easton had zero violations, but it only gives the 90th percentile number, nothing about individual houses or streets",
      "days_ago": 79
     },
     {
      "id": "maya-029",
-     "source": "checkin",
-     "context": "Read how other towns handled their lead lines",
+     "source": "chat",
+     "context": "",
      "body": "read about newark nj replacing basically all of its lead service lines in like 3 years, free for homeowners. so it's possible if a town actually wants to",
      "days_ago": 78
     },
@@ -217,36 +217,36 @@
     },
     {
      "id": "maya-031",
-     "source": "checkin",
-     "context": "Find the town's lead service line inventory",
+     "source": "chat",
+     "context": "",
      "body": "looked for the lead service line inventory every water system had to publish by 2024. couldn't find it anywhere on the town website, which feels like it shouldn't be allowed",
      "days_ago": 77
     },
     {
      "id": "maya-032",
-     "source": "checkin",
-     "context": "Add the full site list and school results to your sheet",
+     "source": "chat",
+     "context": "",
      "body": "mr delgado sent the full site list with streets plus the school results from the district, and a link to the inventory. gap filled: 5 of the 18 sites are in the flats, and every school is under 5 ppb except one fountain at the middle school",
      "days_ago": 76
     },
     {
      "id": "maya-033",
-     "source": "checkin",
-     "context": "Tag every site by neighborhood",
+     "source": "chat",
+     "context": "",
      "body": "tagged every site by neighborhood. the flats sites are consistently the highest, like 3 of the top 4 readings every single round",
      "days_ago": 75
     },
     {
      "id": "maya-034",
-     "source": "checkin",
-     "context": "Write a one paragraph project summary to reuse in emails",
+     "source": "chat",
+     "context": "",
      "body": "wrote a short paragraph about my project to paste into emails. took like 6 tries to make it not sound like a school essay",
      "days_ago": 74
     },
     {
      "id": "maya-035",
-     "source": "checkin",
-     "context": "Look up your street and the Flats in the line inventory",
+     "source": "chat",
+     "context": "",
      "body": "went through the inventory, it's a giant pdf not a map. our street says galvanized requiring replacement which i had to google, and aunt rosa's whole block is listed as lead",
      "days_ago": 73
     },
@@ -259,8 +259,8 @@
     },
     {
      "id": "maya-037",
-     "source": "checkin",
-     "context": "Decide what question your own testing will answer",
+     "source": "chat",
+     "context": "",
      "body": "picked my question: do homes with lead service lines actually have more lead at the tap than homes with copper lines? the state data can't answer that, there's only 5 sites in the flats",
      "days_ago": 71
     },
@@ -273,36 +273,36 @@
     },
     {
      "id": "maya-039",
-     "source": "checkin",
-     "context": "Figure out how many homes to test and where",
+     "source": "chat",
+     "context": "",
      "body": "planning 25 homes, about half in the flats and half in newer parts of town. the epa guidance says to use first draw water that sat in the pipes at least 6 hours",
      "days_ago": 69
     },
     {
      "id": "maya-040",
-     "source": "checkin",
-     "context": "Research at-home lead test kits and their limits",
+     "source": "chat",
+     "context": "",
      "body": "looked at test kits. mail in lab kits are like 30 to 40 dollars each which is way too much for 25 homes. the cheap strips are 20 dollars for 50 so going with those for now",
      "days_ago": 68
     },
     {
      "id": "maya-041",
-     "source": "checkin",
-     "context": "Estimate what the testing will cost",
+     "source": "chat",
+     "context": "",
      "body": "added up costs: strips 20, bottles 18, maybe 10 for gas. under 50 total if nothing goes wrong, famous last words",
      "days_ago": 67
     },
     {
      "id": "maya-042",
-     "source": "checkin",
-     "context": "Write a sign-up form for volunteer homes",
+     "source": "chat",
+     "context": "",
      "body": "made a google form for volunteers. asks address, year the house was built, pipe type if they know it, and a good time for pickup. kept it to 5 questions",
      "days_ago": 66
     },
     {
      "id": "maya-043",
-     "source": "checkin",
-     "context": "Post the sign-up form where neighbors will see it",
+     "source": "chat",
+     "context": "",
      "body": "posted the form in the easton community facebook group and the flats neighborhood group. 9 sign ups in the first few hours which is way more then i expected",
      "days_ago": 65
     },
@@ -310,34 +310,34 @@
      "id": "maya-044",
      "source": "chat",
      "context": "",
-     "body": "random but i really hate presenting. my voice shakes and i talk way too fast, and last year in bio i blanked in the middle of a slide and just stood there. the council part of this quest scares me the most",
+     "body": "random but i really hate presenting. my voice shakes and i talk way too fast, and last year in bio i blanked in the middle of a slide and just stood there. the council part of this project scares me the most",
      "days_ago": 65
     },
     {
      "id": "maya-045",
-     "source": "checkin",
-     "context": "Recruit more volunteers from the Flats",
+     "source": "chat",
+     "context": "",
      "body": "aunt rosa put my flyer by the register at the bakery and a bunch of flats people signed up. i'm at 25 homes now, 13 in the flats and 12 in newer areas",
      "days_ago": 64
     },
     {
      "id": "maya-046",
-     "source": "checkin",
-     "context": "Order the test kits and sample bottles",
+     "source": "chat",
+     "context": "",
      "body": "ordered the test kits and 40 sample bottles, should come friday. my mom put it on her card and i'm paying her back out of my bakery money",
      "days_ago": 62
     },
     {
      "id": "maya-047",
-     "source": "checkin",
-     "context": "Write sampling instructions for volunteers",
+     "source": "chat",
+     "context": "",
      "body": "wrote the instructions for volunteers today",
      "days_ago": 61
     },
     {
      "id": "maya-048",
-     "source": "followup",
-     "context": "Write sampling instructions for volunteers",
+     "source": "chat",
+     "context": "",
      "body": "don't run any water for 6 hours, then first thing in the morning fill the bottle from the kitchen cold tap and write the time on the label",
      "days_ago": 61
     },
@@ -350,43 +350,43 @@
     },
     {
      "id": "maya-050",
-     "source": "checkin",
-     "context": "Plan a route to drop off and pick up bottles",
+     "source": "chat",
+     "context": "",
      "body": "planned the pickup route. problem is i don't have my license yet, so i'll bike to the flats houses and my mom has to drive me to the far ones on sunday since that's her only day off",
      "days_ago": 59
     },
     {
      "id": "maya-051",
-     "source": "checkin",
-     "context": "Test the first batch of samples with the strips",
+     "source": "chat",
+     "context": "",
      "body": "tested a pilot batch of 8 samples from our house, aunt rosa's and a few neighbors, and every single strip turned positive, even the bottled water i used as a control. so either everything is bad or the strips are garbage",
      "days_ago": 58
     },
     {
      "id": "maya-052",
-     "source": "followup",
-     "context": "Test the first batch of samples with the strips",
+     "source": "chat",
+     "context": "",
      "body": "the box sat in my mom's hot car for two days before i opened it and it says store below 80 degrees, so probably that",
      "days_ago": 58
     },
     {
      "id": "maya-053",
-     "source": "checkin",
-     "context": "Ask Mr. Delgado what kind of testing he'd trust",
+     "source": "chat",
+     "context": "",
      "body": "asked mr delgado what kind of testing he'd trust for a project like this. he said a certified lab, and that the utility's lab sometimes runs samples for residents if you fill out their form",
      "days_ago": 57
     },
     {
      "id": "maya-054",
-     "source": "checkin",
-     "context": "Fill out the utility lab's resident sampling request",
+     "source": "chat",
+     "context": "",
      "body": "filled out the lab's resident sampling request for 25 homes. they'll do all 25 free since it's a public project, but they only take drop offs monday to wednesday before noon",
      "days_ago": 56
     },
     {
      "id": "maya-055",
-     "source": "checkin",
-     "context": "Tell your volunteers about the switch to lab testing",
+     "source": "chat",
+     "context": "",
      "body": "messaged all the volunteers that we're switching to real lab bottles, so they'll get a new bottle from me this week. everyone was really chill about it",
      "days_ago": 55
     },
@@ -399,36 +399,36 @@
     },
     {
      "id": "maya-057",
-     "source": "checkin",
-     "context": "Hand out lab bottles to the Flats homes",
+     "source": "chat",
+     "context": "",
      "body": "handed out lab bottles to all 13 flats homes. two people invited me in and asked a ton of questions about their pipes, i felt like an actual scientist",
      "days_ago": 53
     },
     {
      "id": "maya-058",
-     "source": "checkin",
-     "context": "Get bottles to the rest of the volunteer homes",
+     "source": "chat",
+     "context": "",
      "body": "got bottles to the other 12 homes. one lady thought i was selling something lol. all 25 have bottles now",
      "days_ago": 52
     },
     {
      "id": "maya-059",
-     "source": "checkin",
-     "context": "Remind volunteers about sampling day",
+     "source": "chat",
+     "context": "",
      "body": "texted everyone the reminder for tomorrow: no water for 6 hours, first thing in the morning, cold tap, fill to the line",
      "days_ago": 51
     },
     {
      "id": "maya-060",
-     "source": "checkin",
-     "context": "Collect the first samples and log collection times",
+     "source": "chat",
+     "context": "",
      "body": "picked up 12 samples and logged the time from each label. took a picture of every label on my phone so i don't mix anything up",
      "days_ago": 50
     },
     {
      "id": "maya-061",
-     "source": "checkin",
-     "context": "Get the samples to the lab",
+     "source": "chat",
+     "context": "",
      "body": "got 23 of 25 samples into the lab. two homes forgot so they're doing it this week. the lab tech showed me the machine that measures the lead which was cool",
      "days_ago": 49
     },
@@ -441,22 +441,22 @@
     },
     {
      "id": "maya-063",
-     "source": "checkin",
-     "context": "Write down what you'll do while you wait for results",
+     "source": "chat",
+     "context": "",
      "body": "made a list for the waiting week",
      "days_ago": 47
     },
     {
      "id": "maya-064",
-     "source": "followup",
-     "context": "Write down what you'll do while you wait for results",
+     "source": "chat",
+     "context": "",
      "body": "clean up the sheet, read how other students presented to their town councils, and get the last two samples from the homes that forgot",
      "days_ago": 47
     },
     {
      "id": "maya-065",
-     "source": "checkin",
-     "context": "Collect the two late samples",
+     "source": "chat",
+     "context": "",
      "body": "picked up the last 2 samples, they're in our fridge labeled do not drink lol. they go to the lab monday with the form",
      "days_ago": 45
     },
@@ -469,15 +469,15 @@
     },
     {
      "id": "maya-067",
-     "source": "checkin",
-     "context": "Read about lead's health effects on kids",
+     "source": "chat",
+     "context": "",
      "body": "read the cdc page on lead and kids. it can lower iq and attention and the damage is basically permanent. the flats has a lot of young families which makes this feel way more real",
      "days_ago": 42
     },
     {
      "id": "maya-068",
-     "source": "checkin",
-     "context": "Find out what the county health department offers",
+     "source": "chat",
+     "context": "",
      "body": "called the county health department. the public health nurse said blood lead tests for kids under 6 are free at their clinic. saving that for the slides",
      "days_ago": 41
     },
@@ -490,8 +490,8 @@
     },
     {
      "id": "maya-070",
-     "source": "checkin",
-     "context": "Tell a teacher about the project and ask for help",
+     "source": "chat",
+     "context": "",
      "body": "told my apes teacher ms okafor about the project and she got really into it. she said she'll help me with the stats and i can use her room after school on wednesdays",
      "days_ago": 39
     },
@@ -504,43 +504,43 @@
     },
     {
      "id": "maya-072",
-     "source": "checkin",
-     "context": "Clean up the tracking sheet before results arrive",
+     "source": "chat",
+     "context": "",
      "body": "cleaned up the whole tracking sheet today",
      "days_ago": 38
     },
     {
      "id": "maya-073",
-     "source": "followup",
-     "context": "Clean up the tracking sheet before results arrive",
+     "source": "chat",
+     "context": "",
      "body": "deleted duplicate rows, fixed street names that were spelled three different ways, and added the pipe type from the inventory for every home",
      "days_ago": 38
     },
     {
      "id": "maya-074",
-     "source": "checkin",
-     "context": "Learn the difference between mean and median",
+     "source": "chat",
+     "context": "",
      "body": "watched a khan academy video on mean vs median and why one weird house can wreck an average. did the practice problems on my phone",
      "days_ago": 37
     },
     {
      "id": "maya-075",
-     "source": "checkin",
-     "context": "Enter the lab results into your sheet",
+     "source": "chat",
+     "context": "",
      "body": "lab results came back!! they actually make sense unlike the strips. 19 homes under 5 ppb, 6 over 15, and all 6 are in the flats on lead lines. the bottled water control was zero",
      "days_ago": 36
     },
     {
      "id": "maya-076",
-     "source": "checkin",
-     "context": "Let the six high homes know their results",
+     "source": "chat",
+     "context": "",
      "body": "the utility has to notify the 6 high homes officially but i can too, so i wrote each family a short note with their number and the info about free blood tests for kids",
      "days_ago": 35
     },
     {
      "id": "maya-077",
-     "source": "checkin",
-     "context": "Compare lead line homes to copper line homes",
+     "source": "chat",
+     "context": "",
      "body": "compared them at lunch. lead line homes averaged 14 ppb and copper ones averaged 2. ms okafor showed me how to run a t test and the difference is significant",
      "days_ago": 34
     },
@@ -553,15 +553,15 @@
     },
     {
      "id": "maya-079",
-     "source": "checkin",
-     "context": "Make charts of your results",
+     "source": "chat",
+     "context": "",
      "body": "made two charts, a bar chart by neighborhood and a dot plot of every home. ms okafor said the dot plot is clearer because you can actually see the 6 high ones",
      "days_ago": 32
     },
     {
      "id": "maya-080",
-     "source": "checkin",
-     "context": "Find out how to get on the town council agenda",
+     "source": "chat",
+     "context": "",
      "body": "council meets the second monday of the month at 6:30. you get 5 minutes in public comment or you can ask the clerk for an agenda slot, so i emailed the clerk",
      "days_ago": 31
     },
@@ -574,22 +574,22 @@
     },
     {
      "id": "maya-082",
-     "source": "checkin",
-     "context": "Write the main message of your talk in one sentence",
+     "source": "chat",
+     "context": "",
      "body": "my one sentence: homes in the flats with lead service lines have way more lead at the tap, so the town should replace those lines first",
      "days_ago": 29
     },
     {
      "id": "maya-083",
-     "source": "checkin",
-     "context": "Outline the slides",
+     "source": "chat",
+     "context": "",
      "body": "outlined 6 slides: why i started, the data gap, how i tested, results, what it means for kids, and my ask. moved them around til it flowed",
      "days_ago": 28
     },
     {
      "id": "maya-084",
-     "source": "checkin",
-     "context": "Draft the slides",
+     "source": "chat",
+     "context": "",
      "body": "drafted the slides at lunch and in study hall. kept the words short and used the dot plot and a map of the flats. ms okafor said less words more pictures",
      "days_ago": 26
     },
@@ -602,22 +602,22 @@
     },
     {
      "id": "maya-086",
-     "source": "checkin",
-     "context": "Have someone who knows the data check your slides",
+     "source": "chat",
+     "context": "",
      "body": "sent the slides to mr delgado to check my numbers. he caught one thing, the 15 ppb action level applies to the 90th percentile of the whole system, not single homes, so i reworded that slide",
      "days_ago": 24
     },
     {
      "id": "maya-087",
-     "source": "checkin",
-     "context": "Practice the talk once start to finish",
+     "source": "chat",
+     "context": "",
      "body": "practiced it once, it was bad",
      "days_ago": 23
     },
     {
      "id": "maya-088",
-     "source": "followup",
-     "context": "Practice the talk once start to finish",
+     "source": "chat",
+     "context": "",
      "body": "it went 8 minutes when i only get 5, the background part alone took like 3 minutes",
      "days_ago": 23
     },
@@ -630,43 +630,43 @@
     },
     {
      "id": "maya-090",
-     "source": "checkin",
-     "context": "Cut the talk down to five minutes",
+     "source": "chat",
+     "context": "",
      "body": "cut most of the background and merged the data gap slide into the first one. down to 5:40, need to lose about 40 more seconds somewhere",
      "days_ago": 21
     },
     {
      "id": "maya-091",
-     "source": "checkin",
-     "context": "Practice in front of someone and get feedback",
+     "source": "chat",
+     "context": "",
      "body": "practiced for ms okafor after school. she said i rush when i'm nervous so i should pause after every number, and use note cards instead of reading off the slides. got it to 4:50",
      "days_ago": 20
     },
     {
      "id": "maya-092",
-     "source": "checkin",
-     "context": "Make note cards for the talk",
+     "source": "chat",
+     "context": "",
      "body": "made my note cards for monday tonight",
      "days_ago": 19
     },
     {
      "id": "maya-093",
-     "source": "followup",
-     "context": "Make note cards for the talk",
+     "source": "chat",
+     "context": "",
      "body": "one card per slide with just 3 or 4 words in big letters, so i can glance down instead of reading the slides",
      "days_ago": 19
     },
     {
      "id": "maya-094",
-     "source": "checkin",
-     "context": "Confirm your agenda slot and what to bring",
+     "source": "chat",
+     "context": "",
      "body": "the clerk confirmed i'm on the agenda monday under public comment, 5 minutes. i have to bring the slides on a usb because they don't allow links",
      "days_ago": 18
     },
     {
      "id": "maya-095",
-     "source": "checkin",
-     "context": "Do a final run-through with your note cards",
+     "source": "chat",
+     "context": "",
      "body": "final run through with the note cards. my brothers were my audience and mostly asked if the water turns people into zombies lol",
      "days_ago": 17
     },
@@ -679,36 +679,36 @@
     },
     {
      "id": "maya-097",
-     "source": "checkin",
-     "context": "Present your findings at the town council meeting",
+     "source": "chat",
+     "context": "",
      "body": "presented to the council tonight!! it went ok. i rushed the middle like always and ran out of time before my ask slide, but the note cards saved me when i blanked. two council members asked follow up questions",
      "days_ago": 15
     },
     {
      "id": "maya-098",
-     "source": "followup",
-     "context": "Present your findings at the town council meeting",
+     "source": "chat",
+     "context": "",
      "body": "one asked how many lead lines are left in the flats and another asked what families can do right now, so i said filters and the free blood tests for little kids",
      "days_ago": 15
     },
     {
      "id": "maya-099",
-     "source": "checkin",
-     "context": "Send thank-you notes after the meeting",
+     "source": "chat",
+     "context": "",
      "body": "sent the thank you emails today",
      "days_ago": 14
     },
     {
      "id": "maya-100",
-     "source": "followup",
-     "context": "Send thank-you notes after the meeting",
+     "source": "chat",
+     "context": "",
      "body": "to the two council members who asked questions, the clerk, and the three volunteers who came to watch",
      "days_ago": 14
     },
     {
      "id": "maya-101",
-     "source": "checkin",
-     "context": "Follow up with the town clerk after the meeting",
+     "source": "chat",
+     "context": "",
      "body": "emailed the clerk to follow up and she said the mayor wants a 2 page summary of my results to put on the town website. kind of huge. it's due in 3 weeks",
      "days_ago": 12
     },
@@ -721,15 +721,15 @@
     },
     {
      "id": "maya-103",
-     "source": "checkin",
-     "context": "Read the meeting minutes and note what the council decided",
+     "source": "chat",
+     "context": "",
      "body": "read the minutes. the council asked the utility to come back with a plan to replace lead lines that starts with the flats. i literally screamed",
      "days_ago": 10
     },
     {
      "id": "maya-104",
-     "source": "checkin",
-     "context": "Look for other groups who should hear your results",
+     "source": "chat",
+     "context": "",
      "body": "was going to email the county health department but the health commissioner emailed me first!! she saw the council video and invited me to present to the board of health in november, 10 minutes plus questions. i said yes before i could chicken out",
      "days_ago": 8
     },
@@ -742,15 +742,15 @@
     },
     {
      "id": "maya-106",
-     "source": "checkin",
-     "context": "Tell all your volunteers what happened at council",
+     "source": "chat",
+     "context": "",
      "body": "emailed all 25 volunteer homes about what happened at council and what the utility has to do next. a few replied thank you which made my whole day",
      "days_ago": 6
     },
     {
      "id": "maya-107",
-     "source": "checkin",
-     "context": "Share the results with the neighborhood",
+     "source": "chat",
+     "context": "",
      "body": "posted a summary in the flats facebook group with the free blood test info. like 40 comments, mostly nice, one guy says i'm fearmongering",
      "days_ago": 5
     },
@@ -763,8 +763,8 @@
     },
     {
      "id": "maya-109",
-     "source": "checkin",
-     "context": "Ask volunteers if they want to stay in the loop",
+     "source": "chat",
+     "context": "",
      "body": "asked the volunteers if they want updates when the utility's plan comes out. 17 said yes so i made a little email list",
      "days_ago": 4
     },
@@ -777,15 +777,15 @@
     },
     {
      "id": "maya-111",
-     "source": "checkin",
-     "context": "Ask the utility when the replacement plan is due",
+     "source": "chat",
+     "context": "",
      "body": "asked the utility when their replacement plan goes back to council. they said january, so i put a reminder in my phone",
      "days_ago": 3
     },
     {
      "id": "maya-112",
-     "source": "checkin",
-     "context": "Write down what you'd do differently next time",
+     "source": "chat",
+     "context": "",
      "body": "if i did this again i'd start recruiting homes way earlier and ask for the agenda slot sooner. everything at the end felt rushed",
      "days_ago": 2
     },
@@ -798,8 +798,8 @@
     },
     {
      "id": "maya-114",
-     "source": "checkin",
-     "context": "Write down your three biggest takeaways",
+     "source": "chat",
+     "context": "",
      "body": "three takeaways: public data has gaps, adults actually answer emails from teenagers, and a dot plot beats a paragraph every time",
      "days_ago": 0
     }
@@ -860,7 +860,7 @@
     },
     {
      "id": "maya-q06",
-     "kind": "checkin",
+     "kind": "tool",
      "query": "tried the leftover test strips on our kitchen tap just to see and it said negative this time??",
      "answers": [
       "maya-051",
@@ -871,7 +871,7 @@
     },
     {
      "id": "maya-q07",
-     "kind": "checkin",
+     "kind": "tool",
      "query": "the water department guy who helped me with the data said he'd come to the board of health meeting too",
      "answers": [
       "maya-025",
@@ -883,7 +883,7 @@
     },
     {
      "id": "maya-q08",
-     "kind": "checkin",
+     "kind": "tool",
      "query": "noticed the state website finally lists results for the school buildings, didn't expect that",
      "answers": [
       "maya-016",
@@ -894,7 +894,7 @@
     },
     {
      "id": "maya-q09",
-     "kind": "task",
+     "kind": "tool",
      "query": "Present to the county board of health: adapt the council talk into a 10 minute presentation and get ready for the board's questions",
      "answers": [
       "maya-104",
@@ -906,7 +906,7 @@
     },
     {
      "id": "maya-q10",
-     "kind": "task",
+     "kind": "tool",
      "query": "Write the results summary for the town website: a plain language two page write-up with your charts",
      "answers": [
       "maya-101",
@@ -917,7 +917,7 @@
     },
     {
      "id": "maya-q11",
-     "kind": "task",
+     "kind": "tool",
      "query": "Retest the six homes over the limit: schedule bottle drop-offs, pickups and lab runs around your week",
      "answers": [
       "maya-036",
@@ -963,36 +963,36 @@
     },
     {
      "id": "dev-002",
-     "source": "checkin",
-     "context": "Message five club presidents about how they plan meetings",
+     "source": "chat",
+     "context": "",
      "body": "dmed 5 club presidents on insta asking how they plan meetings. 3 answered already. every club uses something different, groupme, google cal, and one literally uses the whiteboard outside room 214",
      "days_ago": 100
     },
     {
      "id": "dev-003",
-     "source": "checkin",
-     "context": "Interview two club leads about what goes wrong with scheduling",
+     "source": "chat",
+     "context": "",
      "body": "facetimed marcus (robotics captain) and the key club president. both said the same thing, two clubs show up to the same room and somebody gets kicked out. room conflicts are the real problem",
      "days_ago": 99
     },
     {
      "id": "dev-004",
-     "source": "checkin",
-     "context": "Write down the biggest scheduling problems you heard",
+     "source": "chat",
+     "context": "",
      "body": "wrote the list in my notes app. short one today",
      "days_ago": 98
     },
     {
      "id": "dev-005",
-     "source": "followup",
-     "context": "Write down the biggest scheduling problems you heard",
+     "source": "chat",
+     "context": "",
      "body": "room double booking is number one, then people not knowing a meeting got moved, then advisors having zero idea whats going on",
      "days_ago": 98
     },
     {
      "id": "dev-006",
-     "source": "checkin",
-     "context": "Pick two clubs to pilot the app",
+     "source": "chat",
+     "context": "",
      "body": "robotics and key club are in. both big, both sick of the groupme chaos. marcus says robotics gets like 60 people during build season",
      "days_ago": 97
     },
@@ -1000,27 +1000,27 @@
      "id": "dev-007",
      "source": "chat",
      "context": "",
-     "body": "fyi i work shifts at my parents convenience store, tuesdays and thursdays 4 to 10 plus sunday mornings, mostly on the register. so those days my quest stuff is gonna be tiny, im not ghosting",
+     "body": "fyi i work shifts at my parents convenience store, tuesdays and thursdays 4 to 10 plus sunday mornings, mostly on the register. so those days my project stuff is gonna be tiny, im not ghosting",
      "days_ago": 96
     },
     {
      "id": "dev-008",
-     "source": "checkin",
-     "context": "Sketch the three main screens on paper",
+     "source": "chat",
+     "context": "",
      "body": "sketched the calendar, a club page, and the new meeting form in my notebook. the calendar looks like a spreadsheet and google cal had a baby",
      "days_ago": 95
     },
     {
      "id": "dev-009",
-     "source": "checkin",
-     "context": "List what goes on each screen",
+     "source": "chat",
+     "context": "",
      "body": "wrote out every field. meeting form needs club, room, date, start and end, and a repeats weekly box. room is a dropdown so nobody can typo it",
      "days_ago": 94
     },
     {
      "id": "dev-010",
-     "source": "checkin",
-     "context": "Show the sketches to a club lead and get feedback",
+     "source": "chat",
+     "context": "",
      "body": "showed marcus. he said the room dropdown is the killer feature and asked if advisors could approve meetings. put that on the maybe later list",
      "days_ago": 92
     },
@@ -1033,36 +1033,36 @@
     },
     {
      "id": "dev-012",
-     "source": "checkin",
-     "context": "Set up the project and get a hello world page running",
+     "source": "chat",
+     "context": "",
      "body": "my only computer is the school chromebook and its locked down, cant install python or node or anything. so i made a github codespace and got flask to say hello world in the browser. we're live-ish",
      "days_ago": 90
     },
     {
      "id": "dev-013",
-     "source": "checkin",
-     "context": "Put the code on GitHub",
+     "source": "chat",
+     "context": "",
      "body": "repo is up on github, first commits pushed",
      "days_ago": 89
     },
     {
      "id": "dev-014",
-     "source": "followup",
-     "context": "Put the code on GitHub",
+     "source": "chat",
+     "context": "",
      "body": "commit early and often, and dont git add . blindly bc i almost pushed my env file with the secret key in it",
      "days_ago": 89
     },
     {
      "id": "dev-015",
-     "source": "checkin",
-     "context": "Build the club list page with a Flask template",
+     "source": "chat",
+     "context": "",
      "body": "jinja template for the club list works. pulling from a hardcoded python list for now. ugly but its real and its mine",
      "days_ago": 88
     },
     {
      "id": "dev-016",
-     "source": "checkin",
-     "context": "Learn how JavaScript fetch and promises work",
+     "source": "chat",
+     "context": "",
      "body": "did a fetch tutorial. my python brain keeps expecting the code to just wait for the answer. async is a whole different animal",
      "days_ago": 87
     },
@@ -1075,36 +1075,36 @@
     },
     {
      "id": "dev-018",
-     "source": "checkin",
-     "context": "Make a branch for the club page styling",
+     "source": "chat",
+     "context": "",
      "body": "made my first real branch, changed the header, merged it back into main. nothing broke, which feels illegal",
      "days_ago": 86
     },
     {
      "id": "dev-019",
-     "source": "checkin",
-     "context": "Load the club list from an API instead of hardcoding it",
+     "source": "chat",
+     "context": "",
      "body": "flask has a /api/clubs route returning json now and the page fetches it. felt like an actual developer for about 5 minutes",
      "days_ago": 85
     },
     {
      "id": "dev-020",
-     "source": "checkin",
-     "context": "Style the club list page",
+     "source": "chat",
+     "context": "",
      "body": "css done for now, looks less bad",
      "days_ago": 84
     },
     {
      "id": "dev-021",
-     "source": "followup",
-     "context": "Style the club list page",
+     "source": "chat",
+     "context": "",
      "body": "put each club in a card with its meeting day on it, and made the header purple bc i said so",
      "days_ago": 84
     },
     {
      "id": "dev-022",
-     "source": "checkin",
-     "context": "Design the database tables on paper",
+     "source": "chat",
+     "context": "",
      "body": "drew the tables: clubs, rooms, events, members. events points at a club and a room. no clue yet how to handle meetings that repeat every week",
      "days_ago": 83
     },
@@ -1117,36 +1117,36 @@
     },
     {
      "id": "dev-024",
-     "source": "checkin",
-     "context": "Create the tables in SQLite from a Python script",
+     "source": "chat",
+     "context": "",
      "body": "tables created with a python script and seeded with fake clubs like the underwater basket weaving society. sqlite is chill, zero setup",
      "days_ago": 81
     },
     {
      "id": "dev-025",
-     "source": "checkin",
-     "context": "Add a form to create a new meeting",
+     "source": "chat",
+     "context": "",
      "body": "form posts to flask and saves the meeting. zero validation so rn you can make a meeting that ends before it starts lol",
      "days_ago": 80
     },
     {
      "id": "dev-026",
-     "source": "checkin",
-     "context": "Validate the new meeting form",
+     "source": "chat",
+     "context": "",
      "body": "added validation to the form, quick one today",
      "days_ago": 79
     },
     {
      "id": "dev-027",
-     "source": "followup",
-     "context": "Validate the new meeting form",
+     "source": "chat",
+     "context": "",
      "body": "end time has to be after start, title cant be blank, and you cant pick a date that already passed",
      "days_ago": 79
     },
     {
      "id": "dev-028",
-     "source": "checkin",
-     "context": "Handle meetings that repeat every week",
+     "source": "chat",
+     "context": "",
      "body": "recurring meetings store a rule now (weekly, which day, until when) instead of 40 copies. took me all day to get my head around generating the actual dates",
      "days_ago": 78
     },
@@ -1159,29 +1159,29 @@
     },
     {
      "id": "dev-030",
-     "source": "checkin",
-     "context": "Show one week of meetings from the database",
+     "source": "chat",
+     "context": "",
      "body": "query for this weeks meetings works, repeating ones included. just printing them in teh console for now, calendar comes later",
      "days_ago": 77
     },
     {
      "id": "dev-031",
-     "source": "checkin",
-     "context": "Get someone experienced to review the schema",
+     "source": "chat",
+     "context": "",
      "body": "my cousin nikhil (backend dev at a fintech in hoboken) went over my schema on a call. said use a memberships table instead of a list of names in clubs, and index the event dates",
      "days_ago": 76
     },
     {
      "id": "dev-032",
-     "source": "checkin",
-     "context": "Add a memberships table and move members into it",
+     "source": "chat",
+     "context": "",
      "body": "memberships table done, many to many between students and clubs. my join query took an hour and nikhil fixed it in like 30 seconds over text. humbling",
      "days_ago": 74
     },
     {
      "id": "dev-033",
-     "source": "checkin",
-     "context": "Learn how database indexes work",
+     "source": "chat",
+     "context": "",
      "body": "watched two of the cmu database course lectures on youtube. the prof is great but half of it went over my head. indexes finally clicked tho, its the index in the back of a textbook",
      "days_ago": 73
     },
@@ -1194,29 +1194,29 @@
     },
     {
      "id": "dev-035",
-     "source": "checkin",
-     "context": "Choose a database for the live version",
+     "source": "chat",
+     "context": "",
      "body": "final decision: postgres, not sqlite. render wipes the disk on every deploy so sqlite would lose everything. switching now while theres no real data to lose",
      "days_ago": 71
     },
     {
      "id": "dev-036",
-     "source": "checkin",
-     "context": "Move the tables from SQLite to Postgres",
+     "source": "chat",
+     "context": "",
      "body": "moved everything to postgres, it mostly works",
      "days_ago": 70
     },
     {
      "id": "dev-037",
-     "source": "followup",
-     "context": "Move the tables from SQLite to Postgres",
+     "source": "chat",
+     "context": "",
      "body": "sqlite let me store dates as plain text and postgres refused, so i had to convert every date column by hand",
      "days_ago": 70
     },
     {
      "id": "dev-038",
-     "source": "checkin",
-     "context": "Set up Google sign-in",
+     "source": "chat",
+     "context": "",
      "body": "google oauth is the most confusing thing ive ever touched. redirect uri mismatch like 9 times. finally logged in once and yelled so loud my dad came to check on me",
      "days_ago": 69
     },
@@ -1229,15 +1229,15 @@
     },
     {
      "id": "dev-040",
-     "source": "checkin",
-     "context": "Only let school Google accounts sign in",
+     "source": "chat",
+     "context": "",
      "body": "login only accepts our school domain now. tried my personal gmail and it bounced, good. nobody has to register or remember a password, its just sign in with google",
      "days_ago": 67
     },
     {
      "id": "dev-041",
-     "source": "checkin",
-     "context": "Give club leads and members different permissions",
+     "source": "chat",
+     "context": "",
      "body": "roles are lead, member, advisor. leads make meetings, members just view, advisors see everything for their club. the role lives on the memberships table",
      "days_ago": 66
     },
@@ -1250,29 +1250,29 @@
     },
     {
      "id": "dev-043",
-     "source": "checkin",
-     "context": "Ask the school if the app can use school logins",
+     "source": "chat",
+     "context": "",
      "body": "emailed mr alvarez (ap csa teacher, runs cs club). he said hed take it to the district tech director so i dont get in trouble for using school accounts. he seemed lowkey hyped about it",
      "days_ago": 64
     },
     {
      "id": "dev-044",
-     "source": "checkin",
-     "context": "Keep people logged in between visits",
+     "source": "chat",
+     "context": "",
      "body": "sessions work now so login sticks around",
      "days_ago": 63
     },
     {
      "id": "dev-045",
-     "source": "followup",
-     "context": "Keep people logged in between visits",
+     "source": "chat",
+     "context": "",
      "body": "you stay logged in for two weeks. had to learn what the flask secret key actually does, total rabbit hole",
      "days_ago": 63
     },
     {
      "id": "dev-046",
-     "source": "checkin",
-     "context": "Show the login flow to the robotics captain",
+     "source": "chat",
+     "context": "",
      "body": "marcus logged in on his phone first try. he asked why everything is purple. because i like purple marcus",
      "days_ago": 62
     },
@@ -1285,15 +1285,15 @@
     },
     {
      "id": "dev-048",
-     "source": "checkin",
-     "context": "Build a basic week view calendar",
+     "source": "chat",
+     "context": "",
      "body": "found a rutgers students github project for room booking and borrowed the week grid idea. mine renders but every meeting stacks in the top left corner",
      "days_ago": 60
     },
     {
      "id": "dev-049",
-     "source": "checkin",
-     "context": "Switch the calendar to a library",
+     "source": "chat",
+     "context": "",
      "body": "ripped out my grid and used fullcalender. about 40 lines replaced 300 of mine. little sad, mostly relieved",
      "days_ago": 59
     },
@@ -1306,8 +1306,8 @@
     },
     {
      "id": "dev-051",
-     "source": "checkin",
-     "context": "Give each club its own color on the calendar",
+     "source": "chat",
+     "context": "",
      "body": "every club gets a color now. robotics is orange, key club is blue. marcus asked for neon green and got denied",
      "days_ago": 57
     },
@@ -1320,36 +1320,36 @@
     },
     {
      "id": "dev-053",
-     "source": "checkin",
-     "context": "Let leads edit and delete meetings",
+     "source": "chat",
+     "context": "",
      "body": "edit and delete work. delete asks are you sure first, because i already deleted a real test meeting by accident twice",
      "days_ago": 56
     },
     {
      "id": "dev-054",
-     "source": "checkin",
-     "context": "Open the new meeting form by clicking a day",
+     "source": "chat",
+     "context": "",
      "body": "clicking a day on the calendar opens the form with the date already filled in. small thing but it feels like a real app now",
      "days_ago": 55
     },
     {
      "id": "dev-055",
-     "source": "checkin",
-     "context": "Warn when two meetings book the same room",
+     "source": "chat",
+     "context": "",
      "body": "room conflict check works. if chess and robotics both try room 214 at 3pm the second one gets a warning and has to pick another room. the thing everyone asked for",
      "days_ago": 53
     },
     {
      "id": "dev-056",
-     "source": "checkin",
-     "context": "Deploy the app so other people can use it",
+     "source": "chat",
+     "context": "",
      "body": "deployed the flask app on render free tier with a free neon postgres db. first load took like 50 seconds and marcus thought it was broken. it lives tho",
      "days_ago": 52
     },
     {
      "id": "dev-057",
-     "source": "checkin",
-     "context": "Stop the app from sleeping between visits",
+     "source": "chat",
+     "context": "",
      "body": "render wants 7 bucks a month so it doesnt sleep and im not paying that. set up a free cron ping every 10 min instead. first load is fast now",
      "days_ago": 50
     },
@@ -1362,22 +1362,22 @@
     },
     {
      "id": "dev-059",
-     "source": "checkin",
-     "context": "Import the robotics club's fall schedule",
+     "source": "chat",
+     "context": "",
      "body": "marcus sent robotics fall schedule as a csv and i wrote an import script. did the whole thing from midnight to 1:30, fastest ive coded all week",
      "days_ago": 48
     },
     {
      "id": "dev-060",
-     "source": "checkin",
-     "context": "Fix meetings showing up on the wrong day",
+     "source": "chat",
+     "context": "",
      "body": "every meeting showed up shifted one day early. classic utc vs eastern time bug. storing dates as local now and its fixed",
      "days_ago": 47
     },
     {
      "id": "dev-061",
-     "source": "checkin",
-     "context": "Get key club using the app as the second pilot",
+     "source": "chat",
+     "context": "",
      "body": "hannah (key club president) added 22 meetings herself and found 2 bugs in 10 minutes. shes basically my qa team now",
      "days_ago": 46
     },
@@ -1390,43 +1390,43 @@
     },
     {
      "id": "dev-063",
-     "source": "checkin",
-     "context": "Add a notes column to meetings",
+     "source": "chat",
+     "context": "",
      "body": "ran my init_db script to add the notes column and my codespace .env had the live database url instead of the local one. that script runs drop_all first. robotics and key club fall schedules are gone, like 80 meetings. i feel sick",
      "days_ago": 43
     },
     {
      "id": "dev-064",
-     "source": "checkin",
-     "context": "Restore the lost meetings",
+     "source": "chat",
+     "context": "",
      "body": "robotics was easy, i still had marcus's csv so i reran the import. key club i retyped by hand from hannahs screenshots. took 3 hours but every meeting is back",
      "days_ago": 42
     },
     {
      "id": "dev-065",
-     "source": "checkin",
-     "context": "Set up automatic database backups",
+     "source": "chat",
+     "context": "",
      "body": "github action now runs pg_dump every night at 3am and keeps a week of backups. also renamed the prod database url so my local scripts literally cant touch it. nikhil said everyone nukes prod once",
      "days_ago": 41
     },
     {
      "id": "dev-066",
-     "source": "checkin",
-     "context": "Let leads cancel a single meeting",
+     "source": "chat",
+     "context": "",
      "body": "leads can cancel one meeting without killing the whole series now. cancelled ones show crossed out so people know",
      "days_ago": 40
     },
     {
      "id": "dev-067",
-     "source": "checkin",
-     "context": "Make the calendar usable on phones",
+     "source": "chat",
+     "context": "",
      "body": "most kids will open this on their phones not laptops, so under 600px the week view turns into a list. looks decent on my moms iphone",
      "days_ago": 39
     },
     {
      "id": "dev-068",
-     "source": "checkin",
-     "context": "Let club leads invite members with a link",
+     "source": "chat",
+     "context": "",
      "body": "every club has an invite link now. click it, sign in with google, youre a member. nobody types 60 emails",
      "days_ago": 38
     },
@@ -1439,15 +1439,15 @@
     },
     {
      "id": "dev-070",
-     "source": "checkin",
-     "context": "Pitch the app to the debate team captain",
+     "source": "chat",
+     "context": "",
      "body": "pitched it to the debate captain, she said no",
      "days_ago": 36
     },
     {
      "id": "dev-071",
-     "source": "followup",
-     "context": "Pitch the app to the debate team captain",
+     "source": "chat",
+     "context": "",
      "body": "sana said they already have groupme plus a shared google calendar and shes not making 40 people check another app. if it showed up in google calendar she wouldnt care where it came from",
      "days_ago": 36
     },
@@ -1460,36 +1460,36 @@
     },
     {
      "id": "dev-073",
-     "source": "checkin",
-     "context": "Get the school's approval to launch",
+     "source": "chat",
+     "context": "",
      "body": "mr alvarez got the ok from the tech director as long as we only store names and school emails. no phone numbers, no grades. fine by me",
      "days_ago": 34
     },
     {
      "id": "dev-074",
-     "source": "checkin",
-     "context": "Add a privacy note to the login page",
+     "source": "chat",
+     "context": "",
      "body": "privacy note is up on the login page",
      "days_ago": 33
     },
     {
      "id": "dev-075",
-     "source": "followup",
-     "context": "Add a privacy note to the login page",
+     "source": "chat",
+     "context": "",
      "body": "it says what we store and who can see it. leads only see their own members and advisors only see their clubs",
      "days_ago": 33
     },
     {
      "id": "dev-076",
-     "source": "checkin",
-     "context": "Write a one page how-to for club leads",
+     "source": "chat",
+     "context": "",
      "body": "wrote the one pager: make your club, add rooms, invite members, 5 steps max bc nobody reads. good timing since codespaces says ive burned 55 of my 60 free hours this month, so im rationing it till the 1st",
      "days_ago": 32
     },
     {
      "id": "dev-077",
-     "source": "checkin",
-     "context": "Fix the bugs key club found",
+     "source": "chat",
+     "context": "",
      "body": "fixed both key club bugs. the repeat-until date was off by a week, and deleting one meeting deleted the whole series. series deletes ask first now",
      "days_ago": 31
     },
@@ -1502,22 +1502,22 @@
     },
     {
      "id": "dev-079",
-     "source": "checkin",
-     "context": "Add a page for each club",
+     "source": "chat",
+     "context": "",
      "body": "club pages have a description, meeting times, lead names, and a join button. hannah wrote key clubs description like a movie trailer",
      "days_ago": 29
     },
     {
      "id": "dev-080",
-     "source": "checkin",
-     "context": "Add a search box for clubs",
+     "source": "chat",
+     "context": "",
      "body": "search box filters clubs as you type. like 10 lines of js. i think im actually getting ok at this",
      "days_ago": 28
     },
     {
      "id": "dev-081",
-     "source": "checkin",
-     "context": "Run a bug bash with the pilot clubs",
+     "source": "chat",
+     "context": "",
      "body": "had 6 robotics kids try to break it for 20 min. they found 7 bugs. worst one was two leads editing the same meeting at the same time",
      "days_ago": 27
     },
@@ -1530,22 +1530,22 @@
     },
     {
      "id": "dev-083",
-     "source": "checkin",
-     "context": "Fix the bugs from the bug bash",
+     "source": "chat",
+     "context": "",
      "body": "fixed 5 of the 7. for the double edit one, last save wins but it shows who edited it last. good enough for v1 i guess",
      "days_ago": 25
     },
     {
      "id": "dev-084",
-     "source": "checkin",
-     "context": "Make a poster for the club fair",
+     "source": "chat",
+     "context": "",
      "body": "made a poster with a qr code to the app. mr alvarez is printing it in color on the teacher printer. the goat",
      "days_ago": 24
     },
     {
      "id": "dev-085",
-     "source": "checkin",
-     "context": "Load every club from the activities office list",
+     "source": "chat",
+     "context": "",
      "body": "ms rivera in the activities office sent the official list, 43 clubs. loaded them all so leads just claim their club instead of making duplicates",
      "days_ago": 22
     },
@@ -1558,8 +1558,8 @@
     },
     {
      "id": "dev-087",
-     "source": "checkin",
-     "context": "Click through every page before school starts",
+     "source": "chat",
+     "context": "",
      "body": "clicked through every page as a lead, a member, and an advisor. found one broken link in the how-to and fixed it. ready i think",
      "days_ago": 21
     },
@@ -1572,29 +1572,29 @@
     },
     {
      "id": "dev-089",
-     "source": "checkin",
-     "context": "Test sign-in on the school network",
+     "source": "chat",
+     "context": "",
      "body": "sign in works on the school wifi. thats all i got today, first week of school plus a thursday shift at the store means 20 minutes tops",
      "days_ago": 19
     },
     {
      "id": "dev-090",
-     "source": "checkin",
-     "context": "Present the app at the club advisors meeting",
+     "source": "chat",
+     "context": "",
      "body": "mr alvarez let me demo at the club advisors meeting after school. 5 minutes, and 3 advisors asked for invites on the spot",
      "days_ago": 18
     },
     {
      "id": "dev-091",
-     "source": "checkin",
-     "context": "Prep the table for the club fair",
+     "source": "chat",
+     "context": "",
      "body": "printed 50 qr cards and made a demo account full of fake meetings so i dont have to log in live in front of people",
      "days_ago": 17
     },
     {
      "id": "dev-092",
-     "source": "checkin",
-     "context": "Onboard the first clubs of the school year",
+     "source": "chat",
+     "context": "",
      "body": "chess, mock trial, and model un signed up this weekend. mock trial made 30 meetings in one go and the conflict checker held up. proud of that one",
      "days_ago": 15
     },
@@ -1607,22 +1607,22 @@
     },
     {
      "id": "dev-094",
-     "source": "checkin",
-     "context": "Answer questions from new club leads",
+     "source": "chat",
+     "context": "",
      "body": "answered a bunch of dms from leads tonight",
      "days_ago": 14
     },
     {
      "id": "dev-095",
-     "source": "followup",
-     "context": "Answer questions from new club leads",
+     "source": "chat",
+     "context": "",
      "body": "mostly how to add a co-lead and how to move one meeting without moving the whole series. added both to the how-to",
      "days_ago": 14
     },
     {
      "id": "dev-096",
-     "source": "checkin",
-     "context": "Run the table at the club fair",
+     "source": "chat",
+     "context": "",
      "body": "club fair at lunch. talked nonstop for 40 minutes and my voice is gone. anime club and math league signed up right at the table",
      "days_ago": 13
     },
@@ -1635,15 +1635,15 @@
     },
     {
      "id": "dev-098",
-     "source": "checkin",
-     "context": "Help the new clubs set up rooms and meetings",
+     "source": "chat",
+     "context": "",
      "body": "sat with 4 leads at lunch setting up rooms. red cross club wants their first aid and cpr cert sessions on it, key club wants volunteer hours tracked. not doing hours yet",
      "days_ago": 11
     },
     {
      "id": "dev-099",
-     "source": "checkin",
-     "context": "Fix the bugs new clubs reported",
+     "source": "chat",
+     "context": "",
      "body": "a room called o'neil's lab broke the query because i was building sql with f strings like a clown. switched to parameters everywhere. never again",
      "days_ago": 10
     },
@@ -1663,22 +1663,22 @@
     },
     {
      "id": "dev-102",
-     "source": "checkin",
-     "context": "Send a feedback form to every club lead",
+     "source": "chat",
+     "context": "",
      "body": "sent a google form to all 11 club leads. 5 questions max so they actually finish it. 6 answered by tonight",
      "days_ago": 8
     },
     {
      "id": "dev-103",
-     "source": "checkin",
-     "context": "Read the feedback and pick the top fixes",
+     "source": "chat",
+     "context": "",
      "body": "read all the answers and picked the fixes",
      "days_ago": 7
     },
     {
      "id": "dev-104",
-     "source": "followup",
-     "context": "Read the feedback and pick the top fixes",
+     "source": "chat",
+     "context": "",
      "body": "reminders before meetings, 7 of 10 leads asked for that. then dark mode. the chess club guy wants elo ratings, which no",
      "days_ago": 7
     },
@@ -1691,43 +1691,43 @@
     },
     {
      "id": "dev-106",
-     "source": "checkin",
-     "context": "Add a calendar subscribe link for each club",
+     "source": "chat",
+     "context": "",
      "body": "every club has a subscribe link now so meetings show up inside google calendar. built it mostly because of debate. sent sana the link and she said she'll look after their first tournament",
      "days_ago": 6
     },
     {
      "id": "dev-107",
-     "source": "checkin",
-     "context": "Ask leads how members want to get reminders",
+     "source": "chat",
+     "context": "",
      "body": "asked the leads in the groupme how reminders should work",
      "days_ago": 5
     },
     {
      "id": "dev-108",
-     "source": "followup",
-     "context": "Ask leads how members want to get reminders",
+     "source": "chat",
+     "context": "",
      "body": "basically nobody checks their school email. they want a text or a phone notification, anything that hits the lock screen, or it wont get seen",
      "days_ago": 5
     },
     {
      "id": "dev-109",
-     "source": "checkin",
-     "context": "Fix the top three bugs from the feedback",
+     "source": "chat",
+     "context": "",
      "body": "fixed invite links expiring too fast, the month view cutting off long titles, and advisors seeing clubs they dont even run",
      "days_ago": 4
     },
     {
      "id": "dev-110",
-     "source": "checkin",
-     "context": "Pull usage numbers from the database",
+     "source": "chat",
+     "context": "",
      "body": "wrote the usage queries. 11 clubs, 214 students signed in at least once, 151 this week. robotics alone is 58. did not expect that",
      "days_ago": 3
     },
     {
      "id": "dev-111",
-     "source": "checkin",
-     "context": "Add dark mode",
+     "source": "chat",
+     "context": "",
      "body": "dark mode shipped. took 20 minutes because all my colors were already css variables. past me did something right for once",
      "days_ago": 1
     },
@@ -1740,15 +1740,15 @@
     },
     {
      "id": "dev-113",
-     "source": "checkin",
-     "context": "Make a chart of weekly active users",
+     "source": "chat",
+     "context": "",
      "body": "made the weekly actives chart tonight",
      "days_ago": 0
     },
     {
      "id": "dev-114",
-     "source": "followup",
-     "context": "Make a chart of weekly active users",
+     "source": "chat",
+     "context": "",
      "body": "weekly actives went 38, then 97, then 151 over three weeks. mostly the club fair and robotics",
      "days_ago": 0
     }
@@ -1807,7 +1807,7 @@
     },
     {
      "id": "dev-q06",
-     "kind": "checkin",
+     "kind": "tool",
      "query": "adding a capacity column to the rooms table tonight, gonna run the schema change straight on the live db after dinner",
      "answers": [
       "dev-063",
@@ -1818,7 +1818,7 @@
     },
     {
      "id": "dev-q07",
-     "kind": "checkin",
+     "kind": "tool",
      "query": "stayed up till 2 fixing the month view and honestly got more done after midnight than the whole afternoon",
      "answers": [
       "dev-034",
@@ -1828,17 +1828,17 @@
     },
     {
      "id": "dev-q08",
-     "kind": "checkin",
+     "kind": "tool",
      "query": "had to cover the register till close, only got like 20 min in. just renamed some variables",
      "answers": [
       "dev-007",
       "dev-089"
      ],
-     "note": "dev-007 gives his shifts at his parents' convenience store (Tuesdays and Thursdays 4 to 10 plus Sunday mornings, on the register); dev-089 is a Thursday shift that squeezed the quest to 20 minutes. The 'register' in the login memory and the 'shifted one day early' bug are distractors."
+     "note": "dev-007 gives his shifts at his parents' convenience store (Tuesdays and Thursdays 4 to 10 plus Sunday mornings, on the register); dev-089 is a Thursday shift that squeezed the project to 20 minutes. The 'register' in the login memory and the 'shifted one day early' bug are distractors."
     },
     {
      "id": "dev-q09",
-     "kind": "task",
+     "kind": "tool",
      "query": "Win over the debate team: go back to their captain, deal with the reason they turned the app down, and get their practices into it",
      "answers": [
       "dev-070",
@@ -1849,7 +1849,7 @@
     },
     {
      "id": "dev-q10",
-     "kind": "task",
+     "kind": "tool",
      "query": "Add meeting reminders: notify members before each club meeting so fewer people forget to show up",
      "answers": [
       "dev-104",
@@ -1860,7 +1860,7 @@
     },
     {
      "id": "dev-q11",
-     "kind": "task",
+     "kind": "tool",
      "query": "Write the app up for college applications: pull together usage numbers and draft the activities list entry",
      "answers": [
       "dev-110",
@@ -1898,15 +1898,15 @@
    "memories": [
     {
      "id": "ana-001",
-     "source": "checkin",
-     "context": "Pick a question you can test in about six weeks",
+     "source": "chat",
+     "context": "",
      "body": "ok i picked my question!! does the color of light change how bean plants grow. i almost did salt water on plants but light seemed cooler, and beans are cheap and grow fast",
      "days_ago": 100
     },
     {
      "id": "ana-002",
-     "source": "checkin",
-     "context": "Read two sources on how plants use different colors of light",
+     "source": "chat",
+     "context": "",
      "body": "read about photosynthesis and chlorophyll, apparently plants soak up red and blue light the most and bounce green back, which is why leaves look green?? my mind is blown ngl. took notes in my composition notebook",
      "days_ago": 99
     },
@@ -1919,43 +1919,43 @@
     },
     {
      "id": "ana-004",
-     "source": "checkin",
-     "context": "Write your hypothesis and name your variables",
+     "source": "chat",
+     "context": "",
      "body": "hypothesis: if bean plants grow under blue light then they will be the tallest and healthiest bc blue helps leaves grow. independent variable is light color, dependent is height and health, controlled is water, soil and cup size",
      "days_ago": 97
     },
     {
      "id": "ana-005",
-     "source": "checkin",
-     "context": "Write a step by step procedure someone else could follow",
+     "source": "chat",
+     "context": "",
      "body": "wrote my procedure, 11 steps. took alot longer than i thought and its so boring ngl, but if somebody else cant repeat it then it doesnt really count",
      "days_ago": 96
     },
     {
      "id": "ana-006",
-     "source": "checkin",
-     "context": "Find a real study or article that tested light color on plants",
+     "source": "chat",
+     "context": "",
      "body": "found one on a university extension website, it was pretty short",
      "days_ago": 95
     },
     {
      "id": "ana-007",
-     "source": "followup",
-     "context": "Find a real study or article that tested light color on plants",
+     "source": "chat",
+     "context": "",
      "body": "it said plants under only green light got tall and skinny and kinda weak, which is the opposite of what i guessed, so now im really curious what mine will do",
      "days_ago": 95
     },
     {
      "id": "ana-008",
-     "source": "checkin",
-     "context": "Decide what you will measure and how often",
+     "source": "chat",
+     "context": "",
      "body": "decided to measure height in cm every other day from the soil line and count leaves once a week. keeping everything in one notebook so i dont lose stuff",
      "days_ago": 93
     },
     {
      "id": "ana-009",
-     "source": "checkin",
-     "context": "Pick your light colors and a control group",
+     "source": "chat",
+     "context": "",
      "body": "picked red, blue, green and white. white is my control bc its the closest to normal light, and green is the wild card since plants reflect it",
      "days_ago": 92
     },
@@ -1968,15 +1968,15 @@
     },
     {
      "id": "ana-011",
-     "source": "checkin",
-     "context": "Read your teacher's reply and adjust your plan",
+     "source": "chat",
+     "context": "",
      "body": "ms okafor wrote back!! she was my bio teacher this year. she said use the same measuring cup to water every cup and do at least 4 plants per color, not 2, so one weird plant doesnt mess up everything. changed my plan",
      "days_ago": 90
     },
     {
      "id": "ana-012",
-     "source": "checkin",
-     "context": "Make a materials list with prices",
+     "source": "chat",
+     "context": "",
      "body": "made my materials list: colored LED bulbs, 4 cardboard boxes, foil, 16 cups, potting soil, seeds and a timer. the colored bulbs are like $6 each at home depot which adds up fast",
      "days_ago": 89
     },
@@ -1989,71 +1989,71 @@
     },
     {
      "id": "ana-014",
-     "source": "checkin",
-     "context": "Set a budget and cut your list to fit it",
+     "source": "chat",
+     "context": "",
      "body": "my whole budget is about $30, my tia lupe gave me $20 and i have $12 left from my birthday. that has to cover bulbs, soil, cups AND the tri fold board at the end so im being cheap about everything",
      "days_ago": 87
     },
     {
      "id": "ana-015",
-     "source": "checkin",
-     "context": "Collect free materials: boxes, foil and cups",
+     "source": "chat",
+     "context": "",
      "body": "only got the boxes today, 4 from the fruteria on the corner",
      "days_ago": 86
     },
     {
      "id": "ana-016",
-     "source": "followup",
-     "context": "Collect free materials: boxes, foil and cups",
+     "source": "chat",
+     "context": "",
      "body": "couldnt do more bc i had to watch my little brother and sister all day, my mom picked up an extra shift at the hotel. ill grab foil and cups from the kitchen tommorow",
      "days_ago": 86
     },
     {
      "id": "ana-017",
-     "source": "checkin",
-     "context": "Sketch the light box design before you build it",
+     "source": "chat",
+     "context": "",
      "body": "drew the whole light box setup in my notebook first with arrows and measurements. i get stuff way better when i draw it out, and when i have to explain something i like having a drawing to point at",
      "days_ago": 84
     },
     {
      "id": "ana-018",
-     "source": "checkin",
-     "context": "Put all your research notes in one place",
+     "source": "chat",
+     "context": "",
      "body": "we dont have a printer at home so i copied my research notes by hand into the notebook. the library prints for 15 cents a page but im not spending money on notes",
      "days_ago": 83
     },
     {
      "id": "ana-019",
-     "source": "checkin",
-     "context": "Buy the bulbs, soil and seeds",
+     "source": "chat",
+     "context": "",
      "body": "went to home depot with my dad and got red, blue and green LED bulbs plus potting soil. no matching white one so im using a daylight bulb from our hallway. for seeds im just using frijoles from the kitchen lol",
      "days_ago": 82
     },
     {
      "id": "ana-020",
-     "source": "checkin",
-     "context": "Build the four light boxes and line them with foil",
+     "source": "chat",
+     "context": "",
      "body": "built all 4 boxes!! lined the insides with foil so the light bounces around and cut a hole in the top of each one for the bulb. my room looks like a mad scientist lab now",
      "days_ago": 81
     },
     {
      "id": "ana-021",
-     "source": "checkin",
-     "context": "Soak the bean seeds overnight before planting",
+     "source": "chat",
+     "context": "",
      "body": "my tia said frijoles from the kitchen might not sprout so i spent $2 on a seed packet of bush beans. soaking 48 of them in a bowl overnight",
      "days_ago": 80
     },
     {
      "id": "ana-022",
-     "source": "checkin",
-     "context": "Plant four cups per color and label every cup",
+     "source": "chat",
+     "context": "",
      "body": "planted 16 cups, 4 per color, 3 beans in each so i can keep the strongest one. labeled them with masking tape R1, B1, G1, W1 and so on and gave each one exactly 50 ml of water",
      "days_ago": 79
     },
     {
      "id": "ana-023",
-     "source": "checkin",
-     "context": "Check the soil and keep it damp but not soaked",
+     "source": "chat",
+     "context": "",
      "body": "checked every cup, the soil is still damp from yesterday so no water today",
      "days_ago": 78
     },
@@ -2066,22 +2066,22 @@
     },
     {
      "id": "ana-025",
-     "source": "checkin",
-     "context": "Set a timer so every box gets 12 hours of light",
+     "source": "chat",
+     "context": "",
      "body": "plugged all 4 boxes into a power strip with a cheap outlet timer, lights on at 7am and off at 7pm. my sister sofi is mad bc the red one glows through the cracks at night lol",
      "days_ago": 77
     },
     {
      "id": "ana-026",
-     "source": "checkin",
-     "context": "Check for sprouts and write down your first observations",
+     "source": "chat",
+     "context": "",
      "body": "no sprouts yet, checked all 16 cups",
      "days_ago": 76
     },
     {
      "id": "ana-027",
-     "source": "followup",
-     "context": "Check for sprouts and write down your first observations",
+     "source": "chat",
+     "context": "",
      "body": "i poked the soil a little in a couple cups and the beans look swollen, one has a tiny white root coming out, so something is happening down there",
      "days_ago": 76
     },
@@ -2094,29 +2094,29 @@
     },
     {
      "id": "ana-029",
-     "source": "checkin",
-     "context": "Record which cups sprouted first and measure them",
+     "source": "chat",
+     "context": "",
      "body": "SPROUTS!!! the blue cups came up first, B2 is already 1.5 cm. red has 2 tiny ones, white has 3 and green has nothing yet. wrote it all in the table",
      "days_ago": 74
     },
     {
      "id": "ana-030",
-     "source": "checkin",
-     "context": "Measure every sprout from the soil line",
+     "source": "chat",
+     "context": "",
      "body": "measured every sprout from the soil line with my ruler. blue avg 2.1 cm, white 1.8, red 1.2, green 0.4. took pics with my phone too in case something happens to the notebook",
      "days_ago": 73
     },
     {
      "id": "ana-031",
-     "source": "checkin",
-     "context": "Thin each cup down to the strongest sprout",
+     "source": "chat",
+     "context": "",
      "body": "pulled the extra sprouts so every cup has just one plant, felt kinda mean ngl. kept the healthiest looking one in each cup",
      "days_ago": 72
     },
     {
      "id": "ana-032",
-     "source": "checkin",
-     "context": "Water every cup the same amount and check the soil",
+     "source": "chat",
+     "context": "",
      "body": "UGH theres white fuzzy stuff growing on top of the soil in the green box cups, i think its mold?? that box stays closed and gets super humid in there. G3 looks the worst",
      "days_ago": 71
     },
@@ -2129,22 +2129,22 @@
     },
     {
      "id": "ana-034",
-     "source": "checkin",
-     "context": "Look up what causes mold on seedling soil",
+     "source": "chat",
+     "context": "",
      "body": "looked it up and its probably from too much water and no air moving around. some people sprinkle cinnamon on the soil?? so random but we have canela in the kitchen so im trying it",
      "days_ago": 69
     },
     {
      "id": "ana-035",
-     "source": "checkin",
-     "context": "Fix the mold and restart any cups that died",
+     "source": "chat",
+     "context": "",
      "body": "i think i fixed it!! scraped off the fuzzy top layer, sprinkled canela, cut air holes in the green box and now i only water when the top of the soil is dry. G3 died so i replanted it",
      "days_ago": 68
     },
     {
      "id": "ana-036",
-     "source": "checkin",
-     "context": "Measure all cups and note any that look sick",
+     "source": "chat",
+     "context": "",
      "body": "blue avg 6.3 cm, white 5.8, red 4.4, green 5.1 but the green ones are skinny and kinda pale like the article said. G3 is a baby again lol",
      "days_ago": 67
     },
@@ -2157,22 +2157,22 @@
     },
     {
      "id": "ana-038",
-     "source": "checkin",
-     "context": "Take photos of every cup from the same spot",
+     "source": "chat",
+     "context": "",
      "body": "took photos of all 16 cups from the same spot on my dresser with the ruler next to each one, so ill have good pics for the board later",
      "days_ago": 65
     },
     {
      "id": "ana-039",
-     "source": "checkin",
-     "context": "Measure all cups and add the numbers to your table",
+     "source": "chat",
+     "context": "",
      "body": "measured everything and added it to the table",
      "days_ago": 64
     },
     {
      "id": "ana-040",
-     "source": "followup",
-     "context": "Measure all cups and add the numbers to your table",
+     "source": "chat",
+     "context": "",
      "body": "the surprising part is green grew the most since last time, like 2 cm in two days, but it leans hard toward the bulb and the stem looks like a noodle",
      "days_ago": 64
     },
@@ -2185,15 +2185,15 @@
     },
     {
      "id": "ana-042",
-     "source": "checkin",
-     "context": "Count the leaves on every plant",
+     "source": "chat",
+     "context": "",
      "body": "counted leaves today, blue and white have the most, red has big leaves but fewer of them. G1 fell over so i put a popsicle stick next to it to hold it up",
      "days_ago": 63
     },
     {
      "id": "ana-043",
-     "source": "checkin",
-     "context": "Measure all cups and check the leaves for spots",
+     "source": "chat",
+     "context": "",
      "body": "measured all 16, no spots on any leaves. the blue ones are such a dark green now, they look like the plants at the store",
      "days_ago": 62
     },
@@ -2206,29 +2206,29 @@
     },
     {
      "id": "ana-045",
-     "source": "checkin",
-     "context": "Measure all cups and look for patterns",
+     "source": "chat",
+     "context": "",
      "body": "blue avg 9.8 cm, white 8.9, red 7.1, and green 11.2?? green is the tallest now but theyre so skinny and floppy. so tallest isnt the same as healthiest i guess",
      "days_ago": 60
     },
     {
      "id": "ana-046",
-     "source": "checkin",
-     "context": "Add a health score so height is not your only data",
+     "source": "chat",
+     "context": "",
      "body": "made a health score from 1 to 5 for leaf color, stem thickness and if it can stand up by itself. bc height alone makes green look like the winner and it def isnt",
      "days_ago": 58
     },
     {
      "id": "ana-047",
-     "source": "checkin",
-     "context": "Measure and water all 16 cups",
+     "source": "chat",
+     "context": "",
      "body": "measured and watered everything, took like 40 minutes",
      "days_ago": 57
     },
     {
      "id": "ana-048",
-     "source": "followup",
-     "context": "Measure and water all 16 cups",
+     "source": "chat",
+     "context": "",
      "body": "the blue ones have really dark green leaves and thick stems, and the red ones are getting kinda yellow on the bottom leaves, gonna keep an eye on that",
      "days_ago": 57
     },
@@ -2241,22 +2241,22 @@
     },
     {
      "id": "ana-050",
-     "source": "checkin",
-     "context": "Measure all cups and compare the stems",
+     "source": "chat",
+     "context": "",
      "body": "measured, the green stems are so thin they bend when i water them. the blue stems are thick like a pencil almost, its wild how different they look",
      "days_ago": 56
     },
     {
      "id": "ana-051",
-     "source": "checkin",
-     "context": "Measure all cups and write down anything unusual",
+     "source": "chat",
+     "context": "",
      "body": "the red bulb burned out!! came home from my tios and the red box was completely dark, idk for how long, maybe since last night. thats gonna mess up my data",
      "days_ago": 55
     },
     {
      "id": "ana-052",
-     "source": "checkin",
-     "context": "Replace the broken bulb and note the gap in your data",
+     "source": "chat",
+     "context": "",
      "body": "my dad drove me to home depot for a new red bulb, $6.48 out of my budget ugh. wrote in my notebook that red had no light for about a day so im being honest about it",
      "days_ago": 54
     },
@@ -2269,22 +2269,22 @@
     },
     {
      "id": "ana-054",
-     "source": "checkin",
-     "context": "Measure all cups and compare this week to last week",
+     "source": "chat",
+     "context": "",
      "body": "this week blue grew 3.1 cm, white 2.8, green 3.5 but still floppy, and red only 1.4. red is the slowest by far",
      "days_ago": 51
     },
     {
      "id": "ana-055",
-     "source": "checkin",
-     "context": "Water, measure, and write one sentence about what you see",
+     "source": "chat",
+     "context": "",
      "body": "done, everything looks pretty normal today i think",
      "days_ago": 50
     },
     {
      "id": "ana-056",
-     "source": "followup",
-     "context": "Water, measure, and write one sentence about what you see",
+     "source": "chat",
+     "context": "",
      "body": "ok one thing, the white box plants have tiny flower buds already which i didnt expect this early, and the blue ones are still the darkest green",
      "days_ago": 50
     },
@@ -2297,22 +2297,22 @@
     },
     {
      "id": "ana-058",
-     "source": "checkin",
-     "context": "Check soil moisture before you water",
+     "source": "chat",
+     "context": "",
      "body": "checked every cup with my finger first and only watered 5 of them, the rest were still damp. plants look good",
      "days_ago": 48
     },
     {
      "id": "ana-059",
-     "source": "checkin",
-     "context": "Measure all cups",
+     "source": "chat",
+     "context": "",
      "body": "measured super fast bc we had a family party at my tios house, got home at like 11 and still did it lol",
      "days_ago": 47
     },
     {
      "id": "ana-060",
-     "source": "checkin",
-     "context": "Take your final measurements and look at the roots",
+     "source": "chat",
+     "context": "",
      "body": "last measuring day!! pulled one plant from each color to look at the roots and blue had the biggest roots by far. kinda sad to end this part ngl",
      "days_ago": 46
     },
@@ -2325,22 +2325,22 @@
     },
     {
      "id": "ana-062",
-     "source": "checkin",
-     "context": "Put every measurement into one data table",
+     "source": "chat",
+     "context": "",
      "body": "typed all my measurements into a google sheet on my school chromebook, took forever bc my handwriting in the notebook is a mess. 16 plants times like 5 weeks",
      "days_ago": 44
     },
     {
      "id": "ana-063",
-     "source": "checkin",
-     "context": "Find the average height for each color",
+     "source": "chat",
+     "context": "",
      "body": "did the averages with the AVERAGE formula, i didnt know sheets could do that. final avg: green 18.9 cm, blue 17.4, white 16.1, red 12.2",
      "days_ago": 43
     },
     {
      "id": "ana-064",
-     "source": "checkin",
-     "context": "Check your data table for mistakes",
+     "source": "chat",
+     "context": "",
      "body": "found 3 spots where i typed 1.2 instead of 12, fixed them by checking my photos. so glad i took pics of everything",
      "days_ago": 41
     },
@@ -2348,27 +2348,27 @@
      "id": "ana-065",
      "source": "chat",
      "context": "",
-     "body": "school started today, junior year!! and now every tuesday and thursday i pick up my little brother mateo and my sister sofi from their school at 3 and watch them till my mom gets home around 6, so on those days i do quest stuff late",
+     "body": "school started today, junior year!! and now every tuesday and thursday i pick up my little brother mateo and my sister sofi from their school at 3 and watch them till my mom gets home around 6, so on those days i do project stuff late",
      "days_ago": 40
     },
     {
      "id": "ana-066",
-     "source": "checkin",
-     "context": "Make a bar graph of the average final height for each color",
+     "source": "chat",
+     "context": "",
      "body": "made a bar graph in google sheets and green is the tallest bar, which looks wrong compared to how the plants actually looked lol. i need a second graph",
      "days_ago": 39
     },
     {
      "id": "ana-067",
-     "source": "checkin",
-     "context": "Graph the health scores next to the heights",
+     "source": "chat",
+     "context": "",
      "body": "made the second graph for the health scores",
      "days_ago": 38
     },
     {
      "id": "ana-068",
-     "source": "followup",
-     "context": "Graph the health scores next to the heights",
+     "source": "chat",
+     "context": "",
      "body": "it shows blue had the best health score, 4.6 out of 5, and green was the worst at 2.1. so tall doesnt mean healthy, the green ones were basically stretching to find better light",
      "days_ago": 38
     },
@@ -2381,29 +2381,29 @@
     },
     {
      "id": "ana-070",
-     "source": "checkin",
-     "context": "Write about what went wrong and how you handled it",
+     "source": "chat",
+     "context": "",
      "body": "wrote my what went wrong section and its almost half a page lol. tried to be honest about everything instead of hiding it",
      "days_ago": 35
     },
     {
      "id": "ana-071",
-     "source": "checkin",
-     "context": "Use a light meter to compare how bright each box was",
+     "source": "chat",
+     "context": "",
      "body": "ms okafor let me borrow the light meter from her classroom after school. turns out the white box was like twice as bright as the red one, so brightness wasnt really controlled. big flaw i gotta mention",
      "days_ago": 34
     },
     {
      "id": "ana-072",
-     "source": "checkin",
-     "context": "Answer your original question in one sentence",
+     "source": "chat",
+     "context": "",
      "body": "wrote my one sentence answer, took me like 5 tries",
      "days_ago": 32
     },
     {
      "id": "ana-073",
-     "source": "followup",
-     "context": "Answer your original question in one sentence",
+     "source": "chat",
+     "context": "",
      "body": "light color does change how bean plants grow, blue made the healthiest plants and green made the tallest but weakest ones. thats the sentence",
      "days_ago": 32
     },
@@ -2416,8 +2416,8 @@
     },
     {
      "id": "ana-075",
-     "source": "checkin",
-     "context": "Write your conclusion in three sentences",
+     "source": "chat",
+     "context": "",
      "body": "conclusion: blue light made the healthiest plants with the thickest stems and biggest roots. green made the tallest plants but they were weak bc they stretched. my hypothesis was half right",
      "days_ago": 31
     },
@@ -2430,22 +2430,22 @@
     },
     {
      "id": "ana-077",
-     "source": "checkin",
-     "context": "Write your limitations and what you'd change next time",
+     "source": "chat",
+     "context": "",
      "body": "limitations: brightness wasnt the same in every box and 4 cups per color is kinda small. next time id measure brightness before i start anything",
      "days_ago": 29
     },
     {
      "id": "ana-078",
-     "source": "checkin",
-     "context": "Register for the regional science fair",
+     "source": "chat",
+     "context": "",
      "body": "registered for the regional fair online!! theres a $15 entry fee but the main office said the school pays it for students, thank god",
      "days_ago": 28
     },
     {
      "id": "ana-079",
-     "source": "checkin",
-     "context": "Plan the board layout on paper first",
+     "source": "chat",
+     "context": "",
      "body": "sketched the board layout on paper, question and hypothesis on the left, setup and procedure in the middle, graphs and conclusion on the right",
      "days_ago": 27
     },
@@ -2458,22 +2458,22 @@
     },
     {
      "id": "ana-081",
-     "source": "checkin",
-     "context": "Buy the tri-fold board and supplies",
+     "source": "chat",
+     "context": "",
      "body": "got the tri fold board at dollar tree for like $2?? thought itd be way more. plus glue sticks and letter stickers, so im officially out of budget money lol",
      "days_ago": 25
     },
     {
      "id": "ana-082",
-     "source": "checkin",
-     "context": "Write a short abstract, 250 words or less",
+     "source": "chat",
+     "context": "",
      "body": "wrote the abstract, its 212 words total",
      "days_ago": 24
     },
     {
      "id": "ana-083",
-     "source": "followup",
-     "context": "Write a short abstract, 250 words or less",
+     "source": "chat",
+     "context": "",
      "body": "the hardest part was fitting the brightness problem in without making the whole project sound bad, so i put it in one sentence at the end",
      "days_ago": 24
     },
@@ -2486,15 +2486,15 @@
     },
     {
      "id": "ana-085",
-     "source": "checkin",
-     "context": "Draw the setup diagram for the board",
+     "source": "chat",
+     "context": "",
      "body": "drew the setup diagram with colored pencils, the 4 boxes with the bulbs and cups inside and labels on everything. honestly its my favorite part of the board",
      "days_ago": 23
     },
     {
      "id": "ana-086",
-     "source": "checkin",
-     "context": "Write the title and a short summary for the top of the board",
+     "source": "chat",
+     "context": "",
      "body": "title is 'Seeing Red (and Blue): How Light Color Changes Bean Plant Growth'. my sister sofi helped me pick it and now she thinks shes a scientist lol",
      "days_ago": 22
     },
@@ -2507,15 +2507,15 @@
     },
     {
      "id": "ana-088",
-     "source": "checkin",
-     "context": "Pick your best photos and write captions",
+     "source": "chat",
+     "context": "",
      "body": "picked 6 photos, one from each week, and wrote short captions like 'week 3: green starts leaning toward the bulb'. the popsicle stick one is kinda funny",
      "days_ago": 21
     },
     {
      "id": "ana-089",
-     "source": "checkin",
-     "context": "Make the graphs easy to read from a few feet away",
+     "source": "chat",
+     "context": "",
      "body": "made the labels bigger and colored the bars to match the actual light colors. ms okafor looked at them in class and said to add units and error bars, had to google what error bars even are",
      "days_ago": 20
     },
@@ -2528,22 +2528,22 @@
     },
     {
      "id": "ana-091",
-     "source": "checkin",
-     "context": "Print the graphs, photos and title",
+     "source": "chat",
+     "context": "",
      "body": "printed everything at the library by my house, color is 25 cents a page so it came to $3.75. the librarian helped me fix the sizing. not having a printer at home is so annoying",
      "days_ago": 18
     },
     {
      "id": "ana-092",
-     "source": "checkin",
-     "context": "Glue everything onto the board",
+     "source": "chat",
+     "context": "",
      "body": "glued everything on, the board is mostly DONE",
      "days_ago": 17
     },
     {
      "id": "ana-093",
-     "source": "followup",
-     "context": "Glue everything onto the board",
+     "source": "chat",
+     "context": "",
      "body": "i drew light pencil lines with a ruler so everything is straight this time, and the letter stickers for the title took forever but they look really clean",
      "days_ago": 17
     },
@@ -2556,50 +2556,50 @@
     },
     {
      "id": "ana-095",
-     "source": "checkin",
-     "context": "Look at the board from across the room and fix what's hard to read",
+     "source": "chat",
+     "context": "",
      "body": "stood across my room and looked at the board, the graphs are readable but the conclusion font was too small so i rewrote it bigger with a marker",
      "days_ago": 15
     },
     {
      "id": "ana-096",
-     "source": "checkin",
-     "context": "Write and time a 3 minute talk that follows the board",
+     "source": "chat",
+     "context": "",
      "body": "wrote my talk on 6 notecards, it goes left to right across the board so i can point at each part. first try was 3:50 so i cut the part about building the boxes and now its 3:05",
      "days_ago": 13
     },
     {
      "id": "ana-097",
-     "source": "checkin",
-     "context": "Practice answering questions a judge might ask",
+     "source": "chat",
+     "context": "",
      "body": "my tia lupe pretended to be a judge and asked why bush beans and why only 4 cups per color. i froze on the second one but then pointed at my setup drawing and it came back to me",
      "days_ago": 12
     },
     {
      "id": "ana-098",
-     "source": "checkin",
-     "context": "Pack everything you need for fair day",
+     "source": "chat",
+     "context": "",
      "body": "packed the board, my notecards, one plant from each color in a box so people can see the real thing, and tape just in case. cant believe its tommorow",
      "days_ago": 11
     },
     {
      "id": "ana-099",
-     "source": "checkin",
-     "context": "Present your project at the regional science fair",
+     "source": "chat",
+     "context": "",
      "body": "FAIR DAY!!! got 2nd place in plant science and the top 2 go to state in april!! my mom cried and kept saying esa es mi hija to random people lol",
      "days_ago": 10
     },
     {
      "id": "ana-100",
-     "source": "checkin",
-     "context": "Write a reflection on what went well and what you'd change",
+     "source": "chat",
+     "context": "",
      "body": "reflection: if i did it again id use more cups per color, measure brightness before starting, and start the board a week earlier so im not rushing at the end",
      "days_ago": 9
     },
     {
      "id": "ana-101",
-     "source": "checkin",
-     "context": "Decide what to change for the state fair",
+     "source": "chat",
+     "context": "",
      "body": "for state im doing a round 2 with 8 cups per color instead of 4, and matching the brightness in every box before i plant anything",
      "days_ago": 8
     },
@@ -2612,8 +2612,8 @@
     },
     {
      "id": "ana-103",
-     "source": "checkin",
-     "context": "Make a round 2 materials list that fits your budget",
+     "source": "chat",
+     "context": "",
      "body": "round 2 list: 32 cups, more soil, a new seed packet and extra foil. i still have the boxes and bulbs so its only like $12 this time, and tia lupe said shell help again",
      "days_ago": 7
     },
@@ -2626,15 +2626,15 @@
     },
     {
      "id": "ana-105",
-     "source": "checkin",
-     "context": "Match the brightness in all four boxes before planting",
+     "source": "chat",
+     "context": "",
      "body": "used the light meter again and moved the white bulb higher and the red one lower until all 4 boxes read about the same. took forever but now its actually fair",
      "days_ago": 5
     },
     {
      "id": "ana-106",
-     "source": "checkin",
-     "context": "Plant round 2 with eight cups per color",
+     "source": "chat",
+     "context": "",
      "body": "planted all 32 cups for round 2!! took like 2 hours and my back hurts lol. labeled them R1 to R8, B1 to B8 and so on with masking tape again",
      "days_ago": 4
     },
@@ -2647,22 +2647,22 @@
     },
     {
      "id": "ana-108",
-     "source": "checkin",
-     "context": "Keep the round 2 soil damp but not soaked",
+     "source": "chat",
+     "context": "",
      "body": "checked all 32 cups, only watered a few",
      "days_ago": 3
     },
     {
      "id": "ana-109",
-     "source": "followup",
-     "context": "Keep the round 2 soil damp but not soaked",
+     "source": "chat",
+     "context": "",
      "body": "i only watered the ones that looked dry on top, and i turned all the labels to face out becuase i kept having to spin the cups to read them",
      "days_ago": 3
     },
     {
      "id": "ana-110",
-     "source": "checkin",
-     "context": "Start a new data sheet for round 2",
+     "source": "chat",
+     "context": "",
      "body": "made a new data sheet on my chromebook for round 2 with all 32 cups, and color coded the rows by light color so its easier to read",
      "days_ago": 2
     },
@@ -2675,22 +2675,22 @@
     },
     {
      "id": "ana-112",
-     "source": "checkin",
-     "context": "Check the round 2 cups for sprouts",
+     "source": "chat",
+     "context": "",
      "body": "no sprouts yet but its only been 3 days",
      "days_ago": 1
     },
     {
      "id": "ana-113",
-     "source": "followup",
-     "context": "Check the round 2 cups for sprouts",
+     "source": "chat",
+     "context": "",
      "body": "i dug a little in B4 and the bean is swollen with a tiny root, so i think tomorrow or the day after well see the first ones",
      "days_ago": 1
     },
     {
      "id": "ana-114",
-     "source": "checkin",
-     "context": "Measure the first round 2 sprouts",
+     "source": "chat",
+     "context": "",
      "body": "first round 2 sprouts!! 5 blue cups and 2 white ones came up, nothing in red or green yet. blue is first again just like last time",
      "days_ago": 0
     },
@@ -2757,7 +2757,7 @@
     },
     {
      "id": "ana-q06",
-     "kind": "checkin",
+     "kind": "tool",
      "query": "checked round 2 this morning and a couple cups have like a white cottony layer on top of the dirt, idk what to do",
      "answers": [
       "ana-032",
@@ -2768,7 +2768,7 @@
     },
     {
      "id": "ana-q07",
-     "kind": "checkin",
+     "kind": "tool",
      "query": "finished the round 2 data sheets on my chromebook, now i just need to get them printed somewhere before thursday",
      "answers": [
       "ana-018",
@@ -2778,7 +2778,7 @@
     },
     {
      "id": "ana-q08",
-     "kind": "checkin",
+     "kind": "tool",
      "query": "the blue light in round 2 keeps flickering on and off tonight, pretty sure its about to die",
      "answers": [
       "ana-051",
@@ -2788,7 +2788,7 @@
     },
     {
      "id": "ana-q09",
-     "kind": "task",
+     "kind": "tool",
      "query": "Get ready for state fair judging: rehearse explaining your project out loud and practice answering questions you don't expect",
      "answers": [
       "ana-017",
@@ -2800,7 +2800,7 @@
     },
     {
      "id": "ana-q10",
-     "kind": "task",
+     "kind": "tool",
      "query": "Compare the pharmacy programs you already like: how you get in and how many years it takes",
      "answers": [
       "ana-074",
@@ -2810,7 +2810,7 @@
     },
     {
      "id": "ana-q11",
-     "kind": "task",
+     "kind": "tool",
      "query": "Join Science Bowl: find out the practice days and work out which ones fit your weekly schedule",
      "answers": [
       "ana-049",

@@ -5,7 +5,7 @@ const FG = "#141413";
 const MUT = "#4b5563";
 const P = "#1d4ed8";
 
-const LAST_UPDATED = "November 14, 2026";
+const LAST_UPDATED = "December 16, 2026";
 
 function Section({ title, children }) {
   return (
@@ -60,8 +60,8 @@ export default function PrivacyPolicyPage({ navigate }) {
           voice onboarding, your spoken responses are recorded and transcribed by our voice partner,
           ElevenLabs, and processed to build a profile, including your interests, strengths, career
           matches, work style, and similar fields you provide.</p>
-          <p style={{ marginBottom: "0.9rem" }}><strong>Chat, research, and quest activity.</strong> Messages
-          you send in Chat, research queries and results, and quest/roadmap activity are stored so the
+          <p style={{ marginBottom: "0.9rem" }}><strong>Chat and research activity.</strong> Messages
+          you send in Chat, and research queries and results, are stored so the
           product can maintain context across sessions.</p>
           <p style={{ marginBottom: "0.9rem" }}><strong>Outreach.</strong> When you ask Beaker, our
           outreach agent, to help you contact a professor or professional, we search the public web for that
@@ -95,7 +95,7 @@ export default function PrivacyPolicyPage({ navigate }) {
         </Section>
 
         <Section title="3. How we use your information">
-          We use your information to: provide and personalize the product (e.g., generating quests,
+          We use your information to: provide and personalize the product (e.g., generating
           chat responses, scholarship and program finds, and feedback on your essays tailored to your profile);
           maintain your account;
           show your school's counselors the parts of your record you chose to share, if you joined a school;
@@ -108,7 +108,7 @@ export default function PrivacyPolicyPage({ navigate }) {
           bound by their own confidentiality and data-handling terms:
           <ul style={{ marginTop: "0.6rem", paddingLeft: "1.3rem" }}>
             <li style={{ marginBottom: "0.4rem" }}><strong>Supabase:</strong> database, authentication, and file storage.</li>
-            <li style={{ marginBottom: "0.4rem" }}><strong>Anthropic:</strong> processes chat, profile, Quest, outreach, opportunity-finder, essay and practice-interview content, and runs web searches, to generate AI responses, drafts, and essay and interview feedback.</li>
+            <li style={{ marginBottom: "0.4rem" }}><strong>Anthropic:</strong> processes chat, profile, outreach, opportunity-finder, essay and practice-interview content, and runs web searches, to generate AI responses, drafts, and essay and interview feedback.</li>
             <li style={{ marginBottom: "0.4rem" }}><strong>OpenAI:</strong> structured extraction (including reading the web pages our agents check) and, for long-term memory, turning what you write into searchable form.</li>
             <li style={{ marginBottom: "0.4rem" }}><strong>Tavily:</strong> runs the web searches Beaker and Talon make, and receives only the search words.</li>
             <li style={{ marginBottom: "0.4rem" }}><strong>ElevenLabs:</strong> records and transcribes voice onboarding calls, and runs the voice of Poise's practice interviews (see section 8).</li>
@@ -238,8 +238,8 @@ export default function PrivacyPolicyPage({ navigate }) {
           <p style={{ marginBottom: "0.9rem" }}><strong>What a counselor always sees.</strong> While you are
           linked, the counselors of that school can see your name, grade and graduation year, the date you
           joined, and the meeting requests you send them.</p>
-          <p style={{ marginBottom: "0.4rem" }}><strong>What you may choose to share.</strong> Four parts of
-          your record, each with its own switch on your Profile page. All four are off until you turn them
+          <p style={{ marginBottom: "0.4rem" }}><strong>What you may choose to share.</strong> Three parts of
+          your record, each with its own switch on your Profile page. All three are off until you turn them
           on:</p>
           <ul style={{ margin: "0 0 0.9rem", paddingLeft: "1.3rem" }}>
             <li style={{ marginBottom: "0.4rem" }}><strong>College List:</strong> the schools on your list,
@@ -248,21 +248,16 @@ export default function PrivacyPolicyPage({ navigate }) {
             <li style={{ marginBottom: "0.4rem" }}><strong>Portfolio:</strong> your GPA and its scale, your
             intended majors, test scores, courses, activities and awards, on a page your counselor can print
             or save as a PDF.</li>
-            <li style={{ marginBottom: "0.4rem" }}><strong>Quest:</strong> your quest's title and summary, when
-            it started, its milestones and how far along they are, your streak, and how many check-ins you
-            have made and when the last one was. Never what you wrote in a check-in.</li>
             <li><strong>Essay progress:</strong> for each essay, whether it is your personal statement or a
             supplement, its stage, its word count and word limit, and when it last changed. Never its title,
             the school it is for, its prompt, or a word of it.</li>
           </ul>
           <p style={{ marginBottom: "0.9rem" }}><strong>What a counselor's list points out.</strong> A
-          counselor's list of students marks three things for them: a meeting request that is waiting for an
-          answer and, only from what you share, a College List with no likely school on it and an active quest
-          that has gone a week without a check-in.</p>
+          counselor's list of students marks two things for them: a meeting request that is waiting for an
+          answer and, only from what you share, a College List with no likely school on it.</p>
           <p style={{ marginBottom: "0.9rem" }}><strong>What a counselor can never see.</strong> Your chats
           with the advisor, what Mentorable remembers about you, the words, titles and prompts of your essays,
-          Quill's notes on them and your brainstorm answers, your practice interviews with Poise, what you
-          write in Quest check-ins, Beaker's outreach board and emails, Talon's board, and any part of your
+          Quill's notes on them and your brainstorm answers, your practice interviews with Poise, Beaker's outreach board and emails, Talon's board, and any part of your
           record you have not switched on.
           A counselor's pages cannot read our database directly. Each time one of them asks for something,
           the database itself checks that you are linked to that counselor's school and that the part asked

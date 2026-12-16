@@ -1,28 +1,17 @@
 /**
- * Feature flags for the college application pivot.
- *
- * Quest is live again, rebuilt from scratch as a daily-streak loop: one
- * project, a small task every scheduled day. It shares nothing with the old
- * career-era quest board but the name.
- *
- * Roadmap and Research were built for career guidance and need a real redesign
- * for the college domain (the roadmap becomes an application timeline). They
- * stay parked rather than half-migrated, so they aren't rewired twice.
- *
- * The Scorecard's 5 career axes don't map to admissions at all, so it's off
- * entirely rather than parked.
+ * Feature flags: what a student can actually reach.
  *
  * College List (colleges) is the reach/target/likely list, built for the
- * pivot rather than carried over from the career era.
+ * college pivot rather than carried over from the career era.
  *
- * See .claude/COLLEGE_PIVOT.md, .claude/QUEST_PLAN.md and .claude/COLLEGE_LIST_PLAN.md.
+ * The daily-streak home and the parked career-era pages were retired on
+ * 2026-12-16 and their code removed, so they have no flags. A key missing from
+ * FEATURES reads as enabled (see isEnabled), so never test for a removed one.
+ *
+ * See .claude/COLLEGE_PIVOT.md and .claude/COLLEGE_LIST_PLAN.md.
  */
 export const FEATURES = {
-  quest:     true,
   colleges:  true,
-  roadmap:   false,
-  research:  false,
-  scorecard: false,
   chat:      true,
   portfolio: true,
   // The Agents page: playful specialists, one registry entry each
@@ -33,10 +22,10 @@ export const FEATURES = {
 export const isEnabled = (key) => FEATURES[key] !== false;
 
 /**
- * Where a returning student lands after login: today's quest step, since the
- * daily habit is what brings them back.
+ * Where a returning student lands after login: the Agents hub, since the
+ * agents are where the work gets done.
  */
-export const HOME_PATH = "/quest";
+export const HOME_PATH = "/agents";
 
 /**
  * Where a student lands the moment onboarding finishes.

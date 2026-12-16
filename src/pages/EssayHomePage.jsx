@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { requireUser } from "../lib/auth.js";
 import { agentsApi, essayErrorMessage, needsSignIn } from "../lib/agentsApi.js";
-import { questTaskFor, rememberQuestTask } from "../lib/questLink.js";
 import { QUILL_LINES } from "../lib/agents/registry.js";
 import {
   ESSAYS_MAX, TALK_QUESTIONS, TALK_STARTS, TOPIC_STATUS, addTopic, deleteTopic, loadHome, updateTopic,
@@ -18,7 +17,6 @@ import DeskTabs, { panelId, tabId } from "../components/agents/essay/home/DeskTa
 import { DeskInvitation } from "../components/agents/essay/home/DeskInvitation.jsx";
 import BrainstormSheet from "../components/agents/essay/home/BrainstormSheet.jsx";
 import NewEssaySheet from "../components/agents/essay/home/NewEssaySheet.jsx";
-import QuestTaskBanner from "../components/quest/QuestTaskBanner.jsx";
 import { DeskSkeleton, QuillLine } from "../components/agents/essay/home/homeParts.jsx";
 import {
   AREA_MAX, NOTES_MAX, appendNotes, asTopic, budgetOf, clip, essayPath, plural, refusalTone, short, sortTopics,
@@ -43,10 +41,7 @@ import { useIsMobile } from "../hooks/useIsMobile.js";
 // owns its text, so a failed save leaves every word in place and the card
 // says so. Everything here is free except a search of the record and a
 // brainstorm turn, which the backend counts.
-//
-// Query: ?quest_task=<id> is a Quest task's "Do it with Quill" (kept in
-// src/lib/questLink.js, sent when an essay is created, and shown as the
-// banner back to Quest).
+
 
 // The real calls. The page takes them as one object so it can be driven with
 // made-up data when checking it by hand (see CollegeListPage).
@@ -55,7 +50,7 @@ const REAL_API = {
   status: () => agentsApi.essayStatus(),
   findTopics: () => agentsApi.essayFindTopics(),
   talk: (body) => agentsApi.essayTalk(body),
-  createEssay: (body, opts) => agentsApi.essayCreate(body, opts),
+  createEssay: (body) => agentsApi.essayCreate(body),
 };
 
 const TAB_KEY = "quill-desk-tab";
@@ -82,8 +77,6 @@ function inField() {
 export default function EssayHomePage({ navigate, api = REAL_API }) {
   const isMobile = useIsMobile();
   const ink = useAgentInk();
-  // Before the first render, so the banner and a new essay both see it.
-  useState(() => rememberQuestTask(typeof window !== "undefined" ? window.location.search : "", "quill"));
   const [phase, setPhase] = useState("loading");    // loading | ready | error
   const [userId, setUserId] = useState(null);
   const [topics, setTopics] = useState([]);
@@ -502,8 +495,6 @@ export default function EssayHomePage({ navigate, api = REAL_API }) {
     <div data-sidebar-offset className="ui-page" style={pagePad}>
       {/* The promise row and the scene run the width of the page (as Beaker's do); the desk keeps its column. */}
       <div style={{ maxWidth: 1400, margin: "0 auto", width: "100%" }}>
-        {/* Came from a Quest task's "Do it with Quill": the way back to check in. */}
-        <QuestTaskBanner agent="quill" navigate={navigate} style={{ maxWidth: 760, marginBottom: 14 }} />
         {/* The promise on the left, the reviews left on the right, above the desk. */}
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between",
           gap: "8px 24px", margin: "0 0 14px" }}>
@@ -584,7 +575,7 @@ export default function EssayHomePage({ navigate, api = REAL_API }) {
         )}
         {sheet?.kind === "essay" && (
           <NewEssaySheet key="essay" userId={userId} topic={sheetTopic} essays={essayBudget}
-            loadSchools={api.loadCollegeList} onCreate={(body) => api.createEssay(body, { questTaskId: questTaskFor("quill")?.id ?? null })}
+            loadSchools={api.loadCollegeList} onCreate={(body) => api.createEssay(body)}
             onCreated={onCreated}
             onClose={closeSheet} onSignIn={signIn} />
         )}

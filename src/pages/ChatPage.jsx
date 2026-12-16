@@ -11,7 +11,6 @@ import { SIDEBAR_WIDTH } from "../components/common/Sidebar.jsx";
 import Drawer from "../components/common/Drawer.jsx";
 import { useIsMobile } from "../hooks/useIsMobile.js";
 import { useTheme } from "../lib/ThemeContext.jsx";
-import { useQuest } from "../lib/QuestContext.jsx";
 import { runResearch, summarizeResearchForHistory, ResearchLimitError } from "../lib/research.js";
 import { readableOn } from "../lib/theme.js";
 import { useAgentInk } from "../components/ui/tokens.js";
@@ -431,7 +430,7 @@ function WelcomeScreen({ onSend, userName, isMobile = false }) {
           Good {timeOfDay}{firstName ? `, ${firstName}` : ""}.
         </h2>
         <p style={{ fontFamily: SG, fontSize: 19, color: "#494742", fontWeight: 500, maxWidth: 460, lineHeight: 1.65 }}>
-          What's on your mind? Ask about your applications, your quest, or anything you're working through.
+          What's on your mind? Ask about your applications, your agents, or anything you're working through.
         </p>
       </motion.div>
 
@@ -539,13 +538,6 @@ function HistoryPanel({ sessions, activeChatId, onSelectChat, onNewChat, onDelet
               </div>
               <p style={{ fontFamily: SG, fontSize: 10.5, color: "#6a6760", marginTop: 1, display: "flex", alignItems: "center", gap: 6 }}>
                 {timeAgo(session.updated_at)}
-                {/* Started from the Quest page's side panel. */}
-                {session.quest_id && (
-                  <span style={{ fontWeight: 700, fontSize: 10.5, lineHeight: 1.3, padding: "0 6px", borderRadius: 99,
-                    background: "rgba(var(--accent-rgb),0.1)", color: "color-mix(in srgb, var(--accent) 100%, black 42%)" }}>
-                    Quest
-                  </span>
-                )}
               </p>
             </>
           )}
@@ -741,7 +733,7 @@ function storeName(name) {
   try { if (name) localStorage.setItem(NAME_STORAGE_KEY, name); } catch { /* ignore */ }
 }
 
-export default function ChatPage({ navigate, seedNode }) {
+export default function ChatPage({ navigate }) {
   const [user, setUser]               = useState(null);
   const [profile, setProfile]         = useState(() => getCache(`profile:${getKnownUserId()}`) || null);
   const [displayName, setDisplayName] = useState(() => getCache(`profile:${getKnownUserId()}`)?.full_name || getStoredName());
@@ -767,20 +759,9 @@ export default function ChatPage({ navigate, seedNode }) {
   // Every card change saved this visit, by conversation and message, so a
   // reply saved later (from a list made before the change) keeps it.
   const cardPatches = useRef(new Map());
-  const { refresh: refreshQuest } = useQuest();
   const isMobile = useIsMobile();
 
   const skipHydrationRef = useRef(false);
-  const seedConsumedRef = useRef(false);
-
-  // "Chat about this node" deep-link: open a fresh conversation seeded with the
-  // node, auto-sending the opening turn so it reads as the assistant speaking first.
-  useEffect(() => {
-    if (!user || !seedNode || seedConsumedRef.current) return;
-    seedConsumedRef.current = true;
-    handleNewChat();
-    handleSend(`Let's talk through "${seedNode.title}".`, seedNode.id);
-  }, [user, seedNode]);
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
@@ -790,7 +771,7 @@ export default function ChatPage({ navigate, seedNode }) {
       setKnownUserId(uid);
 
       const [sessionsRes, profileRes, researchRes] = await Promise.all([
-        supabase.from("chat_sessions").select("id, title, messages, created_at, updated_at, roadmap_node_id, quest_id")
+        supabase.from("chat_sessions").select("id, title, messages, created_at, updated_at")
           .eq("user_id", uid).order("updated_at", { ascending: false }),
         supabase.from("profiles").select("*").eq("id", uid).single(),
         supabase.from("research_sessions")
@@ -862,7 +843,7 @@ export default function ChatPage({ navigate, seedNode }) {
 
   const refreshSessions = useCallback(async (userId) => {
     const { data } = await supabase.from("chat_sessions")
-      .select("id, title, messages, created_at, updated_at, roadmap_node_id, quest_id")
+      .select("id, title, messages, created_at, updated_at")
       .eq("user_id", userId).order("updated_at", { ascending: false });
     if (data) { setSessions(data); setCache(`chat_sessions:${userId}`, data); }
   }, []);
@@ -913,7 +894,7 @@ export default function ChatPage({ navigate, seedNode }) {
     setSessions((prev) => prev.map((s) => s.id === id ? { ...s, title: newTitle } : s));
   };
 
-  const handleSend = useCallback(async (text, seedNodeId) => {
+  const handleSend = useCallback(async (text) => {
     if (!user || streaming) return;
     setChatError(null);
 
@@ -926,15 +907,10 @@ export default function ChatPage({ navigate, seedNode }) {
 
     let sessionId = activeChatId;
     let historyBeforeSend;
-    // New session: use the seed node id (if this is a "chat about this node" open).
-    // Existing session: keep using whichever node it was already scoped to.
-    const nodeId = sessionId
-      ? (sessions.find((s) => s.id === sessionId)?.roadmap_node_id ?? null)
-      : (seedNodeId ?? null);
 
     if (!sessionId) {
       const { data: newSession, error } = await supabase.from("chat_sessions")
-        .insert({ user_id: user.id, messages: [userMsg], updated_at: new Date().toISOString(), roadmap_node_id: nodeId })
+        .insert({ user_id: user.id, messages: [userMsg], updated_at: new Date().toISOString() })
         .select().single();
       if (error || !newSession) { setChatError("Failed to start a new chat. Please try again."); return; }
       sessionId = newSession.id;
@@ -954,7 +930,6 @@ export default function ChatPage({ navigate, seedNode }) {
     try {
       await streamChatResponse({
         history: withUser,
-        nodeId,
         sessionId,
         model: chatModel,
         onChunk: (chunk) => {
@@ -987,12 +962,9 @@ export default function ChatPage({ navigate, seedNode }) {
           }
           // The agent edits the same record the Portfolio page shows, so every
           // write it makes is confirmed here rather than only in its own prose.
-          const where = evt.event === "portfolio_changed" ? "portfolio" : evt.event === "quest_changed" ? "quest" : null;
-          if (where && evt.item?.title) {
-            showRecordToast({ verb: evt.verb || "Updated", title: evt.item.title, where });
+          if (evt.event === "portfolio_changed" && evt.item?.title) {
+            showRecordToast({ verb: evt.verb || "Updated", title: evt.item.title, where: "portfolio" });
           }
-          // A reshaped or retired quest changes the streak chip in the nav.
-          if (where === "quest") refreshQuest();
         },
         onDone: async (fullText) => {
           const aiMsgFinal  = { ...aiMsgBase, content: fullText, streaming: false, ...(agentRun ? { agentRun } : {}),
@@ -1038,11 +1010,10 @@ export default function ChatPage({ navigate, seedNode }) {
 
     let sessionId = activeChatId;
     let historyBeforeSend;
-    const nodeId = sessionId ? (sessions.find((s) => s.id === sessionId)?.roadmap_node_id ?? null) : null;
 
     if (!sessionId) {
       const { data: newSession, error } = await supabase.from("chat_sessions")
-        .insert({ user_id: user.id, messages: [userMsg], updated_at: new Date().toISOString(), roadmap_node_id: nodeId })
+        .insert({ user_id: user.id, messages: [userMsg], updated_at: new Date().toISOString() })
         .select().single();
       if (error || !newSession) { setChatError("Failed to start a new chat. Please try again."); return; }
       sessionId = newSession.id;
@@ -1143,9 +1114,7 @@ export default function ChatPage({ navigate, seedNode }) {
         >
           <span style={{ fontSize: 16 }}>✓</span>
           <span>
-            {recordToast.where === "quest"
-              ? <>{recordToast.verb} your quest <strong>{recordToast.title}</strong></>
-              : <>{recordToast.verb} <strong>{recordToast.title}</strong> in your Portfolio</>}
+            {recordToast.verb} <strong>{recordToast.title}</strong> in your Portfolio
           </span>
         </div>
       )}

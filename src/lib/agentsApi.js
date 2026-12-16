@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 
 // The Agents API: Beaker's calls, Talon's calls, Quill's calls, Poise's calls
-// and the Gmail connection. JSON calls work like Quest's (src/lib/quest.js).
+// and the Gmail connection.
 // The long ones (Beaker's find, batch and draft, Talon's find) stream
 // Server-Sent Events: progress lines for the checklist, then one final event,
 // then [DONE]. The server keeps working if the page goes away, so a search or
@@ -215,24 +215,6 @@ async function interviewStream(path, onEvent, opts) {
   throw new AgentApiError(0, "stream_lost", POISE_LOST);
 }
 
-// The five create calls (Beaker's find and draft, Talon's find, Quill's
-// new essay, Poise's new mock) say which Quest task they were started from,
-// as `quest_task_id` (null when none; src/lib/questLink.js holds it). The
-// backend keeps it only when it names the student's own open task with that
-// agent, and ignores it otherwise. Each takes it as `questTaskId` in its
-// options, so every existing call works unchanged.
-const withQuestTask = (body, questTaskId) => ({
-  ...(body || {}),
-  quest_task_id: typeof questTaskId === "string" && questTaskId ? questTaskId : null,
-});
-
-/** A streamed create call: the Quest task goes in the body, the rest of the
- *  options (the abort signal) to the stream. */
-function streamCreate(path, body, onEvent, opts) {
-  const { questTaskId, ...rest } = opts || {};
-  return stream(path, withQuestTask(body, questTaskId), onEvent, rest);
-}
-
 // ── Beaker's batch: one find, then the picks drafted together ────────────────
 // A find streams progress lines and ends with {find}; a batch streams progress
 // lines (ids "<index>:research", "<index>:draft"), one card event per pick as
@@ -261,8 +243,8 @@ function finalError(final) {
 /** The find a reply carries, whether wrapped ({find}) or not. */
 const findOf = (r) => (r?.find && typeof r.find === "object" ? r.find : r && typeof r === "object" && r.id ? r : null);
 
-async function findPeople(goal, { questTaskId, onEvent, signal } = {}) {
-  const final = await stream("/agents/outreach/find", withQuestTask({ goal }, questTaskId), onEvent,
+async function findPeople(goal, { onEvent, signal } = {}) {
+  const final = await stream("/agents/outreach/find", { goal }, onEvent,
     { signal, isFinal: isBatchFinal });
   const find = final?.find && typeof final.find === "object" ? final.find : null;
   if (find) return { ...final, find };
@@ -301,7 +283,7 @@ export const agentsApi = {
    *  (the find as getFind gives it); a find that failed or found too few
    *  throws AgentApiError with the server's code, message and `refunded`, as
    *  a refusal before the stream does (with its HTTP status). `opts`:
-   *  { questTaskId, onEvent, signal }. */
+   *  { onEvent, signal }. */
   findPeople,
   /** One of the student's finds: {id, status, goal, purpose_hint,
    *  candidates, cards: {"<index>": {contact_id, status, address_kind, message}}}. */
@@ -312,8 +294,8 @@ export const agentsApi = {
    *  does. `opts`: { onEvent, signal }. */
   draftBatch,
   /** SSE. Resolves to {type: "draft" | "question" | "ambiguous" | "error"}.
-   *  `opts`: { signal, questTaskId }. */
-  draft:            (body, onEvent, opts) => streamCreate("/agents/outreach/draft", body, onEvent, opts),
+   *  `opts`: { signal }. */
+  draft:            (body, onEvent, opts) => stream("/agents/outreach/draft", body, onEvent, opts),
   rewrite:          (id, body)         => post(`/agents/outreach/contacts/${encodeURIComponent(id)}/rewrite`, body),
   followup:         (id)               => post(`/agents/outreach/contacts/${encodeURIComponent(id)}/followup`),
   send:             (id, body)         => post(`/agents/outreach/contacts/${encodeURIComponent(id)}/send`, body),
@@ -322,8 +304,8 @@ export const agentsApi = {
   /** Finds, searches and rechecks left, the limits, the prefill, and any open find. */
   finderStatus:     ()                 => call("/agents/finder/status"),
   /** SSE. Resolves to {type: "results"} or {type: "error"}. `opts`:
-   *  { signal, questTaskId }. */
-  finderFind:       (body, onEvent, opts) => streamCreate("/agents/finder/find", body, onEvent, opts),
+   *  { signal }. */
+  finderFind:       (body, onEvent, opts) => stream("/agents/finder/find", body, onEvent, opts),
   /** -> { item, changed, gone }. */
   finderRecheck:    (id)               => post(`/agents/finder/items/${encodeURIComponent(id)}/recheck`),
 
@@ -332,8 +314,8 @@ export const agentsApi = {
   /** Reviews, record searches and brainstorm turns left, essays used, the
    *  limits, and how much is on the record. */
   essayStatus:      ()                 => call("/agents/essay/status"),
-  /** -> { essay }. `opts`: { questTaskId }. */
-  essayCreate:      (body, opts)       => post("/agents/essay/essays", withQuestTask(body, opts?.questTaskId)),
+  /** -> { essay }. */
+  essayCreate:      (body)             => post("/agents/essay/essays", body),
   /** Saves the essay's current text as a version. -> { version }. */
   essaySnapshot:    (id)               => post(`/agents/essay/essays/${encodeURIComponent(id)}/versions`),
   /** SSE: Quill's checklist and screen go to `onEvent` as they come. ->
@@ -355,9 +337,8 @@ export const agentsApi = {
    *  call's length and warning, and any mock still to finish (`live_ids`). */
   interviewStatus:   ()                => call("/agents/interview/status"),
   /** -> { mock, signed_url, overrides, dynamic_variables, max_seconds,
-   *  warn_seconds }. The signed URL is a credential: hold it in memory only.
-   *  `opts`: { questTaskId }. */
-  interviewStart:    (body, opts)      => post("/agents/interview/mocks", withQuestTask(body, opts?.questTaskId)),
+   *  warn_seconds }. The signed URL is a credential: hold it in memory only. */
+  interviewStart:    (body)            => post("/agents/interview/mocks", body),
   /** SSE, idempotent: Poise's checklist and screen go to `onEvent` (optional)
    *  as it fetches and reads the call. -> { status: "pending" | "done" |
    *  "no_feedback" | "refunded" | "handoff", mock, message, gave_back }. Ask

@@ -224,8 +224,8 @@ export function PageHeader({ title, children, action, isMobile, style }) {
  *  colour set once for everything inside. On a phone the bottom padding
  *  clears the 60px nav and the floating feedback button above it, so the
  *  last button on a page is never under either. The padding is four
- *  longhands, never the shorthand, so a page can override one side (Quest's
- *  map zeroes the top) without React warning about a conflicting property. */
+ *  longhands, never the shorthand, so a page can override one side (zero the
+ *  top, say) without React warning about a conflicting property. */
 export function pageStyle({ isMobile, sidebar = "0px", ink }) {
   return {
     minHeight: "100vh", background: BG, fontFamily: SANS, boxSizing: "border-box",
@@ -245,7 +245,7 @@ function Mark({ kind, size }) {
 }
 
 /** A page's mark sitting on a soft tile of the accent: the small badge each
- *  page uses for its marks (a College List group, a Quest milestone). */
+ *  page uses for its marks (a College List group, say). */
 export function StampTile({ kind, size = 40, lit = true, title }) {
   const ink = useAgentInk();
   // Lit: filled with the accent (the button's own fill and ink), so the mark
@@ -264,7 +264,7 @@ export function StampTile({ kind, size = 40, lit = true, title }) {
 }
 
 /** The Mentorable mark, round: the advisor's face wherever it talks to the
- *  student (Chat, Quest's questions and check-in replies). Decorative. */
+ *  student (Chat). Decorative. */
 export function AdvisorMark({ size = 40 }) {
   return (
     <img src="/favicon.png" alt="" aria-hidden="true" width={size} height={size}

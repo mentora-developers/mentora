@@ -1,6 +1,5 @@
 import { lighten } from "../../lib/theme.js";
 import { PixelBeakIcon } from "../ui/PixelIcons.jsx";
-import { Flame, TreasureMapIcon } from "../quest/questUi.jsx";
 
 // The app's shell, recreated with static state for the landing page's device
 // mockups: the desktop sidebar (common/Sidebar.jsx) and the phone's bottom tab
@@ -10,9 +9,6 @@ import { Flame, TreasureMapIcon } from "../quest/questUi.jsx";
 const SANS = "'Outfit', 'Raleway', sans-serif";
 const ACCENT = "#1d4ed8";
 const SURFACE = "#faf9f5";
-const SOFT = "#dfe6fa";
-const SOFTER = "#eff3fc";
-const LINE = "#e6dfd8";
 const MUTED = "#494742";
 const FAINT = "#6a6760";
 
@@ -40,7 +36,6 @@ const ICON = {
 };
 
 const SIDEBAR_ITEMS = [
-  { key: "quest", label: "Quest", icon: () => <TreasureMapIcon /> },
   { key: "colleges", label: "College List", icon: () => ICON.colleges(20) },
   { key: "chat", label: "Chat", icon: () => ICON.chat(20) },
   { key: "portfolio", label: "Portfolio", icon: () => ICON.portfolio(20) },
@@ -62,9 +57,9 @@ function SidebarRow({ item, active }) {
   );
 }
 
-/** The desktop sidebar: the wordmark, the streak chip, the five live
- *  sections, Profile and Feedback. `active` is the section's key. */
-export function AppSidebar({ active, streak = 3, lit = false, level = 1, width = 200 }) {
+/** The desktop sidebar: the wordmark, the four live sections, Profile and
+ *  Feedback. `active` is the section's key. */
+export function AppSidebar({ active, width = 200 }) {
   return (
     <div style={{ width, flexShrink: 0, height: "100%", background: SURFACE, borderRight: "1px solid rgba(29,78,216,0.08)",
       display: "flex", flexDirection: "column", boxSizing: "border-box", fontFamily: SANS }}>
@@ -73,14 +68,6 @@ export function AppSidebar({ active, streak = 3, lit = false, level = 1, width =
           <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: "1.1rem", color: ACCENT, letterSpacing: "-0.04em" }}>mentorable</span>
           <span style={{ width: 6, height: 6, borderRadius: "50%", background: `linear-gradient(135deg, ${ACCENT}, ${lighten(ACCENT, 0.35)})`,
             flexShrink: 0, marginBottom: 1 }} />
-        </div>
-        <div style={{ marginTop: 12, display: "inline-flex", alignItems: "center", gap: 8, whiteSpace: "nowrap",
-          background: lit ? SOFTER : "#ffffff", borderRadius: 12, padding: "6px 10px", minHeight: 40,
-          border: `1px solid ${lit ? SOFT : LINE}`, boxSizing: "border-box" }}>
-          <Flame size={20} lit={lit} animate={false} streak={streak} />
-          <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: "0.98rem", color: lit ? ACCENT : MUTED, fontVariantNumeric: "tabular-nums" }}>{streak}</span>
-          <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: "0.9rem", color: "#ffffff", background: ACCENT, borderRadius: 7,
-            padding: "1px 7px", marginLeft: 2, lineHeight: 1.35 }}>Lv {level}</span>
         </div>
       </div>
       <div style={{ flex: 1, padding: "0.25rem 0.75rem", display: "flex", flexDirection: "column", gap: 2, minHeight: 0 }}>
@@ -95,7 +82,6 @@ export function AppSidebar({ active, streak = 3, lit = false, level = 1, width =
 }
 
 const TAB_ITEMS = [
-  { key: "quest", label: "Quest" },
   { key: "colleges", label: "Colleges" },
   { key: "chat", label: "Chat" },
   { key: "portfolio", label: "Portfolio" },
@@ -103,31 +89,16 @@ const TAB_ITEMS = [
   { key: "profile", label: "Profile" },
 ];
 
-function TabIcon({ item, active, streak, lit }) {
+function TabIcon({ item, active }) {
   const sw = active ? 2.5 : 2;
-  if (item.key === "quest") {
-    return (
-      <span style={{ position: "relative", display: "inline-flex" }}>
-        <TreasureMapIcon size={22} strokeWidth={sw} />
-        {streak > 0 && (
-          <span style={{ position: "absolute", right: -16, top: -9, height: 20, display: "inline-flex", alignItems: "center", gap: 1,
-            padding: "0 5px 0 3px", borderRadius: 99, background: "#fff", boxSizing: "border-box",
-            border: `1.5px solid ${lit ? "#FF8A00" : "#d6d5d2"}`, color: lit ? "#C24E00" : MUTED,
-            fontFamily: SANS, fontWeight: 800, fontSize: "0.9rem", lineHeight: 1 }}>
-            <Flame size={11} lit={lit} streak={streak} animate={false} />{streak}
-          </span>
-        )}
-      </span>
-    );
-  }
   if (item.key === "agents") return <PixelBeakIcon size={22} />;
   // The app draws the active tab's icon a touch heavier.
   return <span style={{ display: "inline-flex" }}>{ICON[item.key](22, sw)}</span>;
 }
 
-/** The phone's bottom tab bar: six tabs, 22px icons, 0.9rem labels, the streak
- *  badge on Quest. Sits at the bottom of its positioned parent. */
-export function MobileTabBar({ active = "quest", streak = 3, lit = false }) {
+/** The phone's bottom tab bar: five tabs, 22px icons, 0.9rem labels. Sits at
+ *  the bottom of its positioned parent. */
+export function MobileTabBar({ active = "agents" }) {
   return (
     <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 60, background: "rgba(255,255,255,0.96)",
       borderTop: "1px solid rgba(29,78,216,0.08)", display: "flex", alignItems: "stretch", boxSizing: "border-box",
@@ -137,7 +108,7 @@ export function MobileTabBar({ active = "quest", streak = 3, lit = false }) {
         return (
           <div key={item.key} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
             gap: 2, color: on ? ACCENT : MUTED, padding: "4px 0" }}>
-            <TabIcon item={item} active={on} streak={streak} lit={lit} />
+            <TabIcon item={item} active={on} />
             <span style={{ fontFamily: SANS, fontSize: "0.9rem", fontWeight: on ? 700 : 500, letterSpacing: "-0.01em", lineHeight: 1.1,
               whiteSpace: "nowrap" }}>{item.label}</span>
           </div>

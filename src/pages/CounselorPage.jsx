@@ -56,7 +56,7 @@ const REAL_API = {
 
 // The grade, the filters and the order, for this browser tab only,
 // so they are still set after a look at one student. Never a name or a search.
-const SHARE_KEYS = ["college_list", "portfolio", "quest", "essays"];
+const SHARE_KEYS = ["college_list", "portfolio", "essays"];
 const PREFS_KEY = "mentorable.counselorCaseload";
 function readPrefs() {
   try {

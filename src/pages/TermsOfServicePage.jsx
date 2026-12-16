@@ -5,7 +5,7 @@ const FG = "#141413";
 const MUT = "#4b5563";
 const P = "#1d4ed8";
 
-const LAST_UPDATED = "October 12, 2026";
+const LAST_UPDATED = "December 16, 2026";
 
 function Section({ title, children }) {
   return (
@@ -58,8 +58,7 @@ export default function TermsOfServicePage({ navigate }) {
         </Section>
 
         <Section title="3. Not professional advice">
-          Mentorable uses AI to generate college and career guidance, quest suggestions, roadmap
-          content, and research summaries. This content is for informational purposes only, may
+          Mentorable uses AI to generate college and career guidance and research summaries. This content is for informational purposes only, may
           contain errors, and is not a substitute for advice from a licensed counselor, educator,
           financial advisor, or other professional. You are responsible for verifying any information
           before relying on it for decisions such as college applications, financial aid, or career
@@ -78,8 +77,8 @@ export default function TermsOfServicePage({ navigate }) {
         </Section>
 
         <Section title="6. Usage limits">
-          The Service may enforce usage limits (for example, on chat messages, research queries, or
-          quest generations) to manage costs during our demo period. We may change these limits at any
+          The Service may enforce usage limits (for example, on chat messages or research queries)
+          to manage costs during our demo period. We may change these limits at any
           time.
         </Section>
 

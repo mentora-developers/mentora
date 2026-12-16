@@ -177,8 +177,8 @@ export default function CounselorAuthCard({ api, onEntered }) {
       </Card>
 
       <p style={{ ...small, margin: "16px 4px 0" }}>
-        Students choose what to share, section by section, and can stop at any time. You never see their chats,
-        their essays or what they write in check-ins.
+        Students choose what to share, section by section, and can stop at any time. You never see their chats
+        or their essays.
       </p>
       <p style={{ ...small, margin: "8px 4px 0" }}>
         Are you a student?{" "}

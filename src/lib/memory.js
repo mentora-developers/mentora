@@ -1,12 +1,12 @@
 // What Mentorable remembers, and the student's controls over it (Profile).
 //
 // Two kinds of memory, both written by the backend only:
-//   * student_memories: their own lines from chat and Quest check-ins, verbatim.
+//   * student_memories: their own lines from chat, verbatim.
 //     A student can read and delete their own rows (RLS); nothing here inserts.
 //   * profiles.chat_signals: one-sentence notes, one per chat, that seed the
 //     next conversation ("notes from your chats").
 // profiles.memory_enabled is the switch: off, nothing new is saved and nothing
-// saved is used, by chat or by Quest.
+// saved is used.
 
 import { supabase } from "./supabase.js";
 
@@ -82,7 +82,7 @@ export async function deleteNote(userId, note) {
 // Every saved line and every note, in one transaction (public.clear_my_memories).
 // It also stamps the moment they did it, so a save that was already under way
 // when they pressed the button writes nothing; marks their older history as
-// handled, so the one-off import of pre-memory check-ins and chats never brings
+// handled, so the one-off import of pre-memory chats never brings
 // any of it back; and removes the advisor's saved chat state, which holds
 // copies of the notes.
 export async function deleteAllMemories() {
@@ -90,11 +90,9 @@ export async function deleteAllMemories() {
   if (error) throw error;
 }
 
-// Where a line was said, in words a student would use.
-export function whereSaid(memory) {
-  const task = (memory.context || "").trim();
-  if (memory.source === "checkin") return task ? `Quest check-in on ${task}` : "Quest check-in";
-  if (memory.source === "followup") return task ? `Quest follow-up on ${task}` : "Quest follow-up";
+// Where a line was said, in words a student would use. Chat is the only
+// place lines are kept from.
+export function whereSaid() {
   return "Chat";
 }
 

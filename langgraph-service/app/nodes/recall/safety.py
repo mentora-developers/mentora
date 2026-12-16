@@ -4,14 +4,14 @@ What memory never keeps.
 Two rules, checked before anything is embedded or written:
 
   * Thin lines. Under six words ("did it", "ok thanks") says nothing worth
-    finding again. The same bar as a thin check-in.
+    finding again.
   * Serious disclosures. Anything about feeling unsafe, hurting themselves,
     abuse or a mental-health crisis is filtered out, so it is never recalled
     into a later reply. Two layers do this. A model that already read the text
-    (the chat summary, the check-in reply) returns a `sensitive` flag, and it
-    has to clear the line: a missing flag counts as sensitive. This screen is
-    the layer that runs on every path, and the only one on paths where no model
-    reads the text (a follow-up answer, the one-off backfill).
+    (the chat summary) returns a `sensitive` flag, and it has to clear the
+    line: a missing flag counts as sensitive. This screen is the layer that
+    runs on every path, and the only one on paths where no model reads the
+    text (the one-off backfill).
 
 The screen is deliberately broad, and it is a filter, not a guarantee: a false
 alarm only means one line is not remembered, while a miss keeps a disclosure,

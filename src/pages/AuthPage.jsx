@@ -46,7 +46,7 @@ export default function AuthPage() {
           email,
           password,
           // Return into the app after email confirmation. App-level routing then
-          // forwards to onboarding (or quest if already onboarded).
+          // forwards to onboarding (or the Agents hub if already onboarded).
           options: { emailRedirectTo: `${window.location.origin}/onboarding` },
         });
         if (err) {

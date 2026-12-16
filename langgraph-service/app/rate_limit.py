@@ -10,11 +10,6 @@ logger = logging.getLogger(__name__)
 LIMITS = {
     "chat": 8,
     "research": 2,
-    "axis_boost": 5,
-    "roadmap_gen": 1,    # the one-time broad outline
-    "phase_gen": 5,      # per-phase node generation (sequential)
-    "node_expand": 6,    # nodes are per-phase now, several per phase
-    "roadmap_reeval": 1, # retired in v3 (kept for back-compat)
     "portfolio_upload": 2,
     "resume_export": 1,
 }
@@ -23,11 +18,6 @@ LIMITS = {
 _USAGE_COLUMN = {
     "chat": "chat_messages_used",
     "research": "research_queries_used",
-    "axis_boost": "axis_boosts_used",
-    "roadmap_gen": "roadmap_generations_used",
-    "phase_gen": "phase_generations_used",
-    "node_expand": "node_expansions_used",
-    "roadmap_reeval": "roadmap_reevals_used",
     "portfolio_upload": "portfolio_uploads_used",
     "resume_export": "resume_exports_used",
 }
@@ -75,8 +65,7 @@ async def check_rate_limit(user_id: str, feature: str) -> dict:
 async def refund_usage(user_id: str, feature: str) -> None:
     """
     Give back one increment when the expensive work fails AFTER check_rate_limit incremented.
-    Prevents a transient AI/network error from burning a user's lifetime quota — critical for
-    the 1/lifetime roadmap_gen + roadmap_reeval. Best-effort: never raises. Dev accounts were
+    Prevents a transient AI/network error from burning a user's lifetime quota. Best-effort: never raises. Dev accounts were
     never incremented, so a refund just floors at 0 (harmless).
     """
     col = _USAGE_COLUMN.get(feature)

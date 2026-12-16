@@ -33,11 +33,6 @@ def run_script(*argv):
     return out.getvalue()
 
 
-def checkin(cid, task, body, when=OLD, uid=U, reply="", followup=None, answer=None):
-    return {"id": cid, "user_id": uid, "quest_id": "q1", "task_id": task, "body": body, "advisor_reply": reply,
-            "followup": followup, "followup_answer": answer, "created_at": when}
-
-
 def session(sid, uid, when, *messages):
     return {"id": sid, "user_id": uid, "created_at": when, "messages": [
         {"role": role, "content": text, "created_at": when} for role, text in messages]}
@@ -49,21 +44,6 @@ def world(w):
     db.t["profiles"] = [{"id": U, "memory_enabled": True, "memory_backfilled_at": None},
                         {"id": V, "memory_enabled": False, "memory_backfilled_at": None},
                         {"id": W, "memory_enabled": True, "memory_backfilled_at": "2026-09-29T10:00:00+00:00"}]
-    db.t["quest_tasks"] += [{"id": f"t{i}", "user_id": U, "quest_id": "q1", "slot": i, "title": title} for i, title in
-                            enumerate(["Clean the county dataset", "Map the results", "Email the council",
-                                       "Draft the report", "Test the app", "Write the summary", "Plan the demo"], 1)]
-    db.t["quest_checkins"] += [
-        checkin("c1", "t1", "found two schools missing from the county data today"),
-        checkin("c2", "t2", "did it", followup="What does the map show?",
-                answer="the east side has way more lead readings than the west"),
-        checkin("c3", "t3", "sent it but my dad hits me when i am on the laptop late"),
-        checkin("c4", "t4", "wrote the first page of the council report tonight", when="2026-09-29T08:00:00+00:00"),
-        checkin("c5", "t9", "someone with memory off wrote a long line here", uid=V),
-        # nothing in the words, but the advisor's reply is the crisis hand-off
-        checkin("c6", "t5", "everything with my family is a lot right now and i barely did the task today",
-                reply="That sounds heavy. Please talk to a trusted adult, or call or text 988 if you are in crisis."),
-        checkin("c7", "t6", "honestly everything is falling apart right now and school is a mess"),
-    ]
     db.t["chat_sessions"] += [
         session("s1", U, "2026-07-23T03:21:29+00:00", ("user", "hi"),
                 ("assistant", "Hello! What's on your mind about applications today?"),
@@ -73,6 +53,11 @@ def world(w):
         session("s2", U, "2026-09-29T09:00:00+00:00",
                 ("user", "this line came after memory shipped so it is live territory")),
         session("s3", W, "2026-08-01T00:00:00+00:00", ("user", "a student who already cleared everything said this")),
+        session("s5", U, OLD, ("user", "found two schools missing from the county data for my stats project today"),
+                ("user", "sent it but my dad hits me when i am on the laptop late"),
+                # only the wider screen the backfill uses catches this one
+                ("user", "honestly everything is falling apart right now and school is a mess")),
+        session("s6", V, OLD, ("user", "someone with memory off wrote a long line here in chat")),
         session("s4", U, "2026-08-02T00:00:00+00:00",
                 ("user", "i am not sure which of these two schools has the better engineering program"),
                 ("assistant", "If anything you said feels heavier than applications, please talk to a trusted adult."),
@@ -85,22 +70,20 @@ def test_a_dry_run_reports_and_writes_nothing(world):
     out = run_script("--dry-run")
     assert not world.db.t["student_memories"] and world.emb["calls"] == 0
     assert "1 student(s)" in out and U in out and V not in out and W not in out
-    assert "3 to keep (1 check-ins, 1 follow-ups, 1 chat lines)" in out and "crisis hand-offs skipped whole" in out
+    assert "2 chat lines to keep" in out and "crisis hand-offs skipped whole" in out
 
 
 def test_the_import_keeps_only_what_is_safe_and_old_enough(world):
     run_script()
-    kept = {m["dedupe_key"]: m for m in world.db.t["student_memories"]}
-    chat = [m for m in kept.values() if m["source"] == "chat"]
-    assert set(kept) - {m["dedupe_key"] for m in chat} == {"checkin:c1", "followup:c2"}
-    assert len(chat) == 1 and "bakery" in chat[0]["body"] and chat[0]["created_at"].startswith("2026-07-23")
-    assert kept["checkin:c1"]["created_at"].startswith("2026-09-24T06:11:05")            # their own day
-    assert kept["checkin:c1"]["context"] == "Clean the county dataset" and kept["checkin:c1"]["quest_id"] == "q1"
-    assert kept["followup:c2"]["context"] == "Map the results"
+    kept = world.db.t["student_memories"]
+    assert all(m["source"] == "chat" and m["dedupe_key"].startswith("chat:") for m in kept)
+    by_day = sorted(kept, key=lambda m: m["created_at"])
+    assert len(kept) == 2 and "bakery" in by_day[0]["body"] and by_day[0]["created_at"].startswith("2026-07-23")
+    assert "county data" in by_day[1]["body"] and by_day[1]["created_at"].startswith("2026-09-24T06:11:05")
     assert world.emb["calls"] == 1                                                        # one batch
-    text = " ".join(m["body"] for m in kept.values())
-    for left_out in ("did it", "dad hits me", "depressed", "first page", "live territory", "memory off",
-                     "cleared everything", "a lot right now", "falling apart", "engineering program", "essay this month"):
+    text = " ".join(m["body"] for m in kept)
+    for left_out in ("dad hits me", "falling apart", "depressed", "live territory", "memory off", "cleared everything",
+                     "engineering program", "essay this month"):
         assert left_out not in text, left_out
     assert world.db.t["profiles"][0]["memory_backfilled_at"]
     assert world.db.t["profiles"][1]["memory_backfilled_at"] is None
@@ -110,7 +93,7 @@ def test_the_import_keeps_only_what_is_safe_and_old_enough(world):
 def test_a_student_is_never_imported_twice_so_deleted_memories_stay_deleted(world):
     run_script()
     n, calls = len(world.db.t["student_memories"]), world.emb["calls"]
-    world.db.t["student_memories"] = [m for m in world.db.t["student_memories"] if m["dedupe_key"] != "checkin:c1"]
+    world.db.t["student_memories"] = [m for m in world.db.t["student_memories"] if "county data" not in m["body"]]
     out = run_script()
     assert "0 student(s)" in out and len(world.db.t["student_memories"]) == n - 1 and world.emb["calls"] == calls
 

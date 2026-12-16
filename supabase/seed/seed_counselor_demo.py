@@ -9,9 +9,9 @@ This script only writes text. It opens no connection and reads no secret; you
 read the SQL, then run it yourself. It needs 20261012_counselor.sql applied.
 
 What the SQL makes: one school, "Riverbend High School (demo)", and 25 made-up
-students linked to it, with records, college lists, quests, essay progress,
-mixed sharing choices (10 share everything, 10 share one to three sections, 5
-share nothing) and 6 meeting requests (4 waiting, 1 confirmed for next week,
+students linked to it, with records, college lists, essay progress, mixed
+sharing choices (10 share everything, 10 share one or two sections, 5 share
+nothing) and 6 meeting requests (4 waiting, 1 confirmed for next week,
 1 declined). Every person, college and detail here is invented.
 
 Nobody can sign in as a demo student: the accounts have no password, an
@@ -22,7 +22,7 @@ flagged is_demo.
 The same SQL every time (ids come from uuid5 of fixed names), and safe to run
 again: it deletes its own earlier students first and inserts with ON CONFLICT
 DO NOTHING. The one thing drawn fresh is the school's join code, on the first
-run only. Dates are relative to the moment the SQL runs (streaks, check-ins,
+run only. Dates are relative to the moment the SQL runs (essay edits, requests,
 "next week"), so run it again shortly before a demo.
 
 --counselor-email adds a statement that makes that existing account a
@@ -63,7 +63,6 @@ SCHOOL_NAME = "Riverbend High School (demo)"
 CLASS_OF = {12: 2027, 11: 2028, 10: 2029, 9: 2030}   # the 2026-27 school year
 ESSAY_TEXT = "Demo placeholder for a made-up student. No real essay is stored here."
 PROMPT_TEXT = "Demo placeholder prompt."
-CHECKIN_TEXT = "Demo check-in for a made-up student. Nobody wrote this."
 
 
 def uid(*parts):
@@ -97,7 +96,7 @@ COLLEGES = [
 ]
 
 R, T, L = "reach", "target", "likely"
-ALL = ("college_list", "portfolio", "quest", "essays")
+ALL = ("college_list", "portfolio", "essays")
 
 
 def A(category, title, position, organization, description, grades, timing, hours, weeks):
@@ -105,20 +104,12 @@ def A(category, title, position, organization, description, grades, timing, hour
                 description=description, grades=grades, timing=timing, hours=hours, weeks=weeks)
 
 
-def Q(title, summary, kind, status, milestones, done=0, extra=0, last=None, streak=0, best=0, minutes=30):
-    """A quest. `milestones` is [(title, days)]; the first `done` are finished and
-    `extra` tasks are done in the next one. `last` is how many days ago the newest
-    check-in was (for a paused quest, also when it was paused)."""
-    return dict(title=title, summary=summary, kind=kind, status=status, milestones=milestones, done=done,
-                extra=extra, last=last, streak=streak, best=best, minutes=minutes)
-
-
 def E(kind, status, words, limit=650, college=None, prompt=None, days=2):
     return dict(kind=kind, status=status, words=words, limit=limit, college=college, prompt=prompt, days=days)
 
 
 # ── 25 made-up students ───────────────────────────────────────────────────────
-# share: which of the four sections the student has switched on.
+# share: which of the three sections the student has switched on.
 # colleges: (index into COLLEGES, category, where the category came from).
 # scores: (test, score, subject, date, sections).
 # awards: (title, level, grade, description). courses: (name, level, grade, planned).
@@ -147,12 +138,6 @@ STUDENTS = [
                  ("ap", 5, "Biology", "2026-05-11", None), ("ap", 4, "Chemistry", "2026-05-05", None)],
          colleges=[(3, R, "suggested"), (4, R, "student"), (5, T, "suggested"), (6, T, "suggested"),
                    (7, T, "suggested"), (8, T, "student"), (12, L, "suggested"), (13, L, "suggested")],
-         quest=Q("Shadow three clinicians and write up what I learned",
-                 "Arrange three shadowing days in different specialties and turn the notes into one reflection.",
-                 "other", "active",
-                 [("Line up the three shadowing days", 4), ("Shadow a family doctor", 3),
-                  ("Shadow a physical therapist", 3), ("Shadow an ER nurse", 3), ("Write the reflection", 5)],
-                 done=3, extra=1, last=0, streak=11, best=14),
          essays=[E("personal_statement", "revising", 612, prompt="5", days=1),
                  E("supplement", "done", 248, 250, college=3, days=6),
                  E("supplement", "drafting", 130, 300, college=4, days=3),
@@ -176,12 +161,6 @@ STUDENTS = [
                  ("ap", 5, "Computer Science A", "2025-05-07", None), ("ap", 4, "Physics 1", "2026-05-15", None)],
          colleges=[(0, R, "suggested"), (1, R, "suggested"), (2, R, "suggested"), (3, R, "suggested"),
                    (4, R, "student"), (7, T, "suggested")],
-         quest=Q("Ship version two of the attendance app",
-                 "Add a teacher view and hand the project to next year's maintainer.",
-                 "passion_project", "active",
-                 [("List what the office asked for", 2), ("Build the teacher view", 6),
-                  ("Test with two teachers", 3), ("Write the handover notes", 3)],
-                 done=1, extra=2, last=11, streak=0, best=9),
          essays=[E("personal_statement", "drafting", 388, prompt="1", days=12),
                  E("supplement", "drafting", 90, 250, college=1, days=12),
                  E("supplement", "idea", 0, 150, college=0, days=20)]),
@@ -211,12 +190,6 @@ STUDENTS = [
          colleges=[(0, R, "suggested"), (2, R, "suggested"), (3, R, "suggested"), (4, T, "suggested"),
                    (5, T, "suggested"), (6, T, "suggested"), (7, T, "student"), (12, L, "suggested"),
                    (9, L, "suggested")],
-         quest=Q("Publish a voter guide for first-time voters at school",
-                 "Research the local ballot, write a plain two-page guide, and get it into every senior homeroom.",
-                 "passion_project", "completed",
-                 [("Read the ballot and pick what to cover", 3), ("Interview the county clerk's office", 2),
-                  ("Write and fact-check the guide", 5), ("Print and hand it out", 2)],
-                 done=4, last=9, streak=0, best=12),
          essays=[E("personal_statement", "done", 648, prompt="3", days=8),
                  E("supplement", "done", 247, 250, college=0, days=10),
                  E("supplement", "done", 398, 400, college=2, days=7),
@@ -240,11 +213,6 @@ STUDENTS = [
                   ("English 12", "regular", 12, False)],
          scores=[("act", 21, None, "2026-04-18", {"english": 20, "math": 22, "reading": 21, "science": 21})],
          colleges=[(13, T, "student"), (14, L, "suggested"), (15, L, "student")],
-         quest=Q("Earn the entry-level brakes certification",
-                 "Work through the study guide and book the test.",
-                 "competition_prep", "paused",
-                 [("Finish the study guide chapters", 6), ("Take two practice tests", 3), ("Book and sit the exam", 2)],
-                 done=1, extra=0, last=19, streak=0, best=6),
          essays=[E("personal_statement", "idea", 0, prompt=None, days=25)]),
 
     dict(first="Amara", last="Okonkwo", grade=12, gpa=(3.55, 3.8), majors=["Studio Art", "Art Education"],
@@ -266,12 +234,6 @@ STUDENTS = [
          scores=[("sat", 1280, None, "2026-06-06", {"reading_writing": 670, "math": 610})],
          colleges=[(2, R, "suggested"), (4, R, "suggested"), (5, T, "suggested"), (10, T, "student"),
                    (11, T, "suggested"), (13, L, "suggested")],
-         quest=Q("Build a 12-piece portfolio",
-                 "Finish, photograph and sequence twelve pieces for art school applications.",
-                 "passion_project", "active",
-                 [("Choose the pieces to finish", 2), ("Finish four paintings", 8), ("Finish the drawings", 6),
-                  ("Photograph everything", 3), ("Sequence and write the statements", 4)],
-                 done=2, extra=3, last=0, streak=5, best=8),
          essays=[E("personal_statement", "revising", 540, prompt="6", days=2),
                  E("supplement", "drafting", 110, 250, college=2, days=4)]),
 
@@ -292,7 +254,6 @@ STUDENTS = [
                  ("ap", 5, "Calculus BC", "2026-05-12", None), ("ap", 5, "Music Theory", "2026-05-15", None)],
          colleges=[(0, R, "suggested"), (2, R, "suggested"), (3, R, "suggested"), (5, T, "suggested"),
                    (6, T, "suggested"), (7, T, "suggested"), (12, L, "suggested")],
-         quest=None,
          essays=[E("personal_statement", "drafting", 210, prompt="6", days=5),
                  E("supplement", "idea", 0, 250, college=0, days=14)]),
 
@@ -312,12 +273,6 @@ STUDENTS = [
          scores=[("sat", 1390, None, "2026-08-22", {"reading_writing": 740, "math": 650})],
          colleges=[(3, R, "suggested"), (5, T, "suggested"), (8, T, "suggested"), (12, L, "suggested"),
                    (13, L, "suggested")],
-         quest=Q("Report a three-part series on the bus route cuts",
-                 "Interview riders, drivers and the transit board, and publish in three issues.",
-                 "passion_project", "active",
-                 [("Get the route data and the board minutes", 3), ("Interview eight riders", 5),
-                  ("Write part one", 3), ("Write parts two and three", 6)],
-                 done=1, extra=2, last=0, streak=3, best=7),
          essays=[E("personal_statement", "done", 601, prompt="2", days=4),
                  E("supplement", "done", 245, 250, college=3, days=6),
                  E("supplement", "done", 298, 300, college=5, days=6)]),
@@ -340,12 +295,6 @@ STUDENTS = [
                   ("Intro to Business", "regular", 10, False), ("AP US History", "ap", 11, False)],
          scores=[("psat", 1090, None, "2025-10-15", {"reading_writing": 560, "math": 530})],
          colleges=[(6, R, "rough"), (9, T, "rough"), (12, L, "rough"), (14, L, "student")],
-         quest=Q("Write a business plan for my lawn care company",
-                 "Price the services properly, plan a second crew, and write it up for the DECA spring event.",
-                 "competition_prep", "active",
-                 [("Work out what each job really costs", 3), ("Survey my customers", 3),
-                  ("Draft the plan", 5), ("Practice the pitch", 3)],
-                 done=1, extra=1, last=1, streak=2, best=4),
          essays=[]),
 
     dict(first="Noor", last="Farouk", grade=11, gpa=(3.9, 4.35), majors=["Environmental Science"],
@@ -365,16 +314,10 @@ STUDENTS = [
          scores=[("psat", 1380, None, "2025-10-15", {"reading_writing": 700, "math": 680}),
                  ("ap", 5, "Environmental Science", "2026-05-06", None)],
          colleges=[(2, R, "rough"), (4, R, "rough"), (6, T, "rough"), (8, T, "student"), (12, L, "rough")],
-         quest=Q("Test six creek sites and present the findings to the city council",
-                 "Sample six sites for eight weeks, chart the results, and ask for three minutes at a council meeting.",
-                 "research", "active",
-                 [("Pick the six sites and get permission", 3), ("Sample for eight weeks", 16),
-                  ("Chart and write up the results", 5), ("Present to the council", 2)],
-                 done=1, extra=14, last=0, streak=17, best=17),
          essays=[E("personal_statement", "idea", 0, prompt=None, days=3)]),
 
     dict(first="Mateo", last="Salazar", grade=11, gpa=(3.1, None), majors=["Culinary Arts", "Hospitality Management"],
-         share=("portfolio", "quest"),
+         share=("portfolio",),
          activities=[
              A("Work (Paid)", "Line cook", "Grill station", "Casa Lucero",
                "Work dinner service four nights a week.", [10, 11], "all_year", 18, 50),
@@ -389,12 +332,6 @@ STUDENTS = [
                   ("English 11", "regular", 11, False)],
          scores=[],
          colleges=[(14, L, "student"), (15, L, "student")],
-         quest=Q("Cost and test a five-dish menu",
-                 "Develop five dishes, cost each plate, and cook the menu for twelve people.",
-                 "passion_project", "paused",
-                 [("Pick the five dishes", 2), ("Test and adjust each one", 8), ("Cost every plate", 3),
-                  ("Cook the dinner", 2)],
-                 done=1, extra=3, last=16, streak=0, best=5),
          essays=[]),
 
     dict(first="Imani", last="Brooks", grade=11, gpa=(3.6, 3.9), majors=["Theater", "Communications"],
@@ -411,12 +348,6 @@ STUDENTS = [
                   ("Honors US History", "honors", 11, False), ("Algebra II", "regular", 11, False)],
          scores=[("psat", 1180, None, "2025-10-15", {"reading_writing": 640, "math": 540})],
          colleges=[],
-         quest=Q("Direct a one-act for the winter showcase",
-                 "Choose a script, cast it, and run rehearsals through to the performance.",
-                 "passion_project", "completed",
-                 [("Choose the script and get the rights", 2), ("Cast and block it", 4), ("Rehearse", 8),
-                  ("Tech week and the show", 3)],
-                 done=4, last=21, streak=0, best=10),
          essays=[E("personal_statement", "idea", 35, prompt=None, days=30)]),
 
     dict(first="Wren", last="Castellanos", grade=11, gpa=(None, None), majors=[],
@@ -428,11 +359,10 @@ STUDENTS = [
          courses=[("English 11", "regular", 11, False), ("Algebra II", "regular", 11, False)],
          scores=[],
          colleges=[],
-         quest=None,
          essays=[]),
 
     dict(first="Dmitri", last="Volkov", grade=11, gpa=(4.0, 4.6), majors=["Physics", "Mathematics"],
-         share=("college_list", "portfolio", "quest"),
+         share=("college_list", "portfolio"),
          activities=[
              A("Science/Math", "Math team", "Captain", "Riverbend High School",
                "Write practice sets and run Tuesday sessions.", [9, 10, 11], "school_year", 4, 32),
@@ -450,11 +380,6 @@ STUDENTS = [
                  ("ap", 5, "Calculus BC", "2026-05-12", None)],
          colleges=[(0, R, "suggested"), (1, R, "suggested"), (2, R, "suggested"), (3, R, "suggested"),
                    (4, R, "student"), (7, R, "student")],
-         quest=Q("Work through a first course in real analysis",
-                 "One chapter a week with written proofs, checked against the solutions.",
-                 "other", "active",
-                 [("Sets and sequences", 5), ("Limits and continuity", 6), ("Differentiation", 5), ("Integration", 6)],
-                 done=1, extra=2, last=8, streak=0, best=6),
          essays=[E("personal_statement", "drafting", 150, prompt="6", days=15)]),
 
     dict(first="Hana", last="Kobayashi", grade=11, gpa=(3.45, None), majors=["Film"],
@@ -472,12 +397,6 @@ STUDENTS = [
                   ("Photography", "regular", 10, False)],
          scores=[],
          colleges=[(4, R, "rough"), (8, T, "rough"), (10, T, "student")],
-         quest=Q("Make a ten-minute documentary about my grandfather's shop",
-                 "Film over six weekends and cut it in time for the spring festival.",
-                 "passion_project", "active",
-                 [("Plan the shots and the interviews", 3), ("Film at the shop", 6), ("Rough cut", 6),
-                  ("Sound, color and the final cut", 5)],
-                 done=1, extra=4, last=0, streak=6, best=6),
          essays=[]),
 
     # ── Grade 10 ──
@@ -494,16 +413,10 @@ STUDENTS = [
                   ("Geometry", "regular", 10, False), ("Latin II", "regular", 10, False)],
          scores=[("psat", 1150, None, "2026-10-07", {"reading_writing": 620, "math": 530})],
          colleges=[(5, R, "rough"), (8, T, "rough")],
-         quest=Q("Research and build this year's History Day exhibit",
-                 "Find a local topic, work from primary sources, and build the board by the regional deadline.",
-                 "competition_prep", "active",
-                 [("Choose the topic", 2), ("Archive visits and notes", 6), ("Write the exhibit text", 5),
-                  ("Build the board", 4)],
-                 done=1, extra=2, last=0, streak=4, best=5),
          essays=[]),
 
     dict(first="Sofia", last="Marchetti", grade=10, gpa=(3.85, 4.1), majors=["Linguistics", "Education"],
-         share=("quest",),
+         share=("portfolio",),
          activities=[
              A("Foreign Language", "Italian club", "Secretary", "Riverbend High School", None, [9, 10], "school_year", 1, 28),
              A("Community Service (Volunteer)", "English conversation tutoring", "Volunteer",
@@ -515,12 +428,6 @@ STUDENTS = [
                   ("Honors English 10", "honors", 10, False), ("Honors Chemistry", "honors", 10, False)],
          scores=[],
          colleges=[],
-         quest=Q("Reach conversational Spanish to tutor newcomers",
-                 "Thirty minutes a day, a weekly conversation partner, and a first tutoring session by spring.",
-                 "other", "active",
-                 [("Set up the daily routine", 2), ("The first 500 words", 10), ("Weekly conversations", 12),
-                  ("Sit in on a tutoring session", 2)],
-                 done=1, extra=7, last=0, streak=9, best=9, minutes=30),
          essays=[]),
 
     dict(first="Kwame", last="Mensah", grade=10, gpa=(3.3, None), majors=["Computer Science"],
@@ -535,12 +442,6 @@ STUDENTS = [
                   ("Geometry", "regular", 10, False), ("English 10", "regular", 10, False)],
          scores=[],
          colleges=[],
-         quest=Q("Finish and publish my platformer",
-                 "Three more levels, a title screen, and a public page for it.",
-                 "passion_project", "active",
-                 [("Fix the jump physics", 3), ("Build three levels", 8), ("Title screen and sound", 4),
-                  ("Publish it", 2)],
-                 done=0, extra=2, last=14, streak=0, best=2),
          essays=[]),
 
     dict(first="Juniper", last="Hale", grade=10, gpa=(3.5, None), majors=["Animal Science", "Agricultural Business"],
@@ -557,12 +458,6 @@ STUDENTS = [
                   ("Geometry", "regular", 10, False), ("English 10", "regular", 10, False)],
          scores=[],
          colleges=[(12, T, "rough"), (14, L, "rough")],
-         quest=Q("Keep a breeding record for my herd through kidding season",
-                 "Track every doe, plan the pairings, and write up the season for my FFA record book.",
-                 "other", "active",
-                 [("Set up the record sheets", 2), ("Plan the pairings", 3), ("Daily records through kidding", 14),
-                  ("Write the season summary", 3)],
-                 done=2, extra=2, last=0, streak=7, best=7),
          essays=[]),
 
     dict(first="Arjun", last="Mehta", grade=10, gpa=(3.75, 4.0), majors=["Finance", "Economics"],
@@ -579,7 +474,6 @@ STUDENTS = [
                   ("Honors English 10", "honors", 10, False), ("Intro to Business", "regular", 10, False)],
          scores=[("ap", 4, "Human Geography", "2026-05-05", None)],
          colleges=[(0, R, "rough"), (3, R, "rough"), (6, T, "rough")],
-         quest=None,
          essays=[]),
 
     dict(first="Talia", last="Rosen", grade=10, gpa=(3.0, None), majors=[],
@@ -592,10 +486,6 @@ STUDENTS = [
                   ("Biology", "regular", 10, False)],
          scores=[],
          colleges=[],
-         quest=Q("Audition for the regional honor band",
-                 "Learn the audition piece and record a practice take every week.",
-                 "competition_prep", "draft",
-                 [("Learn the scales", 4), ("Learn the audition piece", 8), ("Record and review", 4)]),
          essays=[]),
 
     # ── Grade 9 ──
@@ -610,15 +500,10 @@ STUDENTS = [
                   ("English 9", "regular", 9, False), ("Intro to Engineering", "regular", 9, False)],
          scores=[],
          colleges=[],
-         quest=Q("Learn enough Python to program the practice robot",
-                 "Work through a beginner course and write one routine the robot actually runs.",
-                 "other", "active",
-                 [("Variables, loops and functions", 6), ("Read the team's code", 3), ("Write a drive routine", 5)],
-                 done=0, extra=3, last=0, streak=3, best=3, minutes=15),
          essays=[]),
 
     dict(first="Zoe", last="Nakamura", grade=9, gpa=(3.9, None), majors=[],
-         share=("quest", "essays"),
+         share=("essays",),
          activities=[
              A("Athletics: Club", "Club swimming", "Distance freestyle", "Riverbend Aquatics",
                "Six practices a week. Qualified for the state age-group meet.", [9], "all_year", 12, 46),
@@ -629,11 +514,6 @@ STUDENTS = [
                   ("Biology", "regular", 9, False), ("Japanese I", "regular", 9, False)],
          scores=[],
          colleges=[],
-         quest=Q("Drop ten seconds from my 500 free",
-                 "Follow the coach's plan, log every set, and review the splits each week.",
-                 "competition_prep", "active",
-                 [("Baseline and goals", 2), ("Aerobic block", 12), ("Race pace block", 10), ("Taper and race", 4)],
-                 done=1, extra=11, last=0, streak=13, best=13, minutes=15),
          essays=[]),
 
     dict(first="Omar", last="Siddiqui", grade=9, gpa=(None, None), majors=[],
@@ -643,11 +523,10 @@ STUDENTS = [
          courses=[("Algebra I", "regular", 9, False), ("Honors Biology", "honors", 9, False)],
          scores=[],
          colleges=[],
-         quest=None,
          essays=[]),
 
     dict(first="Ruby", last="Callahan", grade=9, gpa=(3.6, None), majors=["Social Work"],
-         share=("portfolio", "quest", "essays"),
+         share=("portfolio", "essays"),
          activities=[
              A("Community Service (Volunteer)", "Food pantry", "Saturday volunteer", "Riverbend Community Pantry",
                "Sort donations and pack boxes for about 60 families a week.", [9], "all_year", 3, 44),
@@ -658,7 +537,6 @@ STUDENTS = [
                   ("World Geography", "regular", 9, False), ("Spanish I", "regular", 9, False)],
          scores=[],
          colleges=[],
-         quest=None,
          essays=[]),
 
     dict(first="Felix", last="Aguirre", grade=9, gpa=(None, None), majors=[],
@@ -670,11 +548,6 @@ STUDENTS = [
          courses=[("English 9", "regular", 9, False), ("Algebra I", "regular", 9, False)],
          scores=[],
          colleges=[],
-         quest=Q("Make the JV soccer team next fall",
-                 "Touches and conditioning four days a week through the winter.",
-                 "other", "active",
-                 [("Fitness baseline", 2), ("Winter training block", 12), ("Spring tryout prep", 6)],
-                 done=0, extra=1, last=12, streak=0, best=1, minutes=15),
          essays=[]),
 ]
 
@@ -738,10 +611,6 @@ def int_array(values):
 
 def ago(days=0, hours=0):
     return Raw(f"now() - interval '{int(days)} days {int(hours)} hours'")
-
-
-def day_ago(days):
-    return Raw(f"current_date - {int(days)}")
 
 
 def next_week(day, hour, minute):
@@ -833,7 +702,7 @@ def build(counselor_email=None, transaction=True):
                  "  onboarding_completed = true, is_demo = true"))
 
     activities, awards, courses, scores, colleges = [], [], [], [], []
-    quests, milestones, tasks, checkins, stats, essays, links = [], [], [], [], [], [], []
+    essays, links = [], []
     for n, s in enumerate(students):
         sid = s["id"]
         for i, a in enumerate(s["activities"]):
@@ -853,54 +722,6 @@ def build(counselor_email=None, transaction=True):
             colleges.append((uid(sid, "college", index), sid, 99000001 + index, name, city, state, admit, sat25,
                              sat75, act25, act75, price, enrollment, category, source, ago(30 - i)))
 
-        quest = s["quest"]
-        if quest:
-            qid = uid(sid, "quest")
-            status = quest["status"]
-            done_ms = quest["done"]
-            ms = quest["milestones"]
-            n_tasks = sum(days for _, days in ms[:done_ms]) + quest["extra"]
-            last = quest["last"] if quest["last"] is not None else 0
-            started = last + n_tasks + 3
-            live = status != "draft"
-            quests.append((
-                qid, sid, quest["title"], quest["summary"], quest["kind"], status, quest["minutes"],
-                int_array([0, 6]),
-                Raw("jsonb_build_array(jsonb_build_object('slot', 1, 'date', "
-                    f"to_char(current_date - {started}, 'YYYY-MM-DD'), 'rest', '[0, 6]'::jsonb))") if live
-                else jsonb([]),
-                day_ago(started) if live else None,
-                day_ago(last) if status == "paused" else None,
-                day_ago(last) if status == "completed" else None,
-                ago(started + 1), ago(last) if live else ago(2),
-                ago(started) if live else None,
-                ago(last, 2) if status == "completed" else None))
-
-            # Tasks and check-ins, oldest first: every day of each finished
-            # milestone, then the days done in the one under way.
-            slot = 0
-            for position, (title, days) in enumerate(ms, start=1):
-                mid = uid(qid, "milestone", position)
-                finished = position <= done_ms
-                done_here = days if finished else (quest["extra"] if position == done_ms + 1 else 0)
-                first_slot = slot + 1
-                for _ in range(done_here):
-                    slot += 1
-                    age = last + (n_tasks - slot)          # days ago: the newest task is `last` days old
-                    tid = uid(qid, "task", slot)
-                    tasks.append((tid, sid, qid, mid, slot, f"Demo task {slot}", "", quest["minutes"] // 2 or 15,
-                                  "done", day_ago(age)))
-                    checkins.append((uid(qid, "checkin", slot), sid, qid, tid, CHECKIN_TEXT, "Demo reply.",
-                                     True, 10, ago(age, 2)))
-                finished_age = last + (n_tasks - slot) if finished and slot >= first_slot else None
-                milestones.append((mid, sid, qid, position, title, "", days, "done" if finished else "pending",
-                                   ago(finished_age, 2) if finished_age is not None else None))
-
-            if live:
-                xp = 10 * n_tasks + 40 * done_ms + (100 if status == "completed" else 0)
-                stats.append((sid, xp, quest["streak"], day_ago(last) if n_tasks else None,
-                              max(quest["best"], quest["streak"])))
-
         for i, e in enumerate(s["essays"]):
             personal = e["kind"] == "personal_statement"
             college = COLLEGES[e["college"]][0] if e["college"] is not None else ""
@@ -911,8 +732,8 @@ def build(counselor_email=None, transaction=True):
                 ESSAY_TEXT if e["words"] else "", e["words"], e["status"], ago(e["days"] + 20), ago(e["days"], 3)))
 
         share = set(s["share"])
-        links.append((sid, SCHOOL_ID, "college_list" in share, "portfolio" in share, "quest" in share,
-                      "essays" in share, ago(34 - n)))
+        links.append((sid, SCHOOL_ID, "college_list" in share, "portfolio" in share, "essays" in share,
+                      ago(34 - n)))
 
     emit(insert("public.student_activities",
                 ["id", "user_id", "category", "title", '"position"', "organization", "description", "grade_levels",
@@ -927,27 +748,13 @@ def build(counselor_email=None, transaction=True):
                 ["id", "user_id", "scorecard_id", "name", "city", "state", "admission_rate", "sat_25", "sat_75",
                  "act_25", "act_75", "net_price", "enrollment", "category", "category_source", "created_at"],
                 colleges))
-    emit(insert("public.quests",
-                ["id", "user_id", "title", "summary", "goal_kind", "status", "daily_minutes", "rest_days", "schedule",
-                 "start_date", "paused_on", "ended_on", "created_at", "updated_at", "started_at", "completed_at"],
-                quests))
-    emit(insert("public.quest_milestones",
-                ["id", "user_id", "quest_id", '"position"', "title", "description", "expected_days", "status",
-                 "completed_at"], milestones))
-    emit(insert("public.quest_tasks",
-                ["id", "user_id", "quest_id", "milestone_id", "slot", "title", "detail", "est_minutes", "status",
-                 "done_on"], tasks))
-    emit(insert("public.quest_checkins",
-                ["id", "user_id", "quest_id", "task_id", "body", "advisor_reply", "on_time", "xp_awarded",
-                 "created_at"], checkins))
-    emit(insert("public.quest_stats", ["user_id", "xp", "streak", "streak_date", "best_streak"], stats))
     emit(insert("public.essays",
                 ["id", "user_id", "kind", "title", "prompt_key", "prompt_text", "school_name", "word_limit", "body",
                  "word_count", "status", "created_at", "updated_at"], essays))
     emit("-- Everyone is linked; what each one shares is their own mix.")
     emit(insert("public.school_links",
-                ["student_id", "school_id", "share_college_list", "share_portfolio", "share_quest", "share_essays",
-                 "linked_at"], links))
+                ["student_id", "school_id", "share_college_list", "share_portfolio", "share_essays", "linked_at"],
+                links))
 
     requests = []
     for i, r in enumerate(REQUESTS):
@@ -998,16 +805,12 @@ def check():
     assert len({email_of(s) for s in STUDENTS}) == 25
     assert {s["grade"] for s in STUDENTS} == {9, 10, 11, 12}
     shares = [len(s["share"]) for s in STUDENTS]
-    assert shares.count(4) == 10 and shares.count(0) == 5 and sum(1 for n in shares if 1 <= n <= 3) == 10, shares
+    assert shares.count(3) == 10 and shares.count(0) == 5 and sum(1 for n in shares if 1 <= n <= 2) == 10, shares
     for s in STUDENTS:
         assert set(s["share"]) <= set(ALL), s["share"]
         assert len({index for index, _, _ in s["colleges"]}) == len(s["colleges"]), s["first"]
         for e in s["essays"]:
             assert 50 <= e["limit"] <= 1000 and 0 <= e["words"] <= 20000
-        quest = s["quest"]
-        if quest:
-            assert 3 <= len(quest["milestones"]) <= 8 and quest["done"] <= len(quest["milestones"])
-            assert quest["minutes"] in (15, 30, 45)
     statuses = [r["status"] for r in REQUESTS]
     assert sorted(statuses) == ["confirmed", "declined", "pending", "pending", "pending", "pending"], statuses
     names = {f"{s['first']} {s['last']}" for s in STUDENTS}

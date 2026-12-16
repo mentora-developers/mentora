@@ -15,18 +15,12 @@ import { balance } from "./collegeCategory.js";
 
 // ─── What a student can share ─────────────────────────────────────────────────
 
-/** The four sharing choices, in order. All off until the student turns one on.
+/** The three sharing choices, in order. All off until the student turns one on.
  *  `detail` is what the student reads before switching one on, so it says
- *  what the counselor then gets, the note a quiet quest raises (see
- *  attention) included. */
+ *  what the counselor then gets. */
 export const SHARES = [
   { key: "college_list", label: "College List", detail: "The schools on your list and how each is sorted" },
   { key: "portfolio", label: "Portfolio", detail: "Your grades, scores, classes, activities, awards and the majors you are considering" },
-  {
-    key: "quest", label: "Quest",
-    detail: "Your quest, its milestones, your streak, how many check-ins you have made and when the last one was. "
-      + "Your counselor sees a note when an active quest goes a week without a check-in. Never what you wrote in them.",
-  },
   { key: "essays", label: "Essay progress", detail: "Only how far along each essay is and its word count, never a word you wrote" },
 ];
 
@@ -182,7 +176,7 @@ function toIso(value) {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
-/** The four switches as booleans. Only a real `true` counts as shared. */
+/** The switches as booleans. Only a real `true` counts as shared. */
 function toSharing(value) {
   const out = {};
   for (const { key } of SHARES) out[key] = isObject(value) && value[key] === true;
@@ -299,7 +293,7 @@ export async function joinSchool(code) {
 }
 
 /** Save the switches named in `changes`: any of { college_list, portfolio,
- *  quest, essays }. Only a real `true` shares a section; any other value
+ *  essays }. Only a real `true` shares a section; any other value
  *  stops sharing it. A switch left out is sent as null, which the database
  *  never reads as on, so a save can only share what it names. Returns what
  *  mySchool does: the switches as they are saved now. */
@@ -310,7 +304,6 @@ export async function setSharing(changes) {
   return toMySchool(await call("set_sharing", {
     p_college_list: arg("college_list"),
     p_portfolio: arg("portfolio"),
-    p_quest: arg("quest"),
     p_essays: arg("essays"),
   }, "student"));
 }

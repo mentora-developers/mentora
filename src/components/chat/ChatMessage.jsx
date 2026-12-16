@@ -8,16 +8,16 @@ import { useAgentInk } from "../ui/tokens.js";
 
 // The pieces a chat conversation is drawn with: the advisor's avatar, the
 // markdown it writes in, the typing dots, a research result and a message.
-// Moved out of ChatPage so the Quest page's side panel draws the same
-// conversation the same way; ChatPage imports them from here unchanged.
+// Kept apart from ChatPage so any other surface can draw a conversation the
+// same way; ChatPage imports them from here unchanged.
 
 export const NAVY    = "#141413";
 export const SG      = "'Outfit', 'Raleway', sans-serif";
 export const JK      = "'Outfit', 'Raleway', sans-serif";
 
 // The smallest font size, in px, anything in a message may use. 0 (the
-// default) keeps every size as ChatPage has always drawn it; the Quest panel
-// raises it so no line there is under 0.9rem.
+// default) keeps every size as ChatPage has always drawn it; a smaller surface
+// can raise it (ChatMinTextSize) so no line there is under 0.9rem.
 const MinTextContext = createContext(0);
 export const ChatMinTextSize = MinTextContext.Provider;
 function useFontSize() {

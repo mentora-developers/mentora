@@ -28,6 +28,9 @@ from tests.test_interview_service import (  # noqa: F401  (p and client are fixt
     CRISIS, GOOD, U, call, client, final, p, run, started, streamed,
 )
 
+# The fixtures pytest finds here by name; listed so they count as used.
+__all__ = ["client", "p"]
+
 import app.llm as llm  # noqa: E402
 from app.nodes.agents.interview import feedback, rules  # noqa: E402
 from app.nodes.agents.interview import service as svc  # noqa: E402

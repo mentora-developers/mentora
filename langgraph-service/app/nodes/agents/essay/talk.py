@@ -9,8 +9,7 @@ person. It never suggests a topic, a thesis, an opening or a sentence: the
 subject has to be one the student finds. When it is done it reflects back what
 they said in one line and names a neutral area for the card.
 
-Modelled on Quest's pre-plan talk (quest/talk.py). The conversation is
-stateless: the page sends it back each turn, and it is cleaned and capped
+The conversation is stateless: the page sends it back each turn, and it is cleaned and capped
 here, never trusted as sent. next_turn never raises: an outage, an unusable
 reply or a line that breaks Quill's rules ends the talk with FALLBACK_LINE, so
 a student is never stuck on this step and always leaves with their answers on

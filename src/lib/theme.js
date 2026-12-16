@@ -42,9 +42,8 @@ export function readableOn(hex, bg = "#ffffff", min = 4.5) {
   return out;
 }
 
-// Mixes a hex color toward black. The Quest page's raised buttons and stones
-// use it for their bottom edge, so the 3D look follows whatever accent the
-// student picked instead of a fixed palette.
+// Mixes a hex color toward black, so a shade (Beaker's stamp, say) follows
+// whatever accent the student picked instead of a fixed palette.
 export function darken(hex, amt = 0.25) {
   const h = hex.replace("#", "");
   const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;

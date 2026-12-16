@@ -23,20 +23,9 @@ student's yes: the tool reads the real row and asks the page to show it with a
 Delete button (a `delete_offer` event, advisor.run_tool). The student's tap
 deletes it from the browser, under RLS, like the Portfolio page does.
 
-recall_memory searches what the student has said before, in chat and in their
-Quest check-ins. It is read-only, scoped to the student, and only offered while
-they have memory on (tools_for).
-
-The Quest tools (view_quest, update_quest, retire_quest) can reshape the
-student's daily-streak project, but there is deliberately no tool that completes
-a task, awards XP or touches the streak. Those only move when the student checks
-in on the Quest page, so "just mark today done" is not something the model can
-be talked into.
-
-change_today_task is offered only in the Quest page's side panel (tools_for
-with surface "quest"). It replaces today's open task with a new one that fits
-what the student asked for; it refuses a task already checked in, and like
-the others it cannot complete anything.
+recall_memory searches what the student has said before in chat. It is
+read-only, scoped to the student, and only offered while they have memory on
+(tools_for).
 """
 import asyncio
 import inspect
@@ -44,8 +33,6 @@ import logging
 from datetime import datetime, timezone
 
 from app.db.supabase import get_supabase
-from app.nodes.quest import service as quest_service
-from app.nodes.quest.service import brief_for_chat, retire_from_chat, update_from_chat
 from app.nodes.recall.retrieve import recall, tool_payload
 from app.nodes.recall.store import memory_available
 
@@ -293,71 +280,10 @@ CHAT_TOOLS = [
         },
     },
     {
-        "name": "view_quest",
-        "description": (
-            "Read the student's Quest in full: its milestones and where they are, today's task, "
-            "how far behind they are, their streak, and what they said in their recent check-ins. "
-            "A summary is already in your context; call this when you need the detail."
-        ),
-        "input_schema": {"type": "object", "properties": {}, "required": []},
-    },
-    {
-        "name": "update_quest",
-        "description": (
-            "Reshape the student's active or paused Quest when they ask. Pass only what changes. "
-            "You can rename it, change the daily time or rest days, set or clear a fixed deadline, "
-            "and edit milestones by position: titles and descriptions on any milestone that is not "
-            "done, and the number of days only on milestones after the current one. This cannot "
-            "complete tasks, award XP or change the streak, and nothing else can either."
-        ),
-        "input_schema": {
-            "type": "object",
-            "properties": {
-                "title": {"type": "string", "description": "New name for the quest, at most 60 characters."},
-                "summary": {"type": "string", "description": "New one or two sentence summary."},
-                "direction": {"type": "string", "description": "Where the quest is headed, two or three sentences to the student: what they will have at the end, what they are starting from, what it is for. Update it whenever the aim changes, or every daily task keeps steering toward the old one."},
-                "daily_minutes": {"type": "integer", "enum": [15, 30, 45],
-                                  "description": "Minutes a day the tasks are sized for."},
-                "rest_days": {"type": "array", "items": {"type": "integer"},
-                              "description": "Days off, as 0 = Sunday through 6 = Saturday. At most six."},
-                "hard_deadline": {"type": "string",
-                                  "description": "A fixed deadline as YYYY-MM-DD, or an empty string to clear it."},
-                "milestones": {
-                    "type": "array",
-                    "description": "Edits to milestones, each addressed by its position.",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "position": {"type": "integer"},
-                            "title": {"type": "string"},
-                            "description": {"type": "string"},
-                            "days": {"type": "integer", "description": "Work days, 1 to 20."},
-                        },
-                        "required": ["position"],
-                    },
-                },
-            },
-            "required": [],
-        },
-    },
-    {
-        "name": "retire_quest",
-        "description": (
-            "End the student's Quest. Only when they clearly say they want to stop it, not when "
-            "they are merely behind (offer to lighten the pace instead). They keep their XP and "
-            "can start a new quest afterwards."
-        ),
-        "input_schema": {
-            "type": "object",
-            "properties": {"reason": {"type": "string", "description": "Why, in a few words."}},
-            "required": [],
-        },
-    },
-    {
         "name": "recall_memory",
         "description": (
-            "Search what this student has said before, in past chats and in their daily Quest "
-            "check-ins, by meaning and by exact words. Use it when they refer to something from "
+            "Search what this student has said before in past chats, "
+            "by meaning and by exact words. Use it when they refer to something from "
             "before, ask what you know about them, or when something they said earlier (a "
             "constraint, a worry, a preference, a past struggle) would change your advice. "
             "Returns their own words with where and when they said them, most relevant first, "
@@ -393,32 +319,6 @@ CHAT_TOOLS = [
         },
     },
 ]
-
-
-# Only in the Quest page's side panel (tools_for with surface "quest").
-CHANGE_TODAY_TASK = {
-    "name": "change_today_task",
-    "description": (
-        "Replace today's open Quest task with a new one that fits what the student asks for: shorter, "
-        "different, something they can do on their phone, with or without an agent. Call it only when they "
-        "ask for a change or clearly agree to one you offered. It cannot mark a task done, award XP or "
-        "touch the streak, and it refuses a task they already checked in. When today's task is not opened "
-        "yet or today is a rest day, it changes the earliest missed day's task instead and its result says "
-        "which day: tell them."
-    ),
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "request": {"type": "string",
-                        "description": "What they want instead, in their words, at most 300 characters."},
-        },
-        "required": ["request"],
-    },
-}
-
-CHANGE_REQUEST_MAX = 300
-# The tools only the Quest panel is offered (and the tools node only runs there).
-PANEL_ONLY_TOOLS = {"change_today_task"}
 
 
 # ── Handlers ─────────────────────────────────────────────────────────────────
@@ -582,18 +482,6 @@ def _update_gpa(user_id: str, args: dict) -> dict:
     return {"success": True, "kind": "gpa", "title": "GPA", "changed": sorted(values)}
 
 
-def _view_quest(user_id: str, args: dict) -> dict:
-    brief = brief_for_chat(user_id, None)
-    if not brief:
-        return {"success": True, "quest": None,
-                "note": "They have no quest right now. They can start one on the Quest page."}
-    return {"success": True, "quest": brief}
-
-
-def _update_quest(user_id: str, args: dict) -> dict:
-    return update_from_chat(user_id, None, args or {})
-
-
 # The student is watching a reply stream; a stalled embedding must not hold it up long.
 RECALL_TOOL_TIMEOUT = 6.0
 
@@ -614,67 +502,33 @@ async def _recall_memory(user_id: str, args: dict) -> dict:
             "note": "Their own words, possibly out of date. Quote briefly and say roughly when."}
 
 
-async def _change_today_task(user_id: str, args: dict) -> dict:
-    """The panel's task swap. The service picks the task, spends the daily
-    task budget and refuses a done one; the time zone is the stored one (None
-    here, as for the other Quest tools)."""
-    request = " ".join(str(args.get("request") or "").split())[:CHANGE_REQUEST_MAX]
-    if not request:
-        return {"success": False, "error": "Say what today's task should be like instead."}
-    try:
-        return await quest_service.swap_task_from_chat(user_id, None, request)
-    except Exception as exc:
-        logger.warning(f"[change_today_task] failed for {user_id}: {type(exc).__name__}")
-        return {"success": False, "error": "Today's task could not be changed right now. Try again in a moment."}
-
-
-def _retire_quest(user_id: str, args: dict) -> dict:
-    result = retire_from_chat(user_id, None)
-    if result.get("success"):
-        logger.info(f"[retire_quest] {user_id} retired their quest: {str(args.get('reason') or '')[:120]}")
-    return result
-
-
 _HANDLERS = {
     "view_portfolio":        _view_portfolio,
     "add_portfolio_item":    _add_portfolio_item,
     "update_portfolio_item": _update_portfolio_item,
     "delete_portfolio_item": _delete_portfolio_item,
     "update_gpa":            _update_gpa,
-    "view_quest":            _view_quest,
-    "update_quest":          _update_quest,
-    "retire_quest":          _retire_quest,
     "recall_memory":         _recall_memory,
-    "change_today_task":     _change_today_task,
 }
 
 
-def tools_for(profile: dict, surface: str | None = None) -> list[dict]:
+def tools_for(profile: dict) -> list[dict]:
     """The chat tools for this student: all of them, minus recall_memory when
     memory is off or unavailable, plus the hand-offs to other agents
-    (app/nodes/chat/handoff.py), which the graph routes to their own node.
-    In the Quest page's side panel (surface "quest") change_today_task too,
-    after everything else so the list the Chat page sends never changes."""
+    (app/nodes/chat/handoff.py), which the graph routes to their own node."""
     from app.nodes.chat.handoff import handoff_tools
     tools = CHAT_TOOLS if memory_available(profile) else [t for t in CHAT_TOOLS if t["name"] != "recall_memory"]
-    tools = tools + handoff_tools()
-    if surface == "quest":
-        tools = tools + [CHANGE_TODAY_TASK]
-    return tools
+    return tools + handoff_tools()
 
 # Which tools changed something the student should see a confirmation for.
 WRITE_TOOLS = {"add_portfolio_item", "update_portfolio_item", "update_gpa"}
 # Tools that only ask: the page shows a card and the student's tap does the rest.
 OFFER_TOOLS = {"delete_portfolio_item"}
-QUEST_WRITE_TOOLS = {"update_quest", "retire_quest", "change_today_task"}
 
 TOOL_VERB = {
     "add_portfolio_item":    "Added",
     "update_portfolio_item": "Updated",
     "update_gpa":            "Updated",
-    "update_quest":          "Updated",
-    "retire_quest":          "Retired",
-    "change_today_task":     "Changed",
 }
 
 
@@ -684,7 +538,7 @@ async def execute_chat_tool(user_id: str, name: str, args: dict) -> dict:
     if handler is None:
         return {"success": False, "error": f"Unknown tool: {name}"}
     try:
-        # The record and Quest tools are sync (the Supabase client is), so they
+        # The record tools are sync (the Supabase client is), so they
         # run on a worker thread rather than holding up the event loop.
         if inspect.iscoroutinefunction(handler):
             return await handler(user_id, args or {})

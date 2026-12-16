@@ -24,7 +24,6 @@ sys.modules.setdefault("app.db.supabase", _stub)
 import pytest  # noqa: E402
 
 from app.nodes.chat import build_prompt, tools  # noqa: E402
-from app.nodes.quest import checkin  # noqa: E402
 from app.nodes.recall import embed, rank, retrieve, store  # noqa: E402
 from app.nodes.recall.safety import looks_sensitive, normalize, worth_saving  # noqa: E402
 
@@ -145,7 +144,7 @@ def test_the_switch_and_the_key_decide_the_tools(with_key):
 
 
 def test_the_switch_and_the_key_decide_the_prompt(monkeypatch):
-    data = {"activities": [], "awards": [], "courses": [], "scores": [], "quest": None, "college_list": []}
+    data = {"activities": [], "awards": [], "courses": [], "scores": [], "college_list": []}
     profile = {"full_name": "Ada Chen", "chat_signals": ["Works weekends at a family shop."]}
 
     monkeypatch.setattr(embed, "_client", object())
@@ -160,24 +159,6 @@ def test_the_switch_and_the_key_decide_the_prompt(monkeypatch):
     assert "## Their memory" not in no_key and "Works weekends at a family shop." in no_key
 
 
-def test_a_check_in_reply_must_clearly_say_not_sensitive():
-    base = {"reply": "Nice work on the chart.", "thin": False, "followup": ""}
-    assert checkin.clean_reply({**base, "sensitive": False}, "made the chart")["sensitive"] is False
-    assert checkin.clean_reply({**base, "sensitive": True}, "made the chart")["sensitive"] is True
-    assert checkin.clean_reply(base, "made the chart")["sensitive"] is True        # missing: not kept
-    assert checkin.canned_reply("made the chart")["sensitive"] is True            # no model read it: not kept
-
-
-def test_no_project_follow_up_after_something_serious():
-    thin = {"reply": "That matters more than the project.", "thin": True, "followup": "What part did you do?"}
-    assert checkin.clean_reply({**thin, "sensitive": False}, "did it")["followup"] == "What part did you do?"
-    assert checkin.clean_reply({**thin, "sensitive": True}, "did it")["followup"] is None
-    # A flag left out means "not cleared", not "serious": the bonus question stays.
-    assert checkin.clean_reply(thin, "did it")["followup"] == "What part did you do?"
-
-
-
-
 # ── Ranking ───────────────────────────────────────────────────────────────────
 
 def _vec(*head):
@@ -189,13 +170,13 @@ def _vec(*head):
 MEMORIES = [
     {"id": "m1", "dedupe_key": "chat:m1", "embedding": _vec(1, 0, 0), "created_at": NOW - timedelta(days=60),
      "lexemes": ["aunt", "saturday", "shop", "weekend", "work"]},
-    {"id": "m2", "dedupe_key": "checkin:m2", "embedding": _vec(0, 1, 0), "created_at": NOW - timedelta(days=30),
+    {"id": "m2", "dedupe_key": "chat:m2", "embedding": _vec(0, 1, 0), "created_at": NOW - timedelta(days=30),
      "lexemes": ["clean", "counti", "dataset", "found", "miss", "school", "two"]},
     {"id": "m3", "dedupe_key": "chat:m3", "embedding": _vec(0, 0, 1), "created_at": NOW - timedelta(days=10),
      "lexemes": ["big", "colleg", "go", "lectur", "rather", "scare", "small", "would"]},
     {"id": "m4", "dedupe_key": "chat:m4", "embedding": _vec(0.2, 0, 0.9), "created_at": NOW - timedelta(days=2),
      "lexemes": ["big", "feel", "great", "michigan", "program"]},
-    {"id": "ex", "dedupe_key": "checkin:ex", "embedding": _vec(0, 1, 0), "created_at": NOW - timedelta(days=1),
+    {"id": "ex", "dedupe_key": "chat:ex", "embedding": _vec(0, 1, 0), "created_at": NOW - timedelta(days=1),
      "lexemes": ["check", "check-in", "clean", "counti", "dataset", "exclud"]},
 ]
 
@@ -235,7 +216,7 @@ def test_nothing_relevant_returns_nothing():
 def test_exclusion_limit_and_an_empty_query():
     both = rank.rank(MEMORIES, _vec(0, 1, 0), ["counti", "dataset"], now=NOW)
     assert set(_ids(both)) == {"m2", "ex"}
-    assert _ids(rank.rank(MEMORIES, _vec(0, 1, 0), ["counti", "dataset"], now=NOW, exclude_key="checkin:ex")) == ["m2"]
+    assert _ids(rank.rank(MEMORIES, _vec(0, 1, 0), ["counti", "dataset"], now=NOW, exclude_key="chat:ex")) == ["m2"]
     assert len(rank.rank(MEMORIES, _vec(0, 0, 1), ["colleg"], now=NOW, limit=1)) == 1
     assert set(_ids(rank.rank(MEMORIES, _vec(0, 0, 1), [], now=NOW))) == {"m3", "m4"}
 
@@ -259,14 +240,14 @@ def test_newer_wins_a_tie_and_recency_is_a_nudge_not_a_takeover():
 def test_where_and_when_read_naturally():
     today = date(2026, 9, 29)
     chat = {"body": "i work weekends", "source": "chat", "context": "", "created_at": NOW - timedelta(days=26)}
-    check = {"body": "found two schools missing", "source": "checkin", "context": "Clean the county dataset",
+    older = {"body": "found two schools missing", "source": "chat", "context": "",
              "created_at": datetime(2025, 12, 1, tzinfo=timezone.utc)}
     assert retrieve.where_said(chat) == "in chat"
-    assert retrieve.where_said(check) == 'checking in on "Clean the county dataset"'
     assert retrieve.date_label(chat["created_at"], today) == "Sep 3"
-    assert retrieve.date_label(check["created_at"], today) == "Dec 1, 2025"
-    lines = retrieve.prompt_lines([chat, check], today)
+    assert retrieve.date_label(older["created_at"], today) == "Dec 1, 2025"
+    lines = retrieve.prompt_lines([chat, older], today)
     assert lines.splitlines()[0] == '- "i work weekends" (in chat, Sep 3)'
+    assert lines.splitlines()[1] == '- "found two schools missing" (in chat, Dec 1, 2025)'
     payload = retrieve.tool_payload([chat], today)
     assert payload == [{"said": "i work weekends", "where": "in chat", "when": "2026-09-03", "days_ago": 26}]
 
@@ -278,9 +259,5 @@ def test_prompt_lines_quote_safely_and_clip():
     assert retrieve.prompt_lines([]) == ""
 
 
-def test_the_prompts_carry_earlier_words_only_when_there_are_some():
-    assert checkin.earlier_block("") == ""
-    assert "THINGS THEY SAID EARLIER" in checkin.earlier_block('- "x" (in chat, Sep 3)')
-    text = checkin.CHECKIN_PROMPT.format(quest_title="q", ms_title="m", task_title="t", task_detail="",
-                                         catch_up_line="", body="b", earlier="")
-    assert "—" not in text and "—" not in checkin.EARLIER_BLOCK and "—" not in build_prompt.MEMORY_CAPABILITY
+def test_the_memory_prompt_has_no_em_dashes():
+    assert "—" not in build_prompt.MEMORY_CAPABILITY

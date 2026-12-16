@@ -6,20 +6,16 @@ so the prompt always reflects what the Portfolio page currently shows. Nothing
 here is cached: the student can edit their record mid-conversation (from the
 Portfolio page or through a chat tool) and the next turn must see it.
 
-The student's Quest (the daily-streak project) is loaded too, so the advisor can
-talk about it and reshape it, their College List, so it can discuss it (the
-list itself is only edited on its page), and their outreach board and Talon
-board from the Agents page, which it can read and point to but never change.
+Their College List is loaded too, so the advisor can discuss it (the list
+itself is only edited on its page), and their outreach board and Talon board
+from the Agents page, which it can read and point to but never change.
 Of their essays with Quill it gets a list only (titles, statuses, word counts
 and the names of their topic areas): an essay's text, its prompt and Quill's
 notes are never selected here, so they cannot reach the prompt.
 Of their mock interviews with Poise it gets the finished ones only, as mode,
 target, role, date and scores: the transcript, the notes and the details they
 typed are never selected, so nothing they said in a mock can reach the prompt.
-Roadmap and research context are not loaded: those
-features are parked behind FEATURES flags (src/lib/features.js), and loading
-them would mean dead queries and prompt sections about something the student
-cannot reach.
+Research context is not loaded.
 """
 import asyncio
 import logging
@@ -28,8 +24,7 @@ from datetime import datetime, timezone
 from app.state import StudentState
 from app.db.supabase import get_supabase
 from app.nodes.agents.registry import get_agent
-from app.nodes.quest.schedule import local_today
-from app.nodes.quest.service import brief_for_chat
+from app.nodes.common import local_today
 
 logger = logging.getLogger(__name__)
 
@@ -207,8 +202,6 @@ def _load(user_id: str) -> StudentState:
         "_awards":     awards_res.data or [],
         "_courses":    courses_res.data or [],
         "_scores":     scores_res.data or [],
-        # Never raises: a quest that fails to load just leaves the section out.
-        "_quest":      brief_for_chat(user_id, profile.get("timezone")),
         "_college_list": college_list,
         "_outreach": outreach,
         "_outreach_tries_left": tries_left,

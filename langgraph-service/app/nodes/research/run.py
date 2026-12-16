@@ -4,7 +4,7 @@ Runs as a single async function called from the FastAPI /research endpoint.
 
 Steps (cost-optimized for the public demo — 2 Sonnet calls, was 3):
   1. Cache check (7-day, same query same user)
-  2. Load profile + quest context
+  2. Load profile context
   3. Decompose query → ≤3 sub-queries (Claude Sonnet)
   4. Parallel Brave searches (count=6) + deduplication
   5. Parallel page fetches (top 3 candidates by rank, 6s timeout)
@@ -23,7 +23,6 @@ from app import costs
 from app.config import BRAVE_API_KEY
 from app.llm import _anthropic  # the shared client: 120 s timeout, the SDK's own retries
 from app.db.supabase import get_supabase
-from app.scoring import award_axis
 from app.nodes.memory.synthesize import maybe_refresh_living_profile
 from app.models import SONNET
 
@@ -154,21 +153,6 @@ def _build_profile_block(profile: dict) -> str:
     )
 
 
-def _build_quests_block(quests: list) -> str:
-    if not quests:
-        return ""
-    lines = []
-    for q in quests:
-        date_str = "recently"
-        if q.get("completed_at"):
-            try:
-                date_str = datetime.fromisoformat(q["completed_at"].replace("Z", "+00:00")).strftime("%-m/%-d/%Y")
-            except Exception:
-                pass
-        lines.append(f"- {q['title']} ({q.get('category', 'Other')}, completed {date_str})")
-    return "COMPLETED QUESTS\n" + "\n".join(lines)
-
-
 async def run_research(user_id: str, query: str, session_id: str) -> dict:
     """
     Full research pipeline. Returns {results, sources, cached}.
@@ -209,7 +193,7 @@ async def run_research(user_id: str, query: str, session_id: str) -> dict:
     if not BRAVE_API_KEY:
         raise ValueError("Search service not configured.")
 
-    # ── 2. Load profile + quest context ───────────────────────────────────────
+    # ── 2. Load profile context ───────────────────────────────────────────────
     profile_res = (
         supabase.from_("profiles")
         .select("interests, strengths, career_matches, grade_level, age, location_general, onboarding_summary, work_style")
@@ -217,20 +201,8 @@ async def run_research(user_id: str, query: str, session_id: str) -> dict:
         .maybe_single()
         .execute()
     )
-    quests_res = (
-        supabase.from_("quest_items")
-        .select("title, category, completed_at")
-        .eq("user_id", user_id)
-        .eq("status", "completed")
-        .order("completed_at", desc=True)
-        .limit(15)
-        .execute()
-    )
     profile = profile_res.data or {}
-    quests  = quests_res.data or []
-    profile_block = _build_profile_block(profile)
-    quests_block  = _build_quests_block(quests)
-    context = profile_block + ("\n\n" + quests_block if quests_block else "")
+    context = _build_profile_block(profile)
 
     # ── 3. Decompose query (≤3 sub-queries — demo cost) ───────────────────────
     decompose_res = await _anthropic.messages.create(
@@ -361,8 +333,6 @@ async def run_research(user_id: str, query: str, session_id: str) -> dict:
 
     # ── 7. Write top 3 findings to LangGraph memory (profiles.research_findings) ─
     asyncio.create_task(_save_research_findings(user_id, normalized, final_results[:3], session_id))
-    # Scorecard: a real research run builds Resourcefulness (background, never blocks).
-    asyncio.create_task(award_axis(user_id, "resourcefulness", 3, f"Researched: {normalized[:60]}", "research"))
 
     logger.info(f"[research] Completed for user {user_id} — {len(final_results)} results")
     return {"results": final_results, "sources": sources, "cached": False}

@@ -4,7 +4,7 @@ import { counselorErrorMessage, counselorMe, loadStudent, removeStudent } from "
 import { useIsMobile } from "../hooks/useIsMobile.js";
 import CounselorShell from "../components/counselor/CounselorShell.jsx";
 import {
-  CollegeListSection, EssaysSection, MeetingsSection, NothingShared, PortfolioSection, QuestSection,
+  CollegeListSection, EssaysSection, MeetingsSection, NothingShared, PortfolioSection,
 } from "../components/counselor/StudentSections.jsx";
 import {
   STUDENT_SECTIONS, StudentStrip, panelId, tabId, useOpenSection,
@@ -18,7 +18,7 @@ import { Button, LinkButton, Notice, PageHeader } from "../components/ui/kit.jsx
 import { DANGER, FOCUS_CLASS, RADIUS, WHITE } from "../components/ui/tokens.js";
 
 // One student, as their counselor sees them (/counselor/students/:studentId),
-// on one screen before a meeting: who they are, a strip of four tiles saying
+// on one screen before a meeting: who they are, a strip of three tiles saying
 // where each section they may share stands (or that it is not shared), the
 // section picked opened in full under the strip, and beside it the meeting
 // requests they sent. Read-only. A section the student has not shared says
@@ -38,7 +38,7 @@ export default function CounselorStudentPage({ navigate, studentId, api = REAL_A
   const isMobile = useIsMobile();
   const wide = !useIsMobile(1024);        // the requests beside the open section, not under it
   const roomy = !useIsMobile(1180);       // room for the requests column at full width
-  const fourUp = !useIsMobile(860);       // the tiles in one row, not two by two
+  const oneRow = !useIsMobile(860);       // the roomy tiles in one row, not the compact ones
   const tableRoom = !useIsMobile(700);
   // The College list as one table where it has the room (full width, or the
   // whole row), otherwise a list per group.
@@ -143,7 +143,6 @@ export default function CounselorStudentPage({ navigate, studentId, api = REAL_A
   const sections = {
     college_list: () => <CollegeListSection data={detail.college_list} who={who} table={tableView} />,
     portfolio: () => <PortfolioSection data={detail.portfolio} who={who} studentId={studentId} navigate={navigate} />,
-    quest: () => <QuestSection data={detail.quest} who={who} />,
     essays: () => <EssaysSection data={detail.essays} who={who} />,
   };
   const anyShared = STUDENT_SECTIONS.some((s) => detail[s.key]);
@@ -191,10 +190,10 @@ export default function CounselorStudentPage({ navigate, studentId, api = REAL_A
         </Notice>
       )}
 
-      <StudentStrip detail={detail} who={who} open={shown} onOpen={choose} fourUp={fourUp} />
+      <StudentStrip detail={detail} who={who} open={shown} onOpen={choose} oneRow={oneRow} />
 
       <div style={{ display: "grid", gridTemplateColumns: wide ? `minmax(0, 1fr) ${roomy ? 340 : 300}px` : "minmax(0, 1fr)", gap: 16,
-        alignItems: "start", marginTop: fourUp ? 20 : 16 }}>
+        alignItems: "start", marginTop: oneRow ? 20 : 16 }}>
         {panel}
         <MeetingsSection requests={requests} who={who} navigate={navigate} />
       </div>

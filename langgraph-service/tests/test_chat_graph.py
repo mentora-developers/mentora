@@ -52,7 +52,7 @@ def tool_use(name, args=None, id="t1"):
 
 
 def inputs(**extra):
-    return {"user_id": U, "chat_id": None, "node_id": None, "rounds": 0, "handoffs": 0,
+    return {"user_id": U, "chat_id": None, "rounds": 0, "handoffs": 0,
             "_pick": CHAT_MODELS[CHAT_DEFAULT],
             "messages": [{"role": "user", "content": "hi"}], **extra}
 
@@ -83,7 +83,7 @@ def faked(monkeypatch):
     monkeypatch.setattr(graph_mod, "load_context", fake_load)
     monkeypatch.setattr(graph_mod, "build_prompt", fake_build)
     monkeypatch.setattr(advisor, "execute_chat_tool", fake_tool)
-    monkeypatch.setattr(advisor, "tools_for", lambda profile, surface=None: [{"name": "view_portfolio"}])
+    monkeypatch.setattr(advisor, "tools_for", lambda profile: [{"name": "view_portfolio"}])
     monkeypatch.setattr(advisor.posthog_client, "capture",
                         lambda event, distinct_id, properties: world.captured.append((event, properties)))
 
@@ -125,14 +125,14 @@ def test_writes_emit_change_events_and_reads_stay_silent(faked):
     graph = faked.graph([
         {"stop": "tool_use", "content": [tool_use("view_portfolio", id="a"),
                                          tool_use("add_portfolio_item", {"kind": "activity"}, id="b"),
-                                         tool_use("update_quest", {"title": "x"}, id="c")]},
+                                         tool_use("update_gpa", {"gpa_unweighted": 3.9}, id="c")]},
         {"stop": "end_turn", "texts": ["Done."]},
     ])
     chunks = drive(graph, inputs())
     events = [c for c in chunks if "event" in c]
-    assert [(e["event"], e["verb"]) for e in events] == [("portfolio_changed", "Added"), ("quest_changed", "Updated")]
+    assert [(e["event"], e["verb"]) for e in events] == [("portfolio_changed", "Added"), ("portfolio_changed", "Updated")]
     assert events[0]["item"]["title"] == "Robotics"
-    assert [e for e, _ in faked.captured] == ["portfolio_changed_via_chat", "quest_changed_via_chat"]
+    assert [e for e, _ in faked.captured] == ["portfolio_changed_via_chat", "portfolio_changed_via_chat"]
     assert faked.captured[0][1] == {"tool": "add_portfolio_item", "kind": "activity"}
     assert {"tools_ran": True} in chunks
     # Events come before the reply that follows them.
@@ -178,8 +178,8 @@ def test_the_final_state_holds_the_whole_reply(faked):
 def test_sdk_blocks_become_dicts_the_api_accepts():
     from anthropic.types import TextBlock, ToolUseBlock
     assert advisor._block_dict(TextBlock(type="text", text="hi", citations=None)) == {"type": "text", "text": "hi"}
-    assert advisor._block_dict(ToolUseBlock(type="tool_use", id="t", name="view_quest", input={})) == {
-        "type": "tool_use", "id": "t", "name": "view_quest", "input": {}}
+    assert advisor._block_dict(ToolUseBlock(type="tool_use", id="t", name="view_portfolio", input={})) == {
+        "type": "tool_use", "id": "t", "name": "view_portfolio", "input": {}}
 
 
 def test_a_prompt_that_failed_to_build_never_calls_the_model(faked, monkeypatch):
@@ -204,6 +204,11 @@ def test_the_record_reaches_the_prompt_through_the_graph(w, monkeypatch):
     shared, student = (b["text"] for b in kw["system"])
     assert "## How to advise" in shared
     assert "Robotics Club captain" in student and "AIME qualifier" in student and "Ada" in student
+    # The tools on offer are the record, memory and the hand-offs, nothing else.
+    assert {t["name"] for t in kw["tools"]} == {
+        "view_portfolio", "add_portfolio_item", "update_portfolio_item", "delete_portfolio_item", "update_gpa",
+        "recall_memory", "start_outreach", "start_finder", "find_essay_topics", "suggest_mock"}
+    assert "streak" not in (shared + student).lower() and "check-in" not in (shared + student).lower()
     assert kw["messages"] == [{"role": "user", "content": [
         {"type": "text", "text": "hi", "cache_control": {"type": "ephemeral"}}]}]
 

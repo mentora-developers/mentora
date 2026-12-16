@@ -3,12 +3,10 @@ Offline eval of long-term memory: does recall find the right earlier words, and
 does it stay quiet when there is nothing to find?
 
 Uses scripts/fixtures/memory_eval.json: synthetic students, each with about 115
-memories (check-ins, follow-up answers and chat lines, with specific facts
-planted among look-alike distractors) and questions of four kinds:
+memories (lines they said in chat, with specific facts planted among
+look-alike distractors) and questions of two kinds:
 
   tool       what the chat advisor would pass to recall_memory
-  checkin    a new check-in (the reply recalls what connects to it)
-  task       the next task's milestone (the task prompt recalls constraints)
   no_answer  something the student never mentioned: anything returned is a
              false recall, which is worse than returning nothing
 
@@ -70,10 +68,9 @@ from app.nodes.recall.store import memory_text  # noqa: E402
 FIXTURE = os.path.join(HERE, "fixtures", "memory_eval.json")
 REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 NOW = datetime(2026, 9, 29, 16, 0, tzinfo=timezone.utc)
-KINDS = ("tool", "checkin", "task", "no_answer")
-# How many memories each path asks for in production: the chat tool's default,
-# and MEMORY_RECALL_LIMIT in the Quest service.
-PATH_LIMIT = {"tool": 5, "checkin": 3, "task": 3, "no_answer": 5}
+KINDS = ("tool", "no_answer")
+# How many memories the chat tool asks for in production (its default).
+PATH_LIMIT = {"tool": 5, "no_answer": 5}
 DEPTH = 10
 
 
@@ -89,7 +86,7 @@ def load_fixture(path: str) -> list[dict]:
         if len(ids) != len(set(ids)):
             problems.append(f"{s['id']}: duplicate memory ids")
         for m in s["memories"]:
-            if m["source"] not in ("chat", "checkin", "followup") or not m["body"].strip():
+            if m["source"] != "chat" or not m["body"].strip():
                 problems.append(f"{m['id']}: bad source or empty body")
         for q in s["questions"]:
             if q["kind"] not in KINDS:
@@ -240,7 +237,6 @@ def score(questions, results):
         "hit@1": hit_at(1, answerable), "hit@3": hit_at(3, answerable), "hit@5": hit_at(5, answerable),
         "mrr": sum(1 / (first_hit(q) or math.inf) for q in answerable) / max(1, len(answerable)),
         "delivered": delivered(answerable),
-        "by_kind": {k: delivered([q for q in answerable if q["kind"] == k]) for k in ("tool", "checkin", "task")},
         "false_recall": sum(1 for q in empty if results[q["id"]][:PATH_LIMIT["no_answer"]]) / max(1, len(empty)),
         "newer_first": (sum(1 for q in newer if newer_first(q)), len(newer)),
     }
@@ -266,13 +262,12 @@ def pct(x):
 
 def print_table(table):
     print(f"{'strategy':<14}{'found*':>8}{'hit@1':>8}{'hit@3':>8}{'hit@5':>8}{'MRR':>7}"
-          f"{'tool':>8}{'checkin':>9}{'task':>8}{'false':>8}{'newer':>7}")
+          f"{'false':>8}{'newer':>7}")
     for name, (m, _) in table.items():
         nf = m["newer_first"]
         print(f"{name:<14}{pct(m['delivered']):>8}{pct(m['hit@1']):>8}{pct(m['hit@3']):>8}{pct(m['hit@5']):>8}"
-              f"{m['mrr']:>7.3f}{pct(m['by_kind']['tool']):>8}{pct(m['by_kind']['checkin']):>9}"
-              f"{pct(m['by_kind']['task']):>8}{pct(m['false_recall']):>8}{f'{nf[0]}/{nf[1]}':>7}")
-    print("  found*: an answer within what production asks for (5 for the chat tool, 3 for check-ins and tasks)."
+              f"{m['mrr']:>7.3f}{pct(m['false_recall']):>8}{f'{nf[0]}/{nf[1]}':>7}")
+    print("  found*: an answer within what production asks for (5, the chat tool's default)."
           "\n  false: questions with no answer that still got something back. newer: a changed fact's newer"
           " version ranked above the older one.")
 

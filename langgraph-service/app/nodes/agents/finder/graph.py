@@ -49,7 +49,7 @@ from app.nodes.agents.finder.research import (
 )
 from app.nodes.agents.outreach import pages
 from app.nodes.agents.outreach.research import Emit, _SearchLines, progress_line, research_record
-from app.nodes.quest.common import clean_text
+from app.nodes.common import clean_text
 
 logger = logging.getLogger(__name__)
 

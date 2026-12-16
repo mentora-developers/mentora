@@ -25,7 +25,6 @@ import SendSheet from "../components/agents/outreach/SendSheet.jsx";
 import GmailConnectSheet from "../components/agents/outreach/GmailConnectSheet.jsx";
 import FollowUpPanel from "../components/agents/outreach/FollowUpPanel.jsx";
 import QueueBar from "../components/agents/outreach/QueueBar.jsx";
-import QuestTaskBanner from "../components/quest/QuestTaskBanner.jsx";
 import { copyText, emailAsText, mailtoHref, sendProblems, validEmail } from "../components/agents/outreach/mailTools.js";
 import { BODY_MAX, MAX_WORDS, TWEAKS, labelOf, wordCount } from "../components/agents/outreach/options.js";
 import Spinner from "../components/common/Spinner.jsx";
@@ -1166,8 +1165,6 @@ export default function OutreachReviewPage({ navigate, contactId, api = REAL_API
   return (
     <div data-sidebar-offset style={pagePad}>
       <div style={{ maxWidth: hasRail && !narrow ? 1120 : 780, margin: "0 auto", width: "100%" }}>
-        {/* Came from a Quest task's "Do it with Beaker": the way back to check in. */}
-        <QuestTaskBanner agent="beaker" navigate={navigate} style={{ marginBottom: 12 }} />
         {queueBar({ marginBottom: 8 }) || backLink}
         <header style={{ margin: "6px 0 16px" }}>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 12px" }}>

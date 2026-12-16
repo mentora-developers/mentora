@@ -620,9 +620,7 @@ async def handoff(state: StudentState) -> StudentState:
                 result = (await entry.run(user_id, args, writer) if entry.offer is None
                           else offer(block["name"], user_id, args, writer))
         else:
-            # run_tool refuses a panel-only tool (change_today_task) off the Quest panel.
-            result = await run_tool(user_id, block["name"], dict(block.get("input") or {}), writer,
-                                    surface=state.get("surface"))
+            result = await run_tool(user_id, block["name"], dict(block.get("input") or {}), writer)
         results.append({"type": "tool_result", "tool_use_id": block["id"], "content": json.dumps(result)})
     return {"messages": [{"role": "user", "content": results}], "rounds": state.get("rounds", 0) + 1,
             "handoffs": handed}

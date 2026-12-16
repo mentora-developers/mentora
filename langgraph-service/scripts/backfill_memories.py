@@ -1,10 +1,8 @@
 """
 One-off: bring what students said before long-term memory existed into it.
 
-For each student with memory on, reads their Quest check-ins (the check-in
-itself, or the answer to its follow-up question when the check-in was too thin
-to keep) and their own lines in past chats, and saves them as memories with the
-day they were said. Nothing else is touched.
+For each student with memory on, reads their own lines in past chats and saves
+them as memories with the day they were said. Nothing else is touched.
 
 Three rules keep it safe to run:
 
@@ -13,10 +11,10 @@ Three rules keep it safe to run:
     serious disclosures ran. This script has no model check, only the keyword
     screen (app/nodes/recall/safety.py, its wider "strict" version), so it never
     reaches past that line.
-  * Anything the advisor already treated as a crisis is skipped whole: a
-    check-in whose reply pointed them to a trusted adult or 988, and every line
-    of a chat in which the advisor did the same. Those replies are the one
-    signal from the time that a model did read the student's words.
+  * Anything the advisor already treated as a crisis is skipped whole: every
+    line of a chat in which the advisor pointed them to a trusted adult or 988.
+    Those replies are the one signal from the time that a model did read the
+    student's words.
   * Each student is imported at most once. profiles.memory_backfilled_at marks
     them done, and "Delete everything" in Profile sets it too, so nothing a
     student deleted can ever come back from here.
@@ -40,7 +38,6 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from app.db.supabase import get_supabase  # noqa: E402
-from app.nodes.quest.checkin import looks_thin  # noqa: E402
 from app.nodes.recall import embed  # noqa: E402
 from app.nodes.recall.safety import looks_sensitive, worth_saving  # noqa: E402
 from app.nodes.recall.store import chat_key, remember_many  # noqa: E402
@@ -48,8 +45,7 @@ from app.nodes.recall.store import chat_key, remember_many  # noqa: E402
 # The day long-term memory shipped. Do not move it later: see the docstring.
 MEMORY_SHIPPED = "2026-09-29T00:00:00+00:00"
 
-# What the advisor's crisis hand-off says (the Quest reply prompt and the chat
-# rules): a trusted adult, a counselor, 988, a crisis line.
+# What the advisor's crisis hand-off says (the chat rules): a trusted adult, a counselor, 988, a crisis line.
 CRISIS_REPLY = re.compile(r"\b(988|trusted adult|crisis|hotline|lifeline|emergency)\b", re.IGNORECASE)
 
 
@@ -67,33 +63,6 @@ def _students(sb, only):
         query = query.eq("id", only)
     rows = query.execute().data or []
     return [r["id"] for r in rows if r.get("memory_enabled") is not False and not r.get("memory_backfilled_at")]
-
-
-def _checkin_items(sb, user_id, before):
-    checkins = (sb.from_("quest_checkins")
-                .select("id, quest_id, task_id, body, advisor_reply, followup, followup_answer, created_at")
-                .eq("user_id", user_id).lt("created_at", before).execute().data) or []
-    task_ids = list({c["task_id"] for c in checkins if c.get("task_id")})
-    titles = {}
-    if task_ids:
-        tasks = (sb.from_("quest_tasks").select("id, title").eq("user_id", user_id)
-                 .in_("id", task_ids).execute().data) or []
-        titles = {t["id"]: t.get("title") or "" for t in tasks}
-    items = []
-    for c in checkins:
-        if CRISIS_REPLY.search(c.get("advisor_reply") or ""):
-            continue  # the advisor treated this one as a crisis: neither the line nor its answer
-        when = _when(c.get("created_at"))
-        title = titles.get(c.get("task_id"), "")
-        base = {"context": title, "quest_id": c.get("quest_id"), "created_at": when}
-        # The live rule: a check-in the advisor asked a follow-up about was too
-        # thin to keep, and its real answer is kept instead.
-        if not c.get("followup") and not looks_thin(c.get("body") or ""):
-            items.append({**base, "body": c["body"], "source": "checkin", "dedupe_key": f"checkin:{c['id']}"})
-        answer = c.get("followup_answer") or ""
-        if answer and not looks_thin(answer):
-            items.append({**base, "body": answer, "source": "followup", "dedupe_key": f"followup:{c['id']}"})
-    return items
 
 
 def _chat_items(sb, user_id, before):
@@ -124,8 +93,7 @@ def _tally(items):
             keys.add(i["dedupe_key"])
             kept.append(i)
     sensitive = sum(1 for i in items if looks_sensitive(i["body"], True))
-    by_source = {s: sum(1 for i in kept if i["source"] == s) for s in ("checkin", "followup", "chat")}
-    return kept, sensitive, by_source
+    return kept, sensitive
 
 
 async def main():
@@ -145,14 +113,12 @@ async def main():
     print(f"{len(students)} student(s) with memory on and not yet imported. Importing what was said before {args.before}.")
     total, chars = 0, 0
     for user_id in students:
-        items = (await asyncio.to_thread(_checkin_items, sb, user_id, args.before)
-                 + await asyncio.to_thread(_chat_items, sb, user_id, args.before))
-        kept, sensitive, by_source = _tally(items)
+        items = await asyncio.to_thread(_chat_items, sb, user_id, args.before)
+        kept, sensitive = _tally(items)
         chars += sum(len(i["body"]) + len(i.get("context") or "") for i in kept)
         if args.dry_run:
             total += len(kept)
-        line = (f"  {user_id}: {len(kept)} to keep ({by_source['checkin']} check-ins, {by_source['followup']} "
-                f"follow-ups, {by_source['chat']} chat lines); {len(items) - len(kept)} skipped as thin, serious or "
+        line = (f"  {user_id}: {len(kept)} chat lines to keep; {len(items) - len(kept)} skipped as thin, serious or "
                 f"repeated ({sensitive} by the safety screen); crisis hand-offs skipped whole")
         if args.dry_run:
             print(line)

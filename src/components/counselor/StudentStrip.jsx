@@ -6,10 +6,9 @@ import {
   BORDER, FOCUS_CLASS, RADIUS, SANS, SURFACE, TEXT, TEXT_MID, TEXT_MUTED, WHITE, useAgentInk,
 } from "../ui/tokens.js";
 import { essayLines, gpaNumber, listCounts, sortScores, testName } from "./recordWords.js";
-import { plural, shortDate } from "./counselorUi.jsx";
-import { milestonesOf, questStatus, wholeCount } from "./StudentSections.jsx";
+import { plural } from "./counselorUi.jsx";
 
-// The progress strip at the top of a student's page: four tiles, one per
+// The progress strip at the top of a student's page: three tiles, one per
 // section a student may share, each saying where that section stands, or
 // that it is not shared. The tile picked opens its section under the strip
 // (the page renders it as the tab panel). The tiles are a tab list: Tab
@@ -18,11 +17,10 @@ import { milestonesOf, questStatus, wholeCount } from "./StudentSections.jsx";
 // Every word on a tile comes from the section counselor_student() returned,
 // so a tile can never say more than the open section would.
 
-/** The four sections, in the order the student is asked to share them. */
+/** The three sections, in the order the student is asked to share them. */
 export const STUDENT_SECTIONS = [
   { key: "college_list", title: "College list", stamp: "target" },
   { key: "portfolio", title: "Portfolio", stamp: "reportcard" },
-  { key: "quest", title: "Quest", stamp: "flag" },
   { key: "essays", title: "Essay progress", stamp: "scroll" },
 ];
 const isSection = (key) => STUDENT_SECTIONS.some((s) => s.key === key);
@@ -93,12 +91,6 @@ export function useOpenSection(studentId, detail) {
 // ─── What each tile says ──────────────────────────────────────────────────────
 
 const EMPTY_BAR = "#e0dbd3";
-/** Short phrases as one line, the first one capitalised. */
-function sentence(parts) {
-  const s = parts.filter(Boolean).join(", ");
-  return s ? s[0].toUpperCase() + s.slice(1) : "";
-}
-
 /** { big, small, bar } for a shared section, or null when it is not shared.
  *  `bar` is a list of { n, color, edge } segments, drawn for the eye only:
  *  `small` says the same in words. */
@@ -143,24 +135,6 @@ function summaryOf(key, data, ink) {
     return { big, small: best ? `${testName(best)} ${best.score}. ${counts}.` : `${counts[0].toUpperCase()}${counts.slice(1)}.` };
   }
 
-  if (key === "quest") {
-    const status = questStatus(data);
-    if (!status) return { big: "No quest yet", small: "Shared, and not started yet." };
-    const milestones = milestonesOf(data);
-    const done = milestones.filter((m) => m.status === "done").length;
-    const streak = wholeCount(data.streak);
-    const last = shortDate(data.last_checkin_at);
-    return {
-      big: milestones.length ? `${done} of ${plural(milestones.length, "milestone")}` : status.label,
-      small: sentence([
-        milestones.length ? status.label : "",
-        streak > 0 ? `${streak} day streak` : "",
-        last ? `last check-in ${last}` : "no check-in yet",
-      ]),
-      bar: milestones.slice(0, 12).map((m) => ({ n: 1, color: m.status === "done" ? ink.button.bg : EMPTY_BAR })),
-    };
-  }
-
   if (key === "essays") {
     const lines = essayLines(data.essays);
     if (!lines.length) return { big: "No essays yet", small: "Shared, and not started yet." };
@@ -181,10 +155,14 @@ function summaryOf(key, data, ink) {
 // ─── The tiles ────────────────────────────────────────────────────────────────
 
 const TILE_CLASS = "cs-tile";
+// Below one row's width: three across while they fit, else one above another.
+const NARROW_CLASS = "cs-strip-narrow";
 const STRIP_CSS = `
 .${TILE_CLASS} { transition: border-color 0.12s; }
 .${TILE_CLASS}[aria-selected="false"]:hover { border-color: #b9b0a5 !important; }
 @media (prefers-reduced-motion: reduce) { .${TILE_CLASS} { transition: none; } }
+.${NARROW_CLASS} { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 559px) { .${NARROW_CLASS} { grid-template-columns: minmax(0, 1fr); } }
 `;
 if (typeof document !== "undefined" && !document.querySelector("style[data-counselor-strip]")) {
   const el = document.createElement("style");
@@ -243,22 +221,24 @@ function TileFace({ section, summary, on, who, compact, why = true }) {
 }
 
 /**
- * The four tiles. `open` is the open section's key and `onOpen(key)` opens
- * another; `fourUp`: one row of four (wide screens) rather than two by two.
+ * The three tiles. `open` is the open section's key and `onOpen(key)` opens
+ * another; `oneRow`: one roomy row (wide screens) rather than the compact
+ * tiles, which stack on a phone.
  * When the student shares nothing the tiles are a plain list, since there is
  * nothing to open.
  */
-export function StudentStrip({ detail, who, open, onOpen, fourUp = true }) {
+export function StudentStrip({ detail, who, open, onOpen, oneRow = true }) {
   const ink = useAgentInk();
   const refs = useRef([]);
   const [said, setSaid] = useState("");
   const tiles = STUDENT_SECTIONS.map((s) => ({ ...s, summary: summaryOf(s.key, detail?.[s.key], ink) }));
   const anyShared = tiles.some((t) => t.summary);
   const whose = who === "This student" ? "this student" : who;
-  const compact = !fourUp;
+  const compact = !oneRow;
 
-  const grid = { display: "grid", gridTemplateColumns: `repeat(${fourUp ? 4 : 2}, minmax(0, 1fr))`, gap: fourUp ? 12 : 10,
-    alignItems: "stretch" };
+  const grid = { display: "grid", ...(oneRow ? { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" } : null),
+    gap: oneRow ? 12 : 10, alignItems: "stretch" };
+  const gridClass = oneRow ? undefined : NARROW_CLASS;
   const box = (t, on) => ({
     position: "relative", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start",
     width: "100%", minWidth: 0, minHeight: 44, boxSizing: "border-box", margin: 0,
@@ -269,7 +249,7 @@ export function StudentStrip({ detail, who, open, onOpen, fourUp = true }) {
 
   if (!anyShared) {
     return (
-      <ul aria-label={`What ${whose} shares`} style={{ ...grid, listStyle: "none", margin: 0, padding: 0 }}>
+      <ul aria-label={`What ${whose} shares`} className={gridClass} style={{ ...grid, listStyle: "none", margin: 0, padding: 0 }}>
         {tiles.map((t) => (
           <li key={t.key} style={{ ...box(t, false), minHeight: 0 }}>
             {/* The space under the strip says why, once, rather than each tile. */}
@@ -302,7 +282,7 @@ export function StudentStrip({ detail, who, open, onOpen, fourUp = true }) {
 
   return (
     <div>
-      <div role="tablist" aria-label={`What ${whose} shares`} onKeyDown={onKeyDown} style={grid}>
+      <div role="tablist" aria-label={`What ${whose} shares`} onKeyDown={onKeyDown} className={gridClass} style={grid}>
         {tiles.map((t, i) => {
           const on = t.key === open;
           return (
@@ -312,7 +292,7 @@ export function StudentStrip({ detail, who, open, onOpen, fourUp = true }) {
               style={{ ...box(t, on), cursor: on ? "default" : "pointer" }}>
               <TileFace section={t} summary={t.summary} on={on} who={who} compact={compact} />
               {/* Points down at the section it opened, when that is right under it. */}
-              {on && fourUp && (
+              {on && oneRow && (
                 <span aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: -8, width: 14, height: 14,
                   marginLeft: -7, boxSizing: "border-box", background: ink.softer, borderRight: `2px solid ${ink.text}`,
                   borderBottom: `2px solid ${ink.text}`, transform: "rotate(45deg)" }} />

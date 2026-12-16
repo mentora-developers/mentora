@@ -62,7 +62,7 @@ async def _search(user_id: str, query: str, limit: int, exclude_key: Optional[st
             continue
         out.append({
             "id": r.get("id"), "body": r["body"], "context": r.get("context") or "",
-            "source": r.get("source") or "chat", "quest_id": r.get("quest_id"), "created_at": when,
+            "source": r.get("source") or "chat", "created_at": when,
             "similarity": r.get("similarity"), "matched": r.get("matched"),
         })
     return out
@@ -95,14 +95,6 @@ async def recall(user_id: str, query, *, limit: int = 5, exclude_key: Optional[s
 # ── Showing memories ──────────────────────────────────────────────────────────
 
 def where_said(memory: dict) -> str:
-    context = memory.get("context") or ""
-    source = memory.get("source")
-    if source == "checkin" and context:
-        return f'checking in on "{context}"'
-    if source == "followup" and context:
-        return f'answering a follow-up about "{context}"'
-    if source in ("checkin", "followup"):
-        return "in a Quest check-in"
     return "in chat"
 
 

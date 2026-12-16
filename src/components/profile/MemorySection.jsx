@@ -250,7 +250,7 @@ export default function MemorySection({ userId, accent, onToast }) {
           <Label>Remember what I say</Label>
           <Hint>
             {enabled
-              ? "Your advisor keeps what you write in chat and in Quest check-ins, word for word, so it can pick up where you left off. Serious personal topics are filtered out, and you can delete anything below."
+              ? "Your advisor keeps what you write in chat, word for word, so it can pick up where you left off. Serious personal topics are filtered out, and you can delete anything below."
               : "Off. Nothing new is saved, and your advisor does not use anything already here. Delete it below if you want it gone."}
           </Hint>
         </div>
@@ -295,7 +295,7 @@ export default function MemorySection({ userId, accent, onToast }) {
           total > 0 ? null : (
             <Hint>
               {enabled
-                ? "Nothing yet. What you write in chat and in Quest check-ins will show up here."
+                ? "Nothing yet. What you write in chat will show up here."
                 : "Nothing saved."}
             </Hint>
           )
@@ -359,7 +359,7 @@ export default function MemorySection({ userId, accent, onToast }) {
                 Delete everything Mentorable remembers?
               </Heading>
               <p style={{ fontFamily: SANS, fontSize: "1rem", color: TEXT_MUTED, lineHeight: 1.6, margin: "0 0 1.5rem" }}>
-                Every line and note listed here is deleted for good, along with the advisor's saved copy of your chat notes. Your record, your Quest and your chats stay as they are.
+                Every line and note listed here is deleted for good, along with the advisor's saved copy of your chat notes. Your record and your chats stay as they are.
               </p>
               <div style={{ display: "flex", gap: "0.625rem", justifyContent: "flex-end", flexWrap: "wrap" }}>
                 <Button autoFocus onClick={() => setConfirming(false)} disabled={deletingAll}>

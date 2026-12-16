@@ -2,14 +2,12 @@
 Living profile — evolving user memory.
 
 Re-synthesizes a focused, current picture of the student from the frozen
-onboarding baseline + recent activity (axis-score gains, research, chat
-signals). It used to read the legacy quest_items board too; that was removed
-with the Quest v2 rebuild, since that table is being retired. Recent reality wins; the baseline is never touched, so
-pivots surface in `momentum`. See .claude/MEMORY_REDESIGN.md.
+onboarding baseline + recent activity (research, chat signals, portfolio).
+Recent reality wins; the baseline is never touched, so pivots surface in
+`momentum`. See .claude/MEMORY_REDESIGN.md.
 
-Trigger model: milestone + lazy. award_axis_points increments
-profiles.living_events_since_sync on every meaningful action; once it crosses
-the threshold, the next feature load fires synthesize in the background.
+Trigger model: lazy. Once profiles.living_events_since_sync crosses the
+threshold, the next research run fires synthesize in the background.
 """
 import asyncio
 import json
@@ -70,19 +68,12 @@ async def synthesize_living_profile(user_id: str) -> None:
         prof_res = (
             supabase.from_("profiles").select(
                 "full_name, onboarding_summary, strengths, weaknesses, interests, "
-                "career_matches, motivations, work_style, axis_scores, "
+                "career_matches, motivations, work_style, "
                 "research_findings, chat_signals, memory_enabled, living_profile, living_synced_at"
             ).eq("id", user_id).maybe_single().execute()
         )
         p = prof_res.data or {}
         prev_living = p.get("living_profile") or {}
-        synced_at = p.get("living_synced_at")
-
-        # Axis movements since last sync
-        ev_q = supabase.from_("score_events").select("axis, delta, reason, created_at").eq("user_id", user_id)
-        if synced_at:
-            ev_q = ev_q.gte("created_at", synced_at)
-        events = (ev_q.order("created_at", desc=True).limit(40).execute().data) or []
 
         # Portfolio pieces (concrete background — experiences, awards, courses, ...)
         portfolio_res = (
@@ -103,14 +94,6 @@ async def synthesize_living_profile(user_id: str) -> None:
         if p.get("motivations"):        baseline.append(f"Motivations: {', '.join(p['motivations'])}")
 
         activity = []
-        if events:
-            agg = {}
-            for e in events:
-                agg[e["axis"]] = agg.get(e["axis"], 0) + (e.get("delta") or 0)
-            activity.append("Skill gains since last update: " + ", ".join(f"{k} +{int(v)}" for k, v in agg.items() if v))
-        scores = p.get("axis_scores") or {}
-        if scores:
-            activity.append("Current scores: " + ", ".join(f"{k} {v}" for k, v in scores.items()))
         rf = p.get("research_findings") or []
         if isinstance(rf, list) and rf:
             activity.append("Recently researched: " + "; ".join(f"{f.get('title','')}" for f in rf[:6] if f.get("title")))

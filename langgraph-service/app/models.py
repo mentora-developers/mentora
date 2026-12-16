@@ -72,25 +72,8 @@ PORTFOLIO_UPLOAD_FALLBACK = HAIKU
 CHAT_SIGNALS_MODEL    = GPT_NANO
 CHAT_SIGNALS_FALLBACK = HAIKU
 
-# Quest. The plan, the suggestions and the portfolio draft happen a few times
-# per quest and shape everything after them, so they get the stronger model.
-# The daily task and the check-in reply run every day for every active student,
-# so they get the cheap one. Haiku rather than gpt-5-mini: mini's reasoning
-# tokens make its saving unproven (scripts/check_openai.py), and these are
-# short replies a student reads, where Haiku is plenty.
-QUEST_PLAN_MODEL    = SONNET
-QUEST_SUGGEST_MODEL = SONNET
-QUEST_DRAFT_MODEL   = SONNET
-QUEST_TASK_MODEL    = HAIKU
-QUEST_CHECKIN_MODEL = HAIKU
-QUEST_RESOURCES_MODEL = HAIKU
-QUEST_TALK_MODEL    = SONNET
-# The milestone wrap-up: a few sentences once per milestone, from their own check-ins.
-QUEST_WRAPUP_MODEL  = HAIKU
-
 # Agents. Beaker (outreach): the research runs web searches, so it gets the
-# cheap tier, the same as Quest resources (each search is $0.01 on top of
-# tokens). The draft and the tone rewrites are what a professor reads, so they
+# cheap tier (each search is $0.01 on top of tokens). The draft and the tone rewrites are what a professor reads, so they
 # get the stronger model. A follow-up is two or three sentences.
 # The research is an agent loop (outreach/graph.py): the model decides what to
 # search, which page to open and when it has enough, so it needs the stronger

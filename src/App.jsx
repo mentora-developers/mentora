@@ -1,19 +1,14 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { Routes, Route, useNavigate, useParams, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useNavigate, useParams, useLocation } from "react-router-dom";
 import { supabase } from "./lib/supabase.js";
 import { ThemeProvider } from "./lib/ThemeContext.jsx";
-import { QuestProvider } from "./lib/QuestContext.jsx";
-import { warmBackend } from "./lib/quest.js";
+import { warmBackend } from "./lib/backend.js";
 import LandingPage from "./pages/LandingPage.jsx";
 import AuthPage from "./pages/AuthPage.jsx";
 import OnboardingPage from "./pages/OnboardingPage.jsx";
-import ScorecardPage from "./pages/ScorecardPage.jsx";
 import ChatPage from "./pages/ChatPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
-import QuestPage from "./pages/QuestPage.jsx";
 import CollegeListPage from "./pages/CollegeListPage.jsx";
-import RoadmapPage from "./pages/RoadmapPage.jsx";
-import RoadmapNodePage from "./pages/RoadmapNodePage.jsx";
 import PortfolioPage from "./pages/PortfolioPage.jsx";
 import AgentsHubPage from "./pages/AgentsHubPage.jsx";
 import OutreachBoardPage from "./pages/OutreachBoardPage.jsx";
@@ -36,7 +31,7 @@ import Sidebar from "./components/common/Sidebar.jsx";
 import MobileNav from "./components/common/MobileNav.jsx";
 import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
 import { useIsMobile } from "./hooks/useIsMobile.js";
-import { HOME_PATH, isEnabled } from "./lib/features.js";
+import { HOME_PATH } from "./lib/features.js";
 import { getValidUser } from "./lib/auth.js";
 import { rememberJoinCode } from "./lib/counselor.js";
 import { dropAllDrafts } from "./components/agents/essay/editor/useAutosave.js";
@@ -45,7 +40,7 @@ import { dropAllDrafts } from "./components/agents/essay/editor/useAutosave.js";
 const AgentScreenPreview = import.meta.env.DEV ? lazy(() => import("./pages/dev/AgentScreenPreview.jsx")) : null;
 
 // Routes that show the persistent sidebar
-const SIDEBAR_ROUTES = ["/scorecard", "/chat", "/profile", "/quest", "/college-list", "/roadmap", "/portfolio", "/agents"];
+const SIDEBAR_ROUTES = ["/chat", "/profile", "/college-list", "/portfolio", "/agents"];
 
 // The counselor side (/counselor and everything under it) is unlisted and has
 // its own shell: it is never in SIDEBAR_ROUTES, and nothing in the student app
@@ -61,7 +56,7 @@ const CAME_FROM_AUTH = /access_token|type=signup|type=recovery/.test(INITIAL_HAS
 if (typeof window !== "undefined") warmBackend();
 
 // Decide where a freshly-authenticated user should land:
-// onboarded → scorecard (the home/welcome); not yet → continue onboarding.
+// onboarded → HOME_PATH (the Agents hub); not yet → continue onboarding.
 // A counselor is left where they are: one who has just confirmed their email
 // lands on /counselor, and must stay there instead of being sent into the
 // student onboarding.
@@ -124,10 +119,8 @@ function AppShell({ children }) {
     (p) => location.pathname === p || location.pathname.startsWith(p + "/")
   );
 
-  // The streak chip lives in the nav, so the summary is only fetched on the
-  // signed-in pages that show it.
   return (
-    <QuestProvider enabled={showSidebar && isEnabled("quest")}>
+    <>
       {showSidebar && !isMobile && (
         <Sidebar activePath={location.pathname} navigate={navigate} />
       )}
@@ -135,7 +128,7 @@ function AppShell({ children }) {
       {showSidebar && isMobile && (
         <MobileNav activePath={location.pathname} navigate={navigate} />
       )}
-    </QuestProvider>
+    </>
   );
 }
 
@@ -143,13 +136,7 @@ function AppShell({ children }) {
 
 function ChatRoute() {
   const navigate = useNavigate();
-  const location = useLocation();
-  return <ChatPage navigate={navigate} seedNode={location.state?.seedNode || null} />;
-}
-
-function ScorecardRoute() {
-  const navigate = useNavigate();
-  return <ScorecardPage navigate={navigate} />;
+  return <ChatPage navigate={navigate} />;
 }
 
 function ProfileRoute() {
@@ -167,25 +154,9 @@ function TermsOfServiceRoute() {
   return <TermsOfServicePage navigate={navigate} />;
 }
 
-function QuestRoute() {
-  const navigate = useNavigate();
-  return <QuestPage navigate={navigate} />;
-}
-
 function CollegeListRoute() {
   const navigate = useNavigate();
   return <CollegeListPage navigate={navigate} />;
-}
-
-function RoadmapRoute() {
-  const navigate = useNavigate();
-  return <RoadmapPage navigate={navigate} />;
-}
-
-function RoadmapNodeRoute() {
-  const navigate = useNavigate();
-  const { nodeId } = useParams();
-  return <RoadmapNodePage navigate={navigate} nodeId={nodeId} />;
 }
 
 function PortfolioRoute() {
@@ -350,13 +321,14 @@ export default function App() {
       <Routes>
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/onboarding" element={<ErrorBoundary><OnboardingPage /></ErrorBoundary>} />
-        <Route path="/scorecard" element={<ScorecardRoute />} />
         <Route path="/chat" element={<ErrorBoundary><ChatRoute /></ErrorBoundary>} />
         <Route path="/profile" element={<ProfileRoute />} />
-        <Route path="/quest" element={<ErrorBoundary><QuestRoute /></ErrorBoundary>} />
+        {/* A retired page (2026-12-16): old links and bookmarks land on the Agents hub. */}
+        {/* Retired features: old links and bookmarks land on the Agents hub. */}
+        {["/quest", "/roadmap", "/roadmap/*", "/scorecard"].map((path) => (
+          <Route key={path} path={path} element={<Navigate to="/agents" replace />} />
+        ))}
         <Route path="/college-list" element={<ErrorBoundary><CollegeListRoute /></ErrorBoundary>} />
-        <Route path="/roadmap" element={<ErrorBoundary><RoadmapRoute /></ErrorBoundary>} />
-        <Route path="/roadmap/node/:nodeId" element={<ErrorBoundary><RoadmapNodeRoute /></ErrorBoundary>} />
         <Route path="/portfolio" element={<ErrorBoundary><PortfolioRoute /></ErrorBoundary>} />
         <Route path="/agents" element={<ErrorBoundary><AgentsHubRoute /></ErrorBoundary>} />
         <Route path="/agents/outreach" element={<ErrorBoundary><OutreachBoardRoute /></ErrorBoundary>} />

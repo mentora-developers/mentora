@@ -39,8 +39,8 @@ export function gradesIn(rows) {
   return [...new Set((rows || []).map(gradeOf).filter((g) => g !== null))].sort((a, b) => a - b);
 }
 
-// A waiting request outranks a list with no likely school, which outranks a
-// quiet quest; two marks outrank either of the lighter ones alone.
+// A waiting request outranks any other mark; two lighter marks together
+// outrank one alone.
 const WEIGHT = { request: 4 };
 
 /** How much a student needs the counselor, from their marks. 0 for none. */
@@ -95,8 +95,8 @@ export function sortRows(rows, sort, marksFor = () => []) {
 const count = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.trunc(Number(v))) : 0);
 
 // ─── The grid's cells ─────────────────────────────────────────────────────────
-// The caseload is one line per student, so each section is a short value: a
-// few small bars with a number or a word beside them, or three counts. Every
+// The caseload is one line per student, so each section is a short value:
+// a few small bars with a word beside them, or three counts. Every
 // cell also has `words`, the whole of it in a sentence, for a screen reader:
 // the bars never carry meaning on their own. The longer details (word counts,
 // supplements, the note on a list's balance, the portfolio's counts) are on
@@ -105,51 +105,9 @@ const count = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.trunc(Number
 const NOT_SHARED = "Not shared";
 const isSection = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 
-/** Whether a student shares none of the four sections. */
+/** Whether a student shares none of the three sections. */
 export function sharesNothing(row) {
-  return !isSection(row?.quest) && !isSection(row?.college_list) && !isSection(row?.essays) && !isSection(row?.portfolio);
-}
-
-const QUEST_STATE = { active: "Active", paused: "Paused", completed: "Finished", done: "Finished" };
-
-/** The most milestones drawn as bars. A quest has 3 to 8; past this only the
- *  number shows. */
-export const MAX_BARS = 8;
-
-const milestones = (done, total) => `${done} of ${total} ${total === 1 ? "milestone" : "milestones"} done`;
-
-/**
- * The Quest cell: `bars` to draw (0 for none) with `done` of them filled,
- * `held` when the quest is paused, `text` beside them, and `words`. `quiet`
- * when there is nothing to show (not shared, or no quest).
- */
-export function questCell(quest) {
-  if (!isSection(quest)) return { bars: 0, done: 0, held: false, quiet: true, text: NOT_SHARED, words: NOT_SHARED };
-  const state = QUEST_STATE[quest.status];
-  if (!state) return { bars: 0, done: 0, held: false, quiet: true, text: "No quest yet", words: "No quest yet" };
-  const total = count(quest.milestones_total);
-  const bars = total <= MAX_BARS ? total : 0;
-  if (state === "Finished") {
-    return { bars, done: bars, held: false, quiet: false, text: "Finished",
-      words: total > 0 ? `Finished, ${milestones(total, total)}` : "Finished" };
-  }
-  if (total === 0) return { bars: 0, done: 0, held: false, quiet: false, text: state, words: state };
-  const done = Math.min(count(quest.milestones_done), total);
-  return { bars, done: bars ? done : 0, held: state === "Paused", quiet: false, text: `${done} of ${total}`,
-    words: `${state}, ${milestones(done, total)}` };
-}
-
-/** The Streak cell beside it: `text` (often empty) and `words`. A paused
- *  quest says so here, since its bars only show the milestones. */
-export function streakCell(quest) {
-  if (!isSection(quest)) return { text: "", words: NOT_SHARED };
-  const state = QUEST_STATE[quest.status];
-  if (!state) return { text: "", words: "No quest yet" };
-  if (state === "Paused") return { text: "Paused", words: "Quest paused, no streak" };
-  if (state === "Finished") return { text: "", words: "Quest finished, no streak" };
-  const days = count(quest.streak);
-  if (days === 0) return { text: "", words: "No streak right now" };
-  return { text: `${days} ${days === 1 ? "day" : "days"}`, words: `${days} day streak` };
+  return !isSection(row?.college_list) && !isSection(row?.essays) && !isSection(row?.portfolio);
 }
 
 const STAGES = { idea: [1, "Idea stage"], drafting: [2, "Drafting"], revising: [3, "Revising"], done: [4, "Done"] };

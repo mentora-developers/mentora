@@ -44,8 +44,8 @@ from app.models import OUTREACH_AGENT_MODEL
 from app.nodes.agents.names import research_record
 from app.nodes.agents.outreach import graph as agent
 from app.nodes.agents.outreach import pages, prompts
-from app.nodes.quest.common import clean_text
-from app.nodes.quest.resources import BLOCKED_DOMAINS
+from app.nodes.common import clean_text
+from app.nodes.common import BLOCKED_DOMAINS
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +70,7 @@ MAX_FACTS = 6
 PAGE_PROMPT_CHARS = 6000
 LABEL_CHARS = 69
 
-# On top of Quest's list: people-search and contact-scraping sites, whose
+# On top of the shared list (app/nodes/common.py): people-search and contact-scraping sites, whose
 # addresses are guesses or were never meant to be public (a verified address
 # must be one the person published), and a site of anonymous reviews.
 OUTREACH_BLOCKED = BLOCKED_DOMAINS + [
@@ -329,7 +329,7 @@ def usable_url(url, allowed: set[str]) -> Optional[str]:
 def _searched(returned: set, stats: dict) -> bool:
     """Whether "nothing found" would be an honest answer: a search ran and came
     back. An errored search, or a model that submitted without searching, is a
-    failure to retry, as in Quest's resources."""
+    failure to retry."""
     return bool(returned) or (stats.get("searches", 0) > 0 and stats.get("errors", 0) == 0)
 
 

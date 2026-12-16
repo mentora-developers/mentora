@@ -106,8 +106,7 @@ async def extract_signals(user_id: str, messages: list[dict], chat_id: str | Non
             max_tokens=512,
         )
         # A model that read the turn has to clear it as ordinary: flagged, the
-        # flag left out, or no answer at all keeps nothing (the same rule as a
-        # check-in reply).
+        # flag left out, or no answer at all keeps nothing.
         if not isinstance(signals, dict) or signals.get("sensitive") is not False:
             logger.info(f"[extract_signals] not cleared as ordinary for {user_id}; nothing kept from this turn")
             return

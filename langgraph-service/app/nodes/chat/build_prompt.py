@@ -545,122 +545,6 @@ def _interview_section(mocks: list[dict]) -> str:
     )
 
 
-def _quest_section(quest: dict | None) -> str | None:
-    """The student's Quest, if they have one. It is the thing they touch every
-    day, so it is often what they want to talk about."""
-    if not quest:
-        return None
-    status = quest.get("status")
-    lines = []
-    if status == "completed":
-        lines.append(f"They just finished a Quest: **{quest.get('title')}**. {quest.get('summary') or ''}".strip())
-        lines.append(f"- {quest.get('done')} of {quest.get('total')} days done. Streak: {quest.get('streak')} days.")
-        return "## Their Quest\n" + "\n".join(lines)
-
-    lines.append("They are working on a Quest: one project they move forward a little every day, checking in on a small "
-                 "daily task from the Quest page.")
-    lines.append(f"- Quest: **{quest.get('title')}**" + (" (paused)" if status == "paused" else ""))
-    if quest.get("summary"):
-        lines.append(f"- What it builds: {quest['summary']}")
-    if quest.get("direction"):
-        lines.append(f"- Where it is headed, from what they told us before planning: {quest['direction']}")
-    rest = ", ".join(quest.get("rest_days") or []) or "none"
-    lines.append(f"- Pace: {quest.get('daily_minutes')} minutes a day. Rest days: {rest}.")
-    lines.append(f"- Progress: {quest.get('done')} of {quest.get('total')} days done."
-                 + (f" Current milestone: {quest['current_milestone']}." if quest.get("current_milestone") else ""))
-    today = quest.get("today_state")
-    if today == "open":
-        lines.append(f"- Today's task (not done yet): {quest.get('today_task') or 'not opened yet'}")
-    elif today == "done":
-        lines.append(f"- Today's task is done: {quest.get('today_task')}")
-    elif today == "blocked":
-        lines.append("- Today's task is locked until they catch up on the milestone before it.")
-    elif today == "rest":
-        lines.append("- Today is a rest day.")
-    if quest.get("backlog"):
-        lines.append(f"- Behind by {quest['backlog']} task{'s' if quest['backlog'] != 1 else ''}.")
-    lines.append(f"- Streak: {quest.get('streak')} days.")
-    if quest.get("projected_finish"):
-        finish = f"- On pace to finish {quest['projected_finish']}"
-        if quest.get("hard_deadline"):
-            finish += f". Fixed deadline: {quest['hard_deadline']}"
-            if quest.get("deadline_risk"):
-                finish += ". At this pace they finish AFTER it. Raise this."
-        lines.append(finish + ".")
-    ms = quest.get("milestones") or []
-    if ms:
-        label = {"done": "done", "current": "in progress", "locked": "not started"}
-        lines.append("Milestones:\n" + "\n".join(
-            f"{m['position']}. {m['title']} ({m['days']} days, {label.get(m['state'], m['state'])})" for m in ms))
-    recent = quest.get("recent") or []
-    if recent:
-        lines.append("What they said on recent tasks, in their words:\n" + "\n".join(
-            f"- On \"{r['task']}\": {r['said']}" for r in recent))
-    return "## Their Quest\n" + "\n".join(lines)
-
-
-# The agents a Quest task can be "done with" (app/nodes/quest/crew.py), by name.
-CREW_NAMES = {"beaker": "Beaker", "talon": "Talon", "quill": "Quill", "poise": "Poise"}
-
-
-def _panel_task_line(quest: dict | None) -> str:
-    """Today's task as the panel section shows it: title, whether it is an
-    agent's task, its detail, and whether it is done."""
-    if not quest or quest.get("status") not in ("active", "paused"):
-        return "- They have no active quest right now. If they want one, they can start it on this page."
-    paused = " Their quest is paused." if quest.get("status") == "paused" else ""
-    title = _one_line(quest.get("today_task"), 160)
-    if not title:
-        state = quest.get("today_state")
-        if state == "rest":
-            return "- Today is a rest day." + paused
-        if state == "blocked":
-            return "- Today's task is locked until they catch up on the milestone before it." + paused
-        return "- Today's task: not opened yet." + paused
-    agent = CREW_NAMES.get(quest.get("today_task_agent") or "")
-    kind = f"a {agent} task: its button opens {agent} set up for it" if agent else "a plain task"
-    detail = _one_line(quest.get("today_task_detail"), 600)
-    done = ("Done: they already checked in on it." if quest.get("today_task_done") or quest.get("today_state") == "done"
-            else "Not done yet.")
-    return f"- Today's task: **{title}** ({kind})." + (f" {detail}" if detail else "") + f" {done}" + paused
-
-
-def _one_line(value, limit: int) -> str:
-    """Task text (written by the Quest task model) as one line, capped."""
-    return " ".join(str(value or "").split())[:limit].rstrip()
-
-
-def _panel_wrapup_line(quest: dict | None) -> list[str]:
-    """Their latest milestone wrap-up (written by the Quest wrap-up model from
-    their check-ins), as one line, or nothing."""
-    wrapup = (quest or {}).get("last_wrapup")
-    summary = _one_line(wrapup.get("summary"), 400) if isinstance(wrapup, dict) else ""
-    if not summary:
-        return []
-    title = _one_line(wrapup.get("milestone"), 120)
-    return [f"- Their latest finished milestone{f' ({title})' if title else ''}, in the page's wrap-up: {summary} "
-            "If they want it in their Portfolio, show the exact wording first and save only on a clear yes."]
-
-
-def _panel_section(quest: dict | None) -> str:
-    """The Quest page's side panel (surface "quest"): the quest first. Placed
-    at the very end of the student block, so the shared block and everything
-    before it read the same as in the Chat page."""
-    return "\n".join([
-        "## Right now: the Quest page",
-        "They are talking to you from the side panel of their Quest page, so their quest comes first.",
-        _panel_task_line(quest),
-        *_panel_wrapup_line(quest),
-        "- Help them do today's step: what done looks like, the first move, how to get unstuck.",
-        "- `change_today_task` replaces today's open task with one that fits what they ask (shorter, different, "
-        "or with or without an agent). Use it when they ask or clearly agree. It cannot mark anything done.",
-        "- Check-ins, XP and the streak are theirs: they check in on the page. If they ask you to mark it done, "
-        "say so plainly.",
-        "- For big questions (their college list, an essay, their whole application), answer briefly and say the "
-        "Chat page is the place to go deeper.",
-    ])
-
-
 ADVISING_RULES = """
 ## How to advise
 
@@ -720,7 +604,7 @@ How to use them:
 MEMORY_CAPABILITY = """
 ## Their memory
 
-`recall_memory` searches what they have told you before: their past chats and their daily Quest check-ins, in their own words. The lines under "From previous conversations" are a short summary; recall_memory finds what they actually said, from any time.
+`recall_memory` searches what they have told you before in their past chats, in their own words. The lines under "From previous conversations" are a short summary; recall_memory finds what they actually said, from any time.
 
 - Use it when they refer to something from before ("like I said", "remember when"), when they ask what you know about them, or when an earlier constraint, worry or preference would change your advice. Not on every message.
 - When you use something, quote it briefly and say roughly when ("in early September you said..."). It may be out of date: if it matters, check it still holds.
@@ -736,22 +620,6 @@ Four agents on the Agents page can take work from this chat: Beaker (`start_outr
 - Beaker, Talon and Quill spend one of the student's limited units, so calling their tool never starts them: it puts a card under your reply showing exactly what will run and what it uses, with a Start button only the student can press. Call it when they want that agent, and say in a sentence what the card will do and what it uses. Poise's card is free and opens Poise's page.
 - One hand-off per message. If a second one also fits, offer it in your next reply.
 - Never say an agent has started, is working or found anything: you will not see it run. What it does lands on its board, which you read in later messages. If the tool says it was refused, say so plainly.
-"""
-
-QUEST_CAPABILITY = """
-## Their Quest, and changing it
-
-- `view_quest` reads the whole quest: milestones, progress and what they said in recent check-ins.
-- `update_quest` reshapes it when they ask: rename it, change the daily time (15, 30 or 45 minutes) or the rest days, set or clear a fixed deadline, or edit milestones. Finished milestones cannot change, and only milestones after the current one can change length.
-- `retire_quest` ends the quest. Only when they clearly say they want to stop it. They keep their XP.
-
-How to use them:
-
-- You cannot mark a task done, award XP, clear their backlog or change their streak, and no tool does. If they ask, tell them check-ins happen on the Quest page, where they write a line about what they did.
-- When they ask about today's task, help them start: what done looks like, the first step, how to get unstuck. Do the thinking with them, not the work for them.
-- If they are behind, be matter of fact about it, never disappointed. Offer one concrete way to catch up, or offer to lighten the pace.
-- If their pace puts them past a fixed deadline, say so and offer to trim the milestones that have not started.
-- If they have no quest and want one, send them to the Quest page, where they can pick one or write their own.
 """
 
 FORMATTING = """
@@ -803,18 +671,15 @@ def _earlier_notes(profile: dict, chat_id) -> list[str]:
     return notes[-10:]
 
 
-def build_system_blocks(profile: dict, data: dict, chat_id=None, surface=None) -> tuple[str, str]:
+def build_system_blocks(profile: dict, data: dict, chat_id=None) -> tuple[str, str]:
     """(shared, student): the advisor's system prompt in two blocks. The shared
     one holds who it is and every rule; the student's holds their record,
-    their agents, their Quest, notes from earlier chats and their own
-    instructions, in that order, with their own instructions last. From the
-    Quest page's side panel (surface "quest") one more section closes the
-    student's block; nothing before it changes."""
+    their agents, notes from earlier chats and their own instructions, in that
+    order, with their own instructions last."""
     shared = [SHARED_INTRO, ADVISING_RULES.strip(), PORTFOLIO_CAPABILITY.strip()]
     if memory_available(profile):
         shared.append(MEMORY_CAPABILITY.strip())
     shared.append(HANDOFF_CAPABILITY.strip())
-    shared.append(QUEST_CAPABILITY.strip())
     shared.append(FORMATTING.strip())
 
     name       = (profile.get("full_name") or "").strip()
@@ -834,9 +699,6 @@ def build_system_blocks(profile: dict, data: dict, chat_id=None, surface=None) -
     parts.append(_essay_section(data.get("essays") or [], data.get("essay_topics") or [],
                                 data.get("essay_reviews_left")))
     parts.append(_interview_section(data.get("interviews") or []))
-    quest = _quest_section(data.get("quest"))
-    if quest:
-        parts.append(quest)
 
     # Memory from previous sessions, written by extract_signals. Not shown when
     # the student has turned memory off.
@@ -857,18 +719,12 @@ def build_system_blocks(profile: dict, data: dict, chat_id=None, surface=None) -
             f"{custom}"
         )
 
-    # Last of all, after even their own instructions: it is about where they
-    # are talking from, not who they are, and anything placed earlier would
-    # change the prompt's front for the Chat page too.
-    if surface == "quest":
-        parts.append(_panel_section(data.get("quest")))
-
     return "\n\n".join(shared).strip(), "\n\n".join(parts).strip()
 
 
-def build_system_prompt(profile: dict, data: dict, chat_id=None, surface=None) -> str:
+def build_system_prompt(profile: dict, data: dict, chat_id=None) -> str:
     """Both blocks as one text (for tests and scripts that read the prompt)."""
-    return "\n\n".join(build_system_blocks(profile, data, chat_id, surface))
+    return "\n\n".join(build_system_blocks(profile, data, chat_id))
 
 
 async def build_prompt(state: StudentState) -> StudentState:
@@ -878,7 +734,6 @@ async def build_prompt(state: StudentState) -> StudentState:
         "awards":     state.get("_awards", []),
         "courses":    state.get("_courses", []),
         "scores":     state.get("_scores", []),
-        "quest":      state.get("_quest"),
         "college_list": state.get("_college_list", []),
         "outreach":   state.get("_outreach", []),
         "outreach_tries_left": state.get("_outreach_tries_left"),
@@ -889,7 +744,7 @@ async def build_prompt(state: StudentState) -> StudentState:
         "essay_reviews_left": state.get("_essay_reviews_left"),
         "interviews": state.get("_interviews", []),
     }
-    shared, student = build_system_blocks(profile, data, state.get("chat_id"), state.get("surface"))
+    shared, student = build_system_blocks(profile, data, state.get("chat_id"))
     # Only the keys it sets: messages has an appending reducer.
     return {"_system_shared": shared, "_system_student": student,
             "_system_prompt": shared + "\n\n" + student}

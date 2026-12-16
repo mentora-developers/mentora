@@ -25,7 +25,7 @@ The rules, all enforced here:
   service shares.
 
 The page itself is hostile too. This service runs one worker, and a parse that
-takes minutes stalls every student's chat and Quest while asyncio.wait_for
+takes minutes stalls every student's chat and agents while asyncio.wait_for
 looks on (it cannot interrupt code that never yields). html.parser and any
 regex that can backtrack over a long run are quadratic on some inputs ("<a <a
 <a ..." with no ">", a long run of spaces), so a page is read by the one-pass
@@ -91,8 +91,8 @@ _NAT64 = (ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("64:ff9b:1:
 # Their own small thread pools, never the loop's shared default one. A lookup
 # that never answers keeps its thread until the system resolver gives up
 # (wait_for stops the waiting, not the thread), and a few of those on the
-# shared pool would stall every asyncio.to_thread call in the service: Quest,
-# chat, budgets. Here they can only slow other outreach lookups.
+# shared pool would stall every asyncio.to_thread call in the service: chat,
+# the other agents, budgets. Here they can only slow other outreach lookups.
 _DNS_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="outreach-dns")
 _PARSE_POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="outreach-parse")
 

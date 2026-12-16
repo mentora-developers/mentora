@@ -40,7 +40,7 @@ from app.nodes.agents.outreach.voices import (
     DEFAULT_LENGTH, DEFAULT_VOICE, FOLLOWUP_MAX_WORDS, LENGTHS, MAX_WORDS, VOICES, valid_length, valid_purpose,
     valid_tweak, valid_voice,
 )
-from app.nodes.quest.common import clean_text
+from app.nodes.common import clean_text
 
 logger = logging.getLogger(__name__)
 

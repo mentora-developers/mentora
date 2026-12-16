@@ -49,7 +49,7 @@ def test_anthropic_cost_counts_cache_reads_and_writes(rows):
 
 def test_anthropic_web_searches_are_billed_on_top(rows):
     usage = {"input_tokens": 100, "output_tokens": 10, "server_tool_use": {"web_search_requests": 3}}
-    cost = costs.record_anthropic("quest_resources", "claude-haiku-4-5-20251001", usage)
+    cost = costs.record_anthropic("finder_research", "claude-haiku-4-5-20251001", usage)
     assert cost == pytest.approx((100 * 1 + 10 * 5) / 1e6 + 0.03)
     assert rows[0]["units"] == 3
 
@@ -318,7 +318,7 @@ def chat_app(monkeypatch):
     monkeypatch.setattr(advisor, "_anthropic", NS(messages=NS(stream=stream)))
     monkeypatch.setattr(main, "spawn", spawn)
     monkeypatch.setattr(advisor, "execute_chat_tool", run_tool)
-    monkeypatch.setattr(advisor, "tools_for", lambda profile, surface=None: [{"name": "view_portfolio"}])
+    monkeypatch.setattr(advisor, "tools_for", lambda profile: [{"name": "view_portfolio"}])
     monkeypatch.setattr(costs, "_queue", lambda row: None)
     main.app.dependency_overrides[verify_jwt] = lambda: "u1"
     world.client = TestClient(main.app)
@@ -398,12 +398,16 @@ def test_history_is_trimmed_from_the_front_and_starts_on_a_user_turn():
     assert [m["content"][:1] for m in main._normalize_chat(big)] == ["n"]
 
 
-# ── Parked routes and onboarding limits ─────────────────────────────────────
+# ── The routes served, and onboarding limits ────────────────────────────────
 
-def test_parked_routes_answer_404(chat_app):
-    for path in ("/scorecard/improve", "/roadmap/intake", "/roadmap/generate", "/roadmap/node/expand",
-                 "/roadmap/phase/generate", "/roadmap/phase/complete"):
-        assert chat_app.client.post(path, json={}).status_code == 404, path
+LIVE_PREFIXES = ("/health", "/profile", "/chat", "/research", "/portfolio/", "/onboarding/", "/agents/")
+
+
+def test_only_the_live_features_have_routes(chat_app):
+    import app.main as main
+    paths = set(main.app.openapi()["paths"])
+    assert "/chat" in paths and "/research" in paths and "/agents/outreach/find" in paths
+    assert [p for p in paths if not p.startswith(LIVE_PREFIXES)] == []
 
 
 def test_onboarding_interview_refuses_past_its_turn_cap_and_its_budget(chat_app, monkeypatch):
@@ -513,7 +517,6 @@ def test_the_openai_loop_streams_text_and_runs_tools(chat_app, monkeypatch):
                 yield c
         return gen()
 
-    import app.main as main
     ran = []
 
     async def tool(user_id, name, args):

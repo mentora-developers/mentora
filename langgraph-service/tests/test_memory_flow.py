@@ -1,11 +1,11 @@
 """
-Long-term memory end to end: the real Quest service, chat summary and chat tool
-against an in-memory database (tests/fakedb.py), a scripted model and a fake
-embedding client (tests/memory_world.py, the `w` fixture in conftest.py). Covers
-what the pure tests in test_memory.py cannot: what gets saved from each path,
-what reaches the prompts, that every failure degrades to "no memory" without
-touching a check-in, and that turning memory off or deleting everything wins over
-a save already under way. Run from langgraph-service/:
+Long-term memory end to end: the real chat summary, the save path and the chat
+tool against an in-memory database (tests/fakedb.py), a fake embedding client
+(tests/memory_world.py, the `w` fixture in conftest.py) and, where a model is
+involved, a scripted reply. Covers what the pure tests in test_memory.py
+cannot: what gets saved, what is refused before any embedding, that every
+failure degrades to "no memory", and that turning memory off or deleting
+everything wins over a save already under way. Run from langgraph-service/:
 
     python3 -m pytest tests/
 """
@@ -13,11 +13,11 @@ import asyncio
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace as NS
 
-from tests.memory_world import START, TZ, U, V  # noqa: E402  (first: it stubs the Supabase client)
+from tests.memory_world import U, V  # noqa: E402  (first: it stubs the Supabase client)
 
 from app.nodes.chat import extract_signals as es  # noqa: E402
+from app.nodes.chat import tools  # noqa: E402
 from app.nodes.chat.tools import execute_chat_tool  # noqa: E402
-from app.nodes.quest import service as svc  # noqa: E402
 from app.nodes.recall import embed, store  # noqa: E402
 
 
@@ -25,30 +25,14 @@ def run(coro):
     return asyncio.run(coro)
 
 
-async def checkin_today(w, slot, body):
-    await svc.open_task(U, TZ, slot)
-    res = await svc.check_in(U, TZ, slot, body)
-    await store.drain()
-    return res
+# ── Saving a line: what is kept, what is refused, how it degrades ─────────────
 
-
-async def checkin_next_day(w, slot, body):
-    w.now += timedelta(days=1)
-    return await checkin_today(w, slot, body)
-
-
-# ── Quest: the daily loop ─────────────────────────────────────────────────────
-
-def test_the_quest_loop_saves_recalls_and_degrades(w, monkeypatch):
+def test_a_chat_line_is_saved_once_and_refusals_cost_nothing(w, monkeypatch):
     async def scenario():
-        db = w.db
-        # Two things said in chat weeks ago, one of them about this project.
-        w.now = START - timedelta(days=20)
         chromebook = "the python signup screen code wont run on my school chromebook"
         assert await store.remember(U, body=chromebook, source="chat", dedupe_key=store.chat_key(chromebook))
         assert await store.remember(U, body="i work saturdays at my aunt's bakery so weekends are packed",
                                     source="chat", dedupe_key="chat:bakery")
-        w.now = START
         assert len(w.memories()) == 2
         assert w.memories()[0]["embedding_model"] == "text-embedding-3-small@1536"
         assert len(w.memories()[0]["embedding"]) == 1536
@@ -61,116 +45,52 @@ def test_the_quest_loop_saves_recalls_and_degrades(w, monkeypatch):
                                         source="chat", dedupe_key="chat:sad")
         assert not await store.remember(U, body="i don’t feel safe at home and i can’t focus",
                                         source="chat", dedupe_key="chat:curly")
+        # Only chat lines are kept now: any other source is refused before embedding.
+        assert not await store.remember(U, body="tested the whole signup flow with two friends from the club",
+                                        source="checkin", dedupe_key="checkin:old")
         assert w.emb["calls"] == calls                                 # refused before any embedding
-
-        plan = await svc.create_plan(U, TZ, {"goal": "Build a club scheduling app.", "daily_minutes": 30})
-        svc.start_quest(U, TZ, plan["quest"]["id"])
-
-        # Day 1: the task prompt carries the related line and not the unrelated one.
-        calls = w.emb["calls"]
-        await svc.open_task(U, TZ, 1)
-        task_prompt = w.last_prompt("set_task")
-        assert w.emb["calls"] == calls + 1
-        assert "THINGS THEY SAID EARLIER" in task_prompt and "school chromebook" in task_prompt
-        assert "bakery" not in task_prompt
-
-        res = await svc.check_in(U, TZ, 1, "wrote the python signup form but the chromebook still blocks running the code")
-        reply_prompt = w.last_prompt("reply_to_checkin")
-        assert "THINGS THEY SAID EARLIER" in reply_prompt and "school chromebook" in reply_prompt
-        assert res["result"] and res["checkin"]["reply"]
-        await store.drain()
-        saved = w.memories(source="checkin")
-        cid = db.t["quest_checkins"][-1]["id"]
-        assert len(saved) == 1 and saved[0]["dedupe_key"] == f"checkin:{cid}"
-        assert saved[0]["context"] == "Code the signup screen" and saved[0]["quest_id"] == plan["quest"]["id"]
-
-        # Day 2: a thin check-in is not kept; the answer to its follow-up is.
-        w.now += timedelta(days=1)
-        await checkin_today(w, 2, "did it")
-        assert len(w.memories(source="checkin")) == 1
-        cid2 = db.t["quest_checkins"][-1]["id"]
-        assert db.t["quest_checkins"][-1]["followup"] == w.followup
-        out = await svc.answer_followup(U, TZ, cid2, "got the signup form saving to the sheet and fixed the date bug")
-        await store.drain()
-        followups = w.memories(source="followup")
-        assert len(followups) == 1 and followups[0]["dedupe_key"] == f"followup:{cid2}"
-        assert followups[0]["context"] == "Code the signup screen"
-        assert "_memory" not in out and out["xp_gained"] > 0
-        # A follow-up answer nobody screened but the keyword screen, in curly quotes.
-        w.now += timedelta(days=1)
-        await checkin_today(w, 3, "did it")
-        cid3 = db.t["quest_checkins"][-1]["id"]
-        await svc.answer_followup(U, TZ, cid3, "honestly nothing, i don’t want to be here anymore and i can’t focus")
-        await store.drain()
-        assert len(w.memories(source="followup")) == 1
-
         n = len(w.memories())
-        # A check-in the model flagged as serious: nothing kept, and no follow-up question after it.
-        w.now += timedelta(days=1)
-        w.sensitive = True
-        await checkin_today(w, 4, "i want to die")
-        assert db.t["quest_checkins"][-1]["followup"] is None
-        await checkin_next_day(w, 5, "barely did the task, things at home are really bad and i do not feel okay")
-        assert len(w.memories()) == n
-        # The model leaves the flag out: it never cleared the line, so nothing is kept.
-        w.sensitive = None
-        await checkin_next_day(w, 6, "tested the whole signup flow with two friends from the robotics club")
-        assert len(w.memories()) == n
-        # The model says ordinary, but the keyword screen still catches it.
-        w.sensitive = False
-        await checkin_next_day(w, 7, "finished the form but my dad hits me when i stay up late coding")
-        assert len(w.memories()) == n
 
-        # No model read the text (the daily reply budget is spent): a canned reply, nothing kept.
-        monkeypatch.setitem(svc.BUDGETS, "reply", ("day", 0))
-        res = await checkin_next_day(w, 8, "tested the signup flow with the chess club on their phones")
-        assert res["result"] is not None and res["checkin"]["reply"]
-        assert len(w.memories()) == n
-        monkeypatch.setitem(svc.BUDGETS, "reply", ("day", 4))
-
-        # Memory off: no recall, nothing kept, the quest still works.
+        # Memory off: nothing embedded, nothing kept.
         w.profile["memory_enabled"] = False
-        calls, n = w.emb["calls"], len(w.memories())
-        res = await checkin_next_day(w, 9, "made the club picker work with the python dropdown finally")
-        assert res["result"] is not None and res["checkin"]["reply"]
+        line = "made the club picker work with the python dropdown finally"
+        assert not await store.remember(U, body=line, source="chat", dedupe_key=store.chat_key(line))
         assert w.emb["calls"] == calls and len(w.memories()) == n
-        assert "THINGS THEY SAID EARLIER" not in w.last_prompt("reply_to_checkin")
         w.profile["memory_enabled"] = True
 
         # No key at all.
         monkeypatch.setattr(embed, "_client", None)
-        res = await checkin_next_day(w, 10, "wrote tests for the signup screen python code")
-        assert res["result"] is not None and len(w.memories()) == n
+        line = "wrote tests for the signup screen python code this weekend"
+        assert not await store.remember(U, body=line, source="chat", dedupe_key=store.chat_key(line))
+        assert len(w.memories()) == n
         monkeypatch.setattr(embed, "_client", NS(embeddings=NS(create=w.fake_embed)))
 
-        # An embedding outage, and a reply of the wrong shape: the check-in never notices.
+        # An embedding outage, and a reply of the wrong shape: nothing kept, nothing raised.
         w.emb["mode"] = "down"
-        res = await checkin_next_day(w, 11, "moved the signup screen python code onto the school laptop cart")
-        assert res["result"] is not None and len(w.memories()) == n
+        line = "moved the signup screen python code onto the school laptop cart"
+        assert not await store.remember(U, body=line, source="chat", dedupe_key=store.chat_key(line))
         w.emb["mode"] = "short"
-        res = await checkin_next_day(w, 12, "tried the signup screen python code on the library computer")
-        assert res["result"] is not None and len(w.memories()) == n
+        line = "tried the signup screen python code on the library computer"
+        assert not await store.remember(U, body=line, source="chat", dedupe_key=store.chat_key(line))
+        assert len(w.memories()) == n
         w.emb["mode"] = "ok"
 
     run(scenario())
 
 
-def test_a_slow_embedding_never_holds_up_a_check_in(w, monkeypatch):
+def test_a_slow_embedding_never_holds_up_the_recall_tool(w, monkeypatch):
     async def scenario():
         line = "the python signup screen code wont run on my school chromebook"
         await store.remember(U, body=line, source="chat", dedupe_key=store.chat_key(line))
-        plan = await svc.create_plan(U, TZ, {"goal": "Build a club scheduling app.", "daily_minutes": 30})
-        svc.start_quest(U, TZ, plan["quest"]["id"])
-        monkeypatch.setattr(svc, "MEMORY_RECALL_TIMEOUT", 0.05)
+        monkeypatch.setattr(tools, "RECALL_TOOL_TIMEOUT", 0.05)
         w.emb["delay"] = 0.5
         t0 = asyncio.get_running_loop().time()
-        await svc.open_task(U, TZ, 1)
-        res = await svc.check_in(U, TZ, 1, "the signup screen python code works on the library computer now")
+        r = await execute_chat_tool(U, "recall_memory", {"query": "signup screen python code on the chromebook"})
         took = asyncio.get_running_loop().time() - t0
-        assert res["result"] is not None and took < 0.5
-        assert "THINGS THEY SAID EARLIER" not in w.last_prompt("reply_to_checkin")
-        await store.drain()                     # the background save still finishes, slowly
-        assert any("library computer now" in m["body"] for m in w.memories())
+        assert r["success"] and r["memories"] == [] and took < 0.5
+        w.emb["delay"] = 0.0                    # the same search, unhurried, does find it
+        r = await execute_chat_tool(U, "recall_memory", {"query": "signup screen python code on the chromebook"})
+        assert r["success"] and "chromebook" in r["memories"][0]["said"]
     run(scenario())
 
 

@@ -20,7 +20,7 @@ if OPENAI_API_KEY:
     try:
         from openai import AsyncOpenAI
         # Short timeout, one retry: a slow embedding must never hold up a
-        # check-in reply or a chat turn for long, and a miss only costs a memory.
+        # chat turn for long, and a miss only costs a memory.
         _client = AsyncOpenAI(api_key=OPENAI_API_KEY, timeout=8.0, max_retries=1)
     except Exception as exc:  # SDK missing or client construction failed
         logger.warning(f"[memory] OpenAI client unavailable, memory is off: {exc}")

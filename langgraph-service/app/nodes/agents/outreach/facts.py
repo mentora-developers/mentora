@@ -47,7 +47,7 @@ from app.nodes.agents.outreach.research import (
     looks_like_a_school_student, name_matches_address, name_tokens, refusal, same_person, supported_facts,
     usable_url,
 )
-from app.nodes.quest.common import clean_text
+from app.nodes.common import clean_text
 
 logger = logging.getLogger(__name__)
 

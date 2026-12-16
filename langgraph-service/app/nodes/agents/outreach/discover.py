@@ -46,7 +46,7 @@ from app.nodes.agents.outreach.research import (
     usable_url,
 )
 from app.nodes.agents.outreach.voices import PURPOSES
-from app.nodes.quest.common import clean_text
+from app.nodes.common import clean_text
 
 logger = logging.getLogger(__name__)
 

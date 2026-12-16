@@ -12,8 +12,8 @@ import {
 } from "./counselorUi.jsx";
 
 // One student's shared sections, as the student page opens them under the
-// progress strip (StudentStrip.jsx): College list, Portfolio, Quest, Essay
-// progress, and beside them the meeting requests they sent. A section is given
+// progress strip (StudentStrip.jsx): College list, Portfolio, Essay progress,
+// and beside them the meeting requests they sent. A section is given
 // exactly what counselor_student() returned: `null` means the student has not
 // shared it, and the card says so and why. Nothing here can show more than
 // that function returned.
@@ -25,8 +25,6 @@ const num = (v) => {
   const n = Number(v);
   return v !== null && v !== undefined && v !== "" && Number.isFinite(n) ? n : null;
 };
-/** A whole count from the database, never negative. */
-export const wholeCount = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.trunc(Number(v))) : 0);
 
 const body = { fontFamily: SANS, fontSize: "1rem", color: TEXT_MID, lineHeight: 1.55 };
 const quiet = { margin: 0, fontFamily: SANS, fontSize: "0.95rem", fontWeight: 500, color: TEXT_MUTED, lineHeight: 1.5 };
@@ -64,7 +62,7 @@ const statGrid = { margin: 0, display: "grid", gridTemplateColumns: "repeat(auto
 
 // ─── Nothing shared ───────────────────────────────────────────────────────────
 
-/** In place of an open section when the student shares none of the four. */
+/** In place of an open section when the student shares none of the three. */
 export function NothingShared({ who }) {
   return (
     <Card as="section" aria-labelledby="cs-nothing" style={{ padding: "1.1rem 1.2rem 1.25rem" }}>
@@ -219,102 +217,6 @@ export function CollegeListSection({ data, who, table = true }) {
           <p style={privacy}>Admit rates and net prices come from the U.S. Department of Education. A group is a starting point, not a prediction.</p>
         </>
       )}
-    </SectionCard>
-  );
-}
-
-// ─── Quest ────────────────────────────────────────────────────────────────────
-
-/** A quest's status in words, for the statuses a counselor is shown. */
-const QUEST_STATUS = {
-  active: { label: "Active", tone: "accent" },
-  paused: { label: "Paused", tone: "neutral" },
-  completed: { label: "Finished", tone: "neutral" },
-};
-export const questStatus = (quest) => own(QUEST_STATUS, quest?.status);
-
-/** Milestones in their order. */
-export const milestonesOf = (quest) => (Array.isArray(quest?.milestones) ? quest.milestones : [])
-  .filter((m) => m && typeof m === "object")
-  .sort((a, b) => wholeCount(a.position) - wholeCount(b.position));
-
-function Milestones({ milestones, active }) {
-  const ink = useAgentInk();
-  const current = milestones.findIndex((m) => m.status !== "done");
-  return (
-    // Down the first column, then the second, when there is room for two.
-    <ol style={{ listStyle: "none", margin: "8px 0 0", padding: 0, columns: "260px 2", columnGap: 18 }}>
-      {milestones.map((m, i) => {
-        const done = m.status === "done";
-        const here = !done && i === current;
-        const state = done ? "Done" : here ? (active ? "In progress" : "Next up") : "Not started";
-        return (
-          <li key={`${m.position}-${i}`} style={{ display: "flex", alignItems: "flex-start", gap: 10, paddingBottom: 8,
-            breakInside: "avoid" }}>
-            <span aria-hidden="true" style={{ flexShrink: 0, width: 28, height: 28, borderRadius: 8, boxSizing: "border-box",
-              display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: SANS, fontSize: "0.9rem",
-              fontWeight: 800, fontVariantNumeric: "tabular-nums",
-              background: done ? ink.softer : here ? WHITE : SURFACE, color: done ? ink.onSoft : here ? ink.text : TEXT_MUTED,
-              border: `1.5px solid ${done ? ink.soft : here ? ink.text : BORDER}` }}>
-              {done ? <Glyph kind="check" size={16} /> : i + 1}
-            </span>
-            <span style={{ minWidth: 0, paddingTop: 2 }}>
-              <span style={{ display: "block", fontFamily: SANS, fontSize: "1rem", fontWeight: here ? 800 : 600,
-                color: done || here ? TEXT : TEXT_MID, lineHeight: 1.4, overflowWrap: "anywhere" }}>
-                {m.title || `Milestone ${i + 1}`}
-              </span>
-              <span style={{ display: "block", fontFamily: SANS, fontSize: "0.9rem", fontWeight: 600, color: TEXT_MUTED,
-                lineHeight: 1.4 }}>
-                {state}
-              </span>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
-export function QuestSection({ data, who }) {
-  const title = "Quest";
-  if (!data) return <SectionCard id="cs-quest" title={title}><NotShared who={who} /></SectionCard>;
-  const status = questStatus(data);
-  if (!status) {
-    return (
-      <SectionCard id="cs-quest" title={title}>
-        <p style={{ ...body, margin: 0 }}>{who} shares their Quest, and has not started one yet.</p>
-      </SectionCard>
-    );
-  }
-  const milestones = milestonesOf(data);
-  const done = milestones.filter((m) => m.status === "done").length;
-  const streak = wholeCount(data.streak);
-  const best = wholeCount(data.best_streak);
-  return (
-    <SectionCard id="cs-quest" title={title} aside={<Pill tone={status.tone}>{status.label}</Pill>}>
-      <Heading level={3} style={{ overflowWrap: "anywhere" }}>{data.title || "Their quest"}</Heading>
-      {data.summary && <p style={{ ...body, margin: "4px 0 0", overflowWrap: "anywhere" }}>{data.summary}</p>}
-
-      <dl style={{ ...statGrid, marginTop: 14 }}>
-        <Stat label="Streak">
-          {streak > 0 ? plural(streak, "day") : "None right now"}
-          {best > streak && <span style={{ fontWeight: 500, color: TEXT_MUTED }}> (best {best})</span>}
-        </Stat>
-        <Stat label="Check-ins">{wholeCount(data.checkins)}</Stat>
-        <Stat label="Last check-in">{shortDate(data.last_checkin_at) || "None yet"}</Stat>
-        {shortDate(data.started_at) && <Stat label="Started">{shortDate(data.started_at)}</Stat>}
-      </dl>
-
-      {milestones.length > 0 && (
-        <div style={{ marginTop: 16 }}>
-          <Heading level={3} style={subHeading}>
-            Milestones
-            <span style={{ fontWeight: 600, color: TEXT_MUTED, fontVariantNumeric: "tabular-nums" }}> {done} of {milestones.length} done</span>
-          </Heading>
-          <Milestones milestones={milestones} active={data.status === "active"} />
-        </div>
-      )}
-      <p style={{ ...privacy, marginTop: milestones.length ? 6 : 14 }}>What a student writes in a check-in stays private. You see that they checked in, never the words.</p>
     </SectionCard>
   );
 }

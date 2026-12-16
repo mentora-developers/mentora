@@ -8,12 +8,11 @@ searches are ours. A query goes to a search API, a short list of titles, links
 and snippets comes back, and the model reads that list in one plain call. The
 links it may cite are exactly the ones returned, the same rule as before.
 
-Two providers, each with its own keys and its own users:
-  tavily  TAVILY_API_KEYS  Beaker, the outreach agent (one key or several)
-  brave   BRAVE_API_KEY    Quest's "Find resources" (one key)
+One provider, Tavily (TAVILY_API_KEYS, one key or several), for Beaker and
+Talon. (The chat page's /research calls Brave directly, app/nodes/research.)
 
 Keys are tried in order. A key that answers with a quota or rate limit sits out
-for a minute or for what the provider says (Tavily: 429, 432, 433; Brave: 429),
+for a minute or for what the provider says (Tavily: 429, 432, 433),
 and one that is rejected (401, 402, 403) for six hours, so it is not asked again
 on every request. When every key is out, or the network fails, SearchUnavailable
 is raised and the caller falls back to Anthropic's search tool. Keys are never
@@ -37,12 +36,12 @@ from app import config, costs
 logger = logging.getLogger(__name__)
 
 TIMEOUT = httpx.Timeout(10.0, connect=4.0)
-MAX_QUERY_CHARS = 380              # Brave rejects queries over 400 characters
+MAX_QUERY_CHARS = 380
 CACHE_SECONDS = 24 * 3600
 CACHE_ENTRIES = 300
 RATE_COOLDOWN = 60.0
 REJECT_COOLDOWN = 6 * 3600.0
-LOW_QUOTA = 50                     # warn when a Brave key has this many requests left
+LOW_QUOTA = 50                     # warn when a key reports this many requests left
 
 
 class SearchUnavailable(Exception):
@@ -176,7 +175,7 @@ def _filter(results: list[dict], blocked: Optional[list[str]], count: int) -> li
     return out
 
 
-# ── The two providers ────────────────────────────────────────────────────────
+# ── The provider ─────────────────────────────────────────────────────────────
 
 def _tavily_build(query: str, key: str, blocked) -> dict:
     return {"method": "POST", "url": "https://api.tavily.com/search",
@@ -194,25 +193,9 @@ def _tavily_parse(res: httpx.Response) -> list[dict]:
             for r in rows if isinstance(r, dict)]
 
 
-def _brave_build(query: str, key: str, blocked) -> dict:
-    return {"method": "GET", "url": "https://api.search.brave.com/res/v1/web/search",
-            "headers": {"X-Subscription-Token": key, "Accept": "application/json"},
-            "params": {"q": query, "count": 20, "safesearch": "moderate", "search_lang": "en", "country": "US"}}
-
-
-def _brave_parse(res: httpx.Response) -> list[dict]:
-    try:
-        rows = ((res.json() or {}).get("web") or {}).get("results") or []
-    except ValueError:
-        return []
-    return [{"title": r.get("title"), "url": r.get("url"), "snippet": r.get("description")}
-            for r in rows if isinstance(r, dict)]
-
-
 # Tavily: 429 rate limit, 432 the key's plan limit, 433 the pay-as-you-go limit.
 tavily = SearchPool("tavily", lambda: config.TAVILY_API_KEYS, _tavily_build, _tavily_parse,
                     quota_statuses={429, 432, 433})
-brave = SearchPool("brave", lambda: config.BRAVE_API_KEYS, _brave_build, _brave_parse, quota_statuses={429})
 
 
 def results_block(results: list[dict], page_texts: Optional[dict] = None) -> str:
@@ -234,4 +217,3 @@ def results_block(results: list[dict], page_texts: Optional[dict] = None) -> str
 
 def reset_for_tests() -> None:
     tavily.reset_for_tests()
-    brave.reset_for_tests()

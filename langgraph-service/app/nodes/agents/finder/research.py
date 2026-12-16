@@ -47,8 +47,8 @@ from app.models import FINDER_EXTRACT_MODEL, FINDER_FALLBACK_MODEL
 from app.nodes.agents.finder import prompts, rules
 from app.nodes.agents.outreach import pages
 from app.nodes.agents.outreach.research import Emit, _strict
-from app.nodes.quest.common import clean_text
-from app.nodes.quest.resources import BLOCKED_DOMAINS
+from app.nodes.common import clean_text
+from app.nodes.common import BLOCKED_DOMAINS
 
 logger = logging.getLogger(__name__)
 
@@ -80,7 +80,7 @@ FIT_CHARS = 220
 FALLBACK_WANT_CHARS = 80
 RECHECK_NOTE_CHARS = 240
 
-# On top of Quest's list (social media, forums, homework-answer sites): essay
+# On top of the shared list (app/nodes/common.py: social media, forums, homework-answer sites): essay
 # mills and essay-sample sites, since Talon never sends a student to buy or
 # copy an essay; a paid scholarship-matching service (paying to be matched is
 # the scam sign the rules drop on); and video, job-network and forum sites that

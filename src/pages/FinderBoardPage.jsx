@@ -15,7 +15,6 @@ import { Button, SR_ONLY } from "../components/agents/outreach/flowUi.jsx";
 import BoardToast from "../components/agents/outreach/BoardToast.jsx";
 import ListingDrawer from "../components/agents/finder/ListingDrawer.jsx";
 import FinderEmpty from "../components/agents/finder/FinderEmpty.jsx";
-import QuestTaskBanner from "../components/quest/QuestTaskBanner.jsx";
 import RidgeScene from "../components/agents/finder/RidgeScene.jsx";
 import DueSoon from "../components/agents/finder/DueSoon.jsx";
 import LaneFilter, { DismissedToggle } from "../components/agents/finder/LaneFilter.jsx";
@@ -488,8 +487,6 @@ export default function FinderBoardPage({ navigate, api = REAL_API }) {
     <div data-sidebar-offset style={pagePad}>
       {/* The scene runs the width of the page (as Beaker's does); the board keeps its column. */}
       <div style={{ maxWidth: 1400, margin: "0 auto", width: "100%" }}>
-        {/* Came from a Quest task's "Do it with Talon": the way back to check in. */}
-        <QuestTaskBanner agent="talon" navigate={navigate} style={{ maxWidth: 760, marginBottom: 14 }} />
         {header(hello)}
       </div>
       <div style={{ maxWidth: 1120, margin: "0 auto", width: "100%" }}>

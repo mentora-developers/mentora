@@ -54,7 +54,7 @@ from app.llm import ModelUnavailable, tool_completion
 from app.models import OWL_REVIEW_MODEL
 from app.nodes.agents import screen
 from app.nodes.agents.essay import prompts, rules
-from app.nodes.quest.common import clean_text
+from app.nodes.common import clean_text
 
 logger = logging.getLogger(__name__)
 

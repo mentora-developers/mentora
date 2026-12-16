@@ -29,12 +29,6 @@ message can carry a student's essay. Poise's finish and feedback retry
 stream too (fetching, reading, notes, scores), its other calls are plain
 JSON, and all are private the same way: there the message can carry what a
 student said in a mock interview.
-
-The create calls (Beaker's find and draft, Talon's find, Quill's new
-essay, Poise's new mock) may carry an optional quest_task_id: the day's Quest
-task the page was opened from. The body goes to the service whole, and the
-service checks the id (app/nodes/quest/links.py) and stores it on the rows it
-inserts, or ignores it silently. It never reaches PostHog.
 """
 import asyncio
 import json

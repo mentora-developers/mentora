@@ -6,7 +6,7 @@ import { Glyph } from "../ui/Icons.jsx";
 // The one question the My school card asks right after a student joins: is
 // there anything else they want their counselor to see? Joining has already
 // happened, with every section off, so this screen only ever adds to what is
-// shared, and only what the student turns on. The four switches are the
+// shared, and only what the student turns on. The three switches are the
 // linked card's own (MySchool's Linked), so each one saves the moment it is
 // flipped, with the same read-back when a save fails. Nothing here waits for a
 // button: Profile's own Save changes covers the rest of the page, never this
@@ -26,7 +26,7 @@ const HINT = { fontFamily: SANS, fontSize: "0.92rem", color: TEXT_MUTED, lineHei
 /** What a counselor never sees, whatever the student switches on: the rest
  *  of the card's "Never shared:" line, here and once linked. */
 export const NEVER_SHARED = "your chats with your advisor, what Mentorable remembers, the words, titles and prompts of "
-  + "your essays and Quill's notes on them, what you write in Quest check-ins, and Beaker's and Talon's boards.";
+  + "your essays and Quill's notes on them, and Beaker's and Talon's boards.";
 
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
@@ -107,7 +107,7 @@ export function JoinSteps({ at }) {
 /**
  * `link` is my_school()'s answer for a link made moments ago (or one whose
  * question is still open after a reload), and `who` "your counselor" or
- * "your counselors". `switches` are the four switch rows (list items), each
+ * "your counselors". `switches` are the three switch rows (list items), each
  * saving as it is flipped, and `problem` what to show when a save failed.
  * `onDone()` ends the step and saves nothing.
  */
@@ -133,7 +133,7 @@ export default function SchoolShareStep({ link, who, switches, problem, onDone, 
       </h3>
       <p style={{ fontFamily: SANS, fontSize: "1rem", color: TEXT_MID, lineHeight: 1.55, margin: "0.4rem 0 0" }}>
         {seer} can now see <strong style={{ color: TEXT }}>{lowerFirst(ALWAYS_SHARED)}</strong>. Is there anything else
-        you want to share? All four are off until you turn one on, and each switch saves as soon as you change it.
+        you want to share? All three are off until you turn one on, and each switch saves as soon as you change it.
       </p>
 
       <p id="ms-step-list" style={{ ...LABEL, marginTop: "1.1rem" }}>What else to share</p>

@@ -364,7 +364,7 @@ def test_the_real_client_is_pinned_and_follows_nothing_on_its_own():
 def test_a_lookup_that_never_answers_times_out_on_its_own_pool(monkeypatch):
     # A name server that never answers pins a lookup thread until the system
     # resolver gives up. Those threads are the outreach pool's, never the
-    # shared default pool that Quest, chat and budgets run on.
+    # shared default pool that chat, the other agents and budgets run on.
     release, names = threading.Event(), []
 
     def hang(host, port):

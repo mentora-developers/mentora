@@ -30,7 +30,6 @@ function SearchIcon() {
 const SHARE_OPTIONS = [
   { key: "college_list", label: "Shares their College list" },
   { key: "portfolio", label: "Shares their Portfolio" },
-  { key: "quest", label: "Shares their Quest" },
   { key: "essays", label: "Shares their essay progress" },
 ];
 

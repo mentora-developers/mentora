@@ -64,7 +64,7 @@ from app import costs
 from app.models import POISE_FEEDBACK_MODEL
 from app.nodes.agents import screen
 from app.nodes.agents.interview import prompts, rules
-from app.nodes.quest.common import clean_text
+from app.nodes.common import clean_text
 
 logger = logging.getLogger(__name__)
 

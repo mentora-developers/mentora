@@ -55,7 +55,7 @@ from app import costs, search_pool
 from app.llm import ModelUnavailable, _anthropic, _field
 from app.nodes.agents import screen
 from app.nodes.agents.outreach import pages
-from app.nodes.quest.common import clean_text
+from app.nodes.common import clean_text
 
 logger = logging.getLogger(__name__)
 

@@ -4,7 +4,7 @@ when it matters.
 
   * embed.py     the one OpenAI call (text-embedding-3-small); no key, no memory
   * safety.py    what is never saved: thin lines and serious disclosures
-  * store.py     saving (chat, check-ins, follow-up answers), the per-student cap
+  * store.py     saving (chat lines), the per-student cap
   * retrieve.py  the search, and how recalled memories are shown to a model
   * rank.py      the search's tuning constants, and a Python mirror of its
                  scoring for the offline eval (production ranks in SQL:

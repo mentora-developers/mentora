@@ -1,6 +1,7 @@
 -- The counselor guard test. Proves, against the real database, that a counselor
 -- can see only what a linked student chose to share, only through the functions
--- of 20261012_counselor.sql, and nothing else by any route.
+-- of 20261012_counselor.sql (as 20261216_retire_quest.sql left them, with Quest
+-- gone), and nothing else by any route.
 --
 -- Run it after the migration is applied:
 --   supabase db query --linked -f supabase/tests/counselor_guard.sql
@@ -163,16 +164,11 @@ $$;
 -- A whole record for one student, marked so the test can tell whose it is and
 -- which parts must never leave. "<mark>MARK_..." sits in fields a section may
 -- show once it is shared; "CANARY_..." sits in everything no counselor function
--- may ever return (essay words, check-in words, chat, memory, private profile
--- fields).
+-- may ever return (essay words, chat, memory, private profile fields).
 CREATE FUNCTION pg_temp.give_record(p_who TEXT, p_mark TEXT) RETURNS VOID LANGUAGE plpgsql AS $$
 DECLARE
   v_user     UUID := pg_temp.u(p_who);
   v_canary   TEXT := 'CANARY_' || p_mark || '_';
-  v_quest    UUID := gen_random_uuid();
-  v_ms       UUID := gen_random_uuid();
-  v_task1    UUID := gen_random_uuid();
-  v_task2    UUID := gen_random_uuid();
   v_essay    UUID := gen_random_uuid();
   v_version  UUID := gen_random_uuid();
   v_n        INT  := array_position(ARRAY['ca', 'cb', 'a1', 'a2', 'a3', 'b1', 'n1', 'n2', 'r1', 'dc', 'd1', 'd2'], p_who);
@@ -219,41 +215,6 @@ BEGIN
     (v_user, 99000001, p_mark || 'MARK_COLLEGE_REACH', 'Guardville', 'MI', 0.0800, 21000, 'reach', 'suggested'),
     (v_user, 99000002, p_mark || 'MARK_COLLEGE_TARGET', 'Guardville', 'MI', 0.4500, 18000, 'target', 'student'),
     (v_user, 99000003, p_mark || 'MARK_COLLEGE_TARGET_TWO', 'Guardville', 'OH', 0.5200, 16000, 'target', 'rough');
-
-  -- Three quests: an old finished one, the one under way (the one a counselor
-  -- may see), and a newer retired one that must be passed over.
-  INSERT INTO public.quests (user_id, title, summary, direction, status, created_at, started_at, completed_at)
-  VALUES (v_user, v_canary || 'OLDER_QUEST', 'older', '', 'completed',
-          now() - interval '60 days', now() - interval '60 days', now() - interval '40 days');
-  INSERT INTO public.quests
-    (id, user_id, title, summary, direction, status, start_date, created_at, started_at, portfolio_draft)
-  VALUES (v_quest, v_user, p_mark || 'MARK_QUEST', p_mark || 'MARK_QUEST_SUMMARY', v_canary || 'DIRECTION',
-          'active', current_date - 10, now() - interval '10 days', now() - interval '10 days',
-          jsonb_build_object('description', v_canary || 'PORTFOLIO_DRAFT'));
-  INSERT INTO public.quests (user_id, title, summary, direction, status, created_at)
-  VALUES (v_user, v_canary || 'RETIRED_QUEST', 'retired', '', 'retired', now() - interval '1 day');
-
-  INSERT INTO public.quest_milestones
-    (id, user_id, quest_id, "position", title, description, expected_days, status)
-  VALUES (v_ms, v_user, v_quest, 1, p_mark || 'MARK_MILESTONE_ONE', v_canary || 'MILESTONE_DESCRIPTION', 2, 'done'),
-         (gen_random_uuid(), v_user, v_quest, 2, p_mark || 'MARK_MILESTONE_TWO', '', 3, 'pending'),
-         (gen_random_uuid(), v_user, v_quest, 3, p_mark || 'MARK_MILESTONE_THREE', '', 3, 'pending');
-
-  INSERT INTO public.quest_tasks (id, user_id, quest_id, milestone_id, slot, title, detail, status, done_on)
-  VALUES (v_task1, v_user, v_quest, v_ms, 1, v_canary || 'TASK_TITLE', v_canary || 'TASK_DETAIL', 'done',
-          current_date - 2),
-         (v_task2, v_user, v_quest, v_ms, 2, v_canary || 'TASK_TITLE_TWO', v_canary || 'TASK_DETAIL_TWO', 'done',
-          current_date - 1);
-
-  INSERT INTO public.quest_checkins
-    (user_id, quest_id, task_id, body, advisor_reply, followup, followup_answer, created_at)
-  VALUES (v_user, v_quest, v_task1, v_canary || 'CHECKIN_BODY', v_canary || 'ADVISOR_REPLY',
-          v_canary || 'FOLLOWUP', v_canary || 'FOLLOWUP_ANSWER', now() - interval '2 days'),
-         (v_user, v_quest, v_task2, v_canary || 'CHECKIN_BODY_TWO', v_canary || 'ADVISOR_REPLY_TWO', NULL, NULL,
-          now() - interval '1 day');
-
-  INSERT INTO public.quest_stats (user_id, xp, streak, streak_date, best_streak)
-  VALUES (v_user, 120, 4, current_date, 6);
 
   -- Two personal statements (the newer one is the one that counts) and two supplements.
   INSERT INTO public.essays
@@ -302,7 +263,7 @@ CREATE FUNCTION pg_temp.calls() RETURNS TABLE (fn TEXT, call TEXT) LANGUAGE sql 
     ('remove_student',     $q$SELECT public.remove_student('11111111-2222-4333-8444-555555555555')$q$),
     ('my_school',          $q$SELECT public.my_school()$q$),
     ('join_school',        $q$SELECT public.join_school('ABCDEFGH')$q$),
-    ('set_sharing',        $q$SELECT public.set_sharing(true, true, true, true)$q$),
+    ('set_sharing',        $q$SELECT public.set_sharing(true, true, true)$q$),
     ('leave_school',       $q$SELECT public.leave_school()$q$),
     ('request_meeting',    $q$SELECT public.request_meeting('hello', ARRAY[now() + interval '1 day'])$q$),
     ('cancel_request',     $q$SELECT public.cancel_request('11111111-2222-4333-8444-555555555555')$q$)
@@ -371,7 +332,7 @@ DECLARE
     'counselor_me()', 'create_school(text,text)', 'rotate_join_code()', 'counselor_caseload()',
     'counselor_student(uuid)', 'counselor_requests()',
     'answer_request(uuid,text,timestamp with time zone,text)', 'remove_student(uuid)', 'my_school()',
-    'join_school(text)', 'set_sharing(boolean,boolean,boolean,boolean)', 'leave_school()',
+    'join_school(text)', 'set_sharing(boolean,boolean,boolean)', 'leave_school()',
     'request_meeting(text,timestamp with time zone[])', 'cancel_request(uuid)'];
   k_backend_fns CONSTANT TEXT[] := ARRAY[
     'counselor_digest_due()', 'counselor_digest_claim(uuid,integer)', 'counselor_digest_release(uuid)'];
@@ -550,7 +511,7 @@ BEGIN
     'not_counselor');
 
   PERFORM pg_temp.ok('not linked: my_school is null', public.my_school() IS NULL);
-  PERFORM pg_temp.refuses('not linked: set_sharing', 'SELECT public.set_sharing(true, true, true, true)', 'not_linked');
+  PERFORM pg_temp.refuses('not linked: set_sharing', 'SELECT public.set_sharing(true, true, true)', 'not_linked');
   PERFORM pg_temp.refuses('not linked: leave_school', 'SELECT public.leave_school()', 'not_linked');
   PERFORM pg_temp.refuses('not linked: request_meeting',
     $q$SELECT public.request_meeting('hello', ARRAY[now() + interval '1 day'])$q$, 'not_linked');
@@ -572,7 +533,7 @@ BEGIN
   PERFORM pg_temp.ok('joining links the student with every switch off',
     v #>> '{school,name}' = 'Guard School A'
     AND v -> 'counselors' = '["Ms. Alpha"]'::jsonb
-    AND v -> 'sharing' = '{"college_list": false, "portfolio": false, "quest": false, "essays": false}'::jsonb
+    AND v -> 'sharing' = '{"college_list": false, "portfolio": false, "essays": false}'::jsonb
     AND v -> 'requests' = '[]'::jsonb
     AND pg_temp.keys(v) = ARRAY['counselors', 'linked_at', 'requests', 'school', 'sharing']
     AND pg_temp.keys(v -> 'school') = ARRAY['name']);
@@ -610,15 +571,15 @@ BEGIN
   PERFORM pg_temp.ok('before anyone shares, every section of every student is null',
     NOT EXISTS (SELECT 1 FROM jsonb_array_elements(c) e
                  WHERE e -> 'college_list' <> 'null'::jsonb OR e -> 'portfolio' <> 'null'::jsonb
-                    OR e -> 'quest' <> 'null'::jsonb OR e -> 'essays' <> 'null'::jsonb));
+                    OR e -> 'essays' <> 'null'::jsonb));
   PERFORM pg_temp.ok('before anyone shares, nothing of any record is in the caseload',
     position('MARK' in c::text) = 0 AND position('CANARY' in c::text) = 0);
   c := public.counselor_student(pg_temp.u('a1'));
-  PERFORM pg_temp.ok('before sharing, a student page holds a name, a grade and four nulls',
+  PERFORM pg_temp.ok('before sharing, a student page holds a name, a grade and three nulls',
     c #>> '{student,name}' = 'Ada Guard' AND (c #>> '{student,grade}')::int = 11
     AND (c #>> '{student,graduation_year}')::int = 2028
     AND c -> 'portfolio' = 'null'::jsonb AND c -> 'college_list' = 'null'::jsonb
-    AND c -> 'quest' = 'null'::jsonb AND c -> 'essays' = 'null'::jsonb
+    AND c -> 'essays' = 'null'::jsonb
     AND position('MARK' in c::text) = 0 AND position('CANARY' in c::text) = 0);
 END;
 $$;
@@ -628,24 +589,24 @@ $$;
 SELECT pg_temp.be('a1');
 DO $$
 DECLARE
-  v JSONB := public.set_sharing(true, true, true, true);
+  v JSONB := public.set_sharing(true, true, true);
 BEGIN
   PERFORM pg_temp.ok('set_sharing answers with the new switches',
-    v -> 'sharing' = '{"college_list": true, "portfolio": true, "quest": true, "essays": true}'::jsonb);
+    v -> 'sharing' = '{"college_list": true, "portfolio": true, "essays": true}'::jsonb);
 END;
 $$;
 SELECT pg_temp.be('a3');
 DO $$
 DECLARE
-  v JSONB := public.set_sharing(true, NULL, NULL, true);
+  v JSONB := public.set_sharing(true, NULL, true);
 BEGIN
   PERFORM pg_temp.ok('a switch sent as null is off',
-    v -> 'sharing' = '{"college_list": true, "portfolio": false, "quest": false, "essays": true}'::jsonb);
+    v -> 'sharing' = '{"college_list": true, "portfolio": false, "essays": true}'::jsonb);
 END;
 $$;
 SELECT pg_temp.be('b1');
 DO $$ BEGIN PERFORM pg_temp.ok('b1 shares everything with school B',
-  public.set_sharing(true, true, true, true) #>> '{sharing,portfolio}' = 'true'); END; $$;
+  public.set_sharing(true, true, true) #>> '{sharing,portfolio}' = 'true'); END; $$;
 
 
 -- ── 8. What counselor A sees ──────────────────────────────────────────────────
@@ -663,30 +624,21 @@ BEGIN
     AND pg_temp.row_of(c, 'b1') IS NULL AND pg_temp.row_of(c, 'n1') IS NULL
     AND position('B1MARK' in c::text) = 0 AND position('N1MARK' in c::text) = 0
     AND position('Bea Other' in c::text) = 0 AND position('Nat Nobody' in c::text) = 0);
-  PERFORM pg_temp.ok('caseload: never a canary (essay words, check-in words, chat, memory, private fields)',
+  PERFORM pg_temp.ok('caseload: never a canary (essay words, chat, memory, private fields)',
     position('CANARY' in c::text) = 0);
   PERFORM pg_temp.ok('caseload: a row has exactly the agreed fields',
     pg_temp.keys(r1) = ARRAY['college_list', 'essays', 'grade', 'graduation_year', 'is_demo', 'linked_at', 'name',
-                             'next_meeting_at', 'pending_requests', 'portfolio', 'quest', 'sharing', 'student_id']);
+                             'next_meeting_at', 'pending_requests', 'portfolio', 'sharing', 'student_id']);
 
   -- a1 shares everything.
   PERFORM pg_temp.ok('caseload a1: who they are',
     r1 ->> 'name' = 'Ada Guard' AND (r1 ->> 'grade')::int = 11 AND (r1 ->> 'graduation_year')::int = 2028
     AND (r1 ->> 'is_demo')::boolean = false
-    AND r1 -> 'sharing' = '{"college_list": true, "portfolio": true, "quest": true, "essays": true}'::jsonb);
+    AND r1 -> 'sharing' = '{"college_list": true, "portfolio": true, "essays": true}'::jsonb);
   PERFORM pg_temp.ok('caseload a1: College List counts',
     r1 -> 'college_list' = '{"reach": 1, "target": 2, "likely": 0, "total": 3}'::jsonb);
   PERFORM pg_temp.ok('caseload a1: Portfolio counts',
     r1 -> 'portfolio' = '{"activities": 2, "awards": 1, "courses": 3, "has_gpa": true}'::jsonb);
-  PERFORM pg_temp.ok('caseload a1: the quest under way, not the older or the retired one',
-    r1 #>> '{quest,status}' = 'active' AND r1 #>> '{quest,title}' = 'A1MARK_QUEST'
-    AND (r1 #>> '{quest,streak}')::int = 4
-    AND (r1 #>> '{quest,milestones_done}')::int = 1 AND (r1 #>> '{quest,milestones_total}')::int = 3
-    AND (r1 #>> '{quest,started_at}')::timestamptz = now() - interval '10 days'
-    AND (r1 #>> '{quest,last_checkin_at}')::timestamptz = now() - interval '1 day');
-  PERFORM pg_temp.ok('caseload a1: the quest has seven fields and no check-in text',
-    pg_temp.all_keys(r1 -> 'quest') = ARRAY['last_checkin_at', 'milestones_done', 'milestones_total', 'started_at',
-                                            'status', 'streak', 'title']);
   PERFORM pg_temp.ok('caseload a1: essay progress is the newer personal statement and two supplements',
     r1 -> 'essays' = '{"personal_statement": {"status": "revising", "word_count": 412},
                        "supplements": 2, "supplements_done": 1}'::jsonb);
@@ -697,25 +649,29 @@ BEGIN
     (r1 ->> 'pending_requests')::int = 0 AND r1 -> 'next_meeting_at' = 'null'::jsonb);
 
   -- a2 shares nothing.
-  PERFORM pg_temp.ok('caseload a2: name, grade and class, and four nulls',
+  PERFORM pg_temp.ok('caseload a2: name, grade and class, and three nulls',
     r2 ->> 'name' = 'Ben Guard' AND (r2 ->> 'grade')::int = 10 AND (r2 ->> 'graduation_year')::int = 2029
     AND r2 -> 'college_list' = 'null'::jsonb AND r2 -> 'portfolio' = 'null'::jsonb
-    AND r2 -> 'quest' = 'null'::jsonb AND r2 -> 'essays' = 'null'::jsonb
-    AND r2 -> 'sharing' = '{"college_list": false, "portfolio": false, "quest": false, "essays": false}'::jsonb);
+    AND r2 -> 'essays' = 'null'::jsonb
+    AND r2 -> 'sharing' = '{"college_list": false, "portfolio": false, "essays": false}'::jsonb);
   PERFORM pg_temp.ok('caseload: nothing of a2''s record anywhere', position('A2MARK' in c::text) = 0);
 
   -- a3 shares College List and essays only.
-  PERFORM pg_temp.ok('caseload a3: the two shared sections are there, the other two are null',
+  PERFORM pg_temp.ok('caseload a3: the two shared sections are there, Portfolio is null',
     r3 -> 'college_list' = '{"reach": 1, "target": 2, "likely": 0, "total": 3}'::jsonb
     AND r3 #>> '{essays,personal_statement,status}' = 'revising'
-    AND r3 -> 'portfolio' = 'null'::jsonb AND r3 -> 'quest' = 'null'::jsonb);
-  PERFORM pg_temp.ok('caseload: a3''s quest and portfolio are nowhere in it',
-    position('A3MARK_QUEST' in c::text) = 0 AND position('A3MARK_ACT' in c::text) = 0);
+    AND r3 -> 'portfolio' = 'null'::jsonb);
+  PERFORM pg_temp.ok('caseload: a3''s portfolio is nowhere in it',
+    position('A3MARK_ACT' in c::text) = 0);
+  PERFORM pg_temp.ok('caseload: no row carries a quest section or a quest switch',
+    NOT EXISTS (SELECT 1 FROM jsonb_array_elements(c) e
+                 WHERE e -> 'quest' IS NOT NULL OR e #> '{sharing,quest}' IS NOT NULL));
 
   -- The student page, a1.
   d := public.counselor_student(pg_temp.u('a1'));
   PERFORM pg_temp.ok('student a1: the page has exactly the agreed parts',
-    pg_temp.keys(d) = ARRAY['college_list', 'essays', 'portfolio', 'quest', 'requests', 'sharing', 'student']
+    pg_temp.keys(d) = ARRAY['college_list', 'essays', 'portfolio', 'requests', 'sharing', 'student']
+    AND pg_temp.keys(d -> 'sharing') = ARRAY['college_list', 'essays', 'portfolio']
     AND pg_temp.keys(d -> 'student') = ARRAY['grade', 'graduation_year', 'id', 'linked_at', 'name']
     AND d #>> '{student,id}' = pg_temp.u('a1')::text AND d #>> '{student,name}' = 'Ada Guard');
   PERFORM pg_temp.ok('student a1: never a canary', position('CANARY' in d::text) = 0);
@@ -750,16 +706,6 @@ BEGIN
     AND (d #>> '{college_list,schools,0,net_price}')::int = 21000
     AND pg_temp.keys(d #> '{college_list,schools,0}') = ARRAY['admission_rate', 'category', 'category_source',
           'city', 'name', 'net_price', 'state']);
-  PERFORM pg_temp.ok('student a1: Quest with its milestones, a count of check-ins and no word of them',
-    d #>> '{quest,status}' = 'active' AND d #>> '{quest,title}' = 'A1MARK_QUEST'
-    AND d #>> '{quest,summary}' = 'A1MARK_QUEST_SUMMARY'
-    AND (d #>> '{quest,streak}')::int = 4 AND (d #>> '{quest,best_streak}')::int = 6
-    AND (d #>> '{quest,checkins}')::int = 2
-    AND (d #>> '{quest,last_checkin_at}')::timestamptz = now() - interval '1 day'
-    AND jsonb_array_length(d #> '{quest,milestones}') = 3
-    AND d #> '{quest,milestones,0}' = '{"position": 1, "title": "A1MARK_MILESTONE_ONE", "status": "done"}'::jsonb
-    AND pg_temp.all_keys(d -> 'quest') = ARRAY['best_streak', 'checkins', 'last_checkin_at', 'milestones',
-          'position', 'started_at', 'status', 'streak', 'summary', 'title']);
   PERFORM pg_temp.ok('student a1: essays are kind, stage, counts and a date, personal statements first',
     jsonb_array_length(d #> '{essays,essays}') = 4
     AND d #>> '{essays,essays,0,kind}' = 'personal_statement' AND d #>> '{essays,essays,0,status}' = 'revising'
@@ -774,18 +720,18 @@ BEGIN
 
   -- The student page, a2 (nothing shared) and a3 (two sections).
   d := public.counselor_student(pg_temp.u('a2'));
-  PERFORM pg_temp.ok('student a2: a name and four nulls, nothing of the record',
+  PERFORM pg_temp.ok('student a2: a name and three nulls, nothing of the record',
     d #>> '{student,name}' = 'Ben Guard'
     AND d -> 'portfolio' = 'null'::jsonb AND d -> 'college_list' = 'null'::jsonb
-    AND d -> 'quest' = 'null'::jsonb AND d -> 'essays' = 'null'::jsonb
+    AND d -> 'essays' = 'null'::jsonb
     AND d -> 'requests' = '[]'::jsonb
     AND position('A2MARK' in d::text) = 0 AND position('CANARY' in d::text) = 0);
   d := public.counselor_student(pg_temp.u('a3'));
-  PERFORM pg_temp.ok('student a3: College List and essays are there, Portfolio and Quest are null',
+  PERFORM pg_temp.ok('student a3: College List and essays are there, Portfolio is null',
     d #>> '{college_list,schools,0,name}' = 'A3MARK_COLLEGE_REACH'
     AND jsonb_array_length(d #> '{essays,essays}') = 4
-    AND d -> 'portfolio' = 'null'::jsonb AND d -> 'quest' = 'null'::jsonb
-    AND position('A3MARK_ACT' in d::text) = 0 AND position('A3MARK_QUEST' in d::text) = 0
+    AND d -> 'portfolio' = 'null'::jsonb
+    AND position('A3MARK_ACT' in d::text) = 0
     AND position('A3MARK_MAJOR' in d::text) = 0 AND position('CANARY' in d::text) = 0);
 
   -- Anyone who is not linked to school A answers the same way.
@@ -895,11 +841,6 @@ BEGIN
     AND pg_temp.visible('student_courses', 'user_id', 'a1') = 3
     AND pg_temp.visible('student_test_scores', 'user_id', 'a1') = 2
     AND pg_temp.visible('college_list_items', 'user_id', 'a1') = 3
-    AND pg_temp.visible('quests', 'user_id', 'a1') = 3
-    AND pg_temp.visible('quest_milestones', 'user_id', 'a1') = 3
-    AND pg_temp.visible('quest_tasks', 'user_id', 'a1') = 2
-    AND pg_temp.visible('quest_checkins', 'user_id', 'a1') = 2
-    AND pg_temp.visible('quest_stats', 'user_id', 'a1') = 1
     AND pg_temp.visible('essays', 'user_id', 'a1') = 4
     AND pg_temp.visible('essay_topics', 'user_id', 'a1') = 1
     AND pg_temp.visible('essay_versions', 'user_id', 'a1') = 1
@@ -918,8 +859,7 @@ DECLARE
   v_table TEXT;
 BEGIN
   FOREACH v_table IN ARRAY ARRAY['student_activities', 'student_awards', 'student_courses', 'student_test_scores',
-                                 'college_list_items', 'quests', 'quest_milestones', 'quest_tasks', 'quest_checkins',
-                                 'quest_stats', 'essays', 'essay_topics', 'essay_versions', 'essay_reviews',
+                                 'college_list_items', 'essays', 'essay_topics', 'essay_versions', 'essay_reviews',
                                  'student_memories', 'chat_sessions'] LOOP
     PERFORM pg_temp.ok('a counselor sees none of a linked, sharing student''s ' || v_table || ' directly',
       pg_temp.visible(v_table, 'user_id', 'a1') = 0);
@@ -935,7 +875,7 @@ DO $$
 BEGIN
   PERFORM pg_temp.denied('a student cannot read school_links directly', 'SELECT 1 FROM public.school_links LIMIT 1');
   PERFORM pg_temp.denied('a student cannot flip their own switch outside set_sharing',
-    $q$UPDATE public.school_links SET share_quest = true WHERE student_id = pg_temp.u('a2')$q$);
+    $q$UPDATE public.school_links SET share_essays = true WHERE student_id = pg_temp.u('a2')$q$);
   PERFORM pg_temp.denied('a student cannot write a meeting request directly',
     $q$INSERT INTO public.meeting_requests (student_id, school_id, message, times)
        VALUES (pg_temp.u('a2'), pg_temp.get('school_a')::uuid, 'hi', '["2027-01-01T00:00:00Z"]')$q$);
@@ -956,7 +896,7 @@ $$;
 -- ── 10. Turning a switch off takes the section away on the next call ─────────
 SELECT pg_temp.be('a1');
 DO $$ BEGIN PERFORM pg_temp.ok('a1 turns Portfolio off',
-  public.set_sharing(true, false, true, true) #>> '{sharing,portfolio}' = 'false'); END; $$;
+  public.set_sharing(true, false, true) #>> '{sharing,portfolio}' = 'false'); END; $$;
 SELECT pg_temp.be('ca');
 DO $$
 DECLARE
@@ -965,31 +905,18 @@ DECLARE
 BEGIN
   PERFORM pg_temp.ok('caseload: a1''s Portfolio is null again, the rest stays',
     pg_temp.row_of(c, 'a1') -> 'portfolio' = 'null'::jsonb
-    AND pg_temp.row_of(c, 'a1') #>> '{quest,title}' = 'A1MARK_QUEST');
+    AND pg_temp.row_of(c, 'a1') #>> '{essays,personal_statement,status}' = 'revising'
+    AND (pg_temp.row_of(c, 'a1') #>> '{college_list,total}')::int = 3);
   PERFORM pg_temp.ok('student page: a1''s Portfolio is null again and none of it is in the answer',
     d -> 'portfolio' = 'null'::jsonb
     AND position('A1MARK_ACT' in d::text) = 0 AND position('A1MARK_AWARD' in d::text) = 0
     AND position('A1MARK_COURSE' in d::text) = 0 AND position('A1MARK_MAJOR' in d::text) = 0
-    AND d #>> '{quest,title}' = 'A1MARK_QUEST');
+    AND d #>> '{college_list,schools,0,name}' = 'A1MARK_COLLEGE_REACH');
 END;
 $$;
 SELECT pg_temp.be('a1');
 DO $$ BEGIN PERFORM pg_temp.ok('a1 turns Portfolio back on',
-  public.set_sharing(true, true, true, true) #>> '{sharing,portfolio}' = 'true'); END; $$;
-
--- A streak that was not kept up reads as 0.
-SELECT pg_temp.be('admin');
-UPDATE public.quest_stats SET streak_date = current_date - 2 WHERE user_id = pg_temp.u('a1');
-SELECT pg_temp.be('ca');
-DO $$ BEGIN PERFORM pg_temp.ok('a streak last kept two days ago shows as 0',
-  (pg_temp.row_of(public.counselor_caseload(), 'a1') #>> '{quest,streak}')::int = 0
-  AND (public.counselor_student(pg_temp.u('a1')) #>> '{quest,streak}')::int = 0
-  AND (public.counselor_student(pg_temp.u('a1')) #>> '{quest,best_streak}')::int = 6); END; $$;
-SELECT pg_temp.be('admin');
-UPDATE public.quest_stats SET streak_date = current_date - 1 WHERE user_id = pg_temp.u('a1');
-SELECT pg_temp.be('ca');
-DO $$ BEGIN PERFORM pg_temp.ok('a streak kept yesterday still shows',
-  (pg_temp.row_of(public.counselor_caseload(), 'a1') #>> '{quest,streak}')::int = 4); END; $$;
+  public.set_sharing(true, true, true) #>> '{sharing,portfolio}' = 'true'); END; $$;
 
 
 -- ── 11. Meeting requests ──────────────────────────────────────────────────────
@@ -1344,7 +1271,7 @@ BEGIN
   PERFORM pg_temp.ok('everyone already linked is still linked',
     jsonb_array_length(public.counselor_caseload()) = 3
     AND (public.counselor_me() #>> '{school,student_count}')::int = 3
-    AND public.counselor_student(pg_temp.u('a1')) #>> '{quest,title}' = 'A1MARK_QUEST');
+    AND public.counselor_student(pg_temp.u('a1')) #>> '{portfolio,activities,0,title}' = 'A1MARK_ACT');
 END;
 $$;
 SELECT pg_temp.be('cb');
@@ -1361,7 +1288,7 @@ BEGIN
   v := public.join_school(pg_temp.get('code_a'));
   PERFORM pg_temp.ok('the new code works', v #>> '{school,name}' = 'Guard School A');
   PERFORM pg_temp.ok('n2 shares everything',
-    public.set_sharing(true, true, true, true) #>> '{sharing,essays}' = 'true');
+    public.set_sharing(true, true, true) #>> '{sharing,essays}' = 'true');
   PERFORM pg_temp.put('req_n2', public.request_meeting('N2 request', ARRAY[now() + interval '2 days']) ->> 'id');
 END;
 $$;
@@ -1377,16 +1304,12 @@ BEGIN
     r ->> 'name' = 'Student' AND r -> 'grade' = 'null'::jsonb
     AND r -> 'college_list' = '{"reach": 0, "target": 0, "likely": 0, "total": 0}'::jsonb
     AND r -> 'portfolio' = '{"activities": 0, "awards": 0, "courses": 0, "has_gpa": false}'::jsonb
-    AND r -> 'quest' = '{"status": "none", "title": null, "started_at": null, "streak": null, "milestones_done": null,
-                         "milestones_total": null, "last_checkin_at": null}'::jsonb
     AND r -> 'essays' = '{"personal_statement": null, "supplements": 0, "supplements_done": 0}'::jsonb);
-  PERFORM pg_temp.ok('student page: the same student, with empty lists and no quest',
+  PERFORM pg_temp.ok('student page: the same student, with empty lists',
     d #>> '{student,name}' = 'Student'
     AND d #> '{portfolio,activities}' = '[]'::jsonb AND d #> '{portfolio,test_scores}' = '[]'::jsonb
     AND d #> '{portfolio,majors}' = '[]'::jsonb AND d #> '{portfolio,gpa_unweighted}' = 'null'::jsonb
     AND d -> 'college_list' = '{"schools": []}'::jsonb
-    AND d #>> '{quest,status}' = 'none' AND d #> '{quest,milestones}' = '[]'::jsonb
-    AND (d #>> '{quest,checkins}')::int = 0 AND d #> '{quest,title}' = 'null'::jsonb
     AND d -> 'essays' = '{"essays": []}'::jsonb
     AND jsonb_array_length(d -> 'requests') = 1);
 END;
@@ -1400,7 +1323,7 @@ BEGIN
   PERFORM pg_temp.ok('a3 leaves the school', public.leave_school() = '{"left": true}'::jsonb);
   PERFORM pg_temp.ok('and is linked to nothing', public.my_school() IS NULL);
   PERFORM pg_temp.refuses('leaving twice', 'SELECT public.leave_school()', 'not_linked');
-  PERFORM pg_temp.refuses('no sharing without a link', 'SELECT public.set_sharing(true, true, true, true)', 'not_linked');
+  PERFORM pg_temp.refuses('no sharing without a link', 'SELECT public.set_sharing(true, true, true)', 'not_linked');
 END;
 $$;
 SELECT pg_temp.be('admin');
@@ -1597,7 +1520,7 @@ BEGIN
   PERFORM pg_temp.ok('demo school: a real account entering its code is answered exactly like a wrong code',
     v = k_wrong AND current_setting('response.status', true) = '400' AND public.my_school() IS NULL);
   PERFORM pg_temp.refuses('demo school: so the real account has nothing to share with it',
-    'SELECT public.set_sharing(true, true, true, true)', 'not_linked');
+    'SELECT public.set_sharing(true, true, true)', 'not_linked');
   PERFORM pg_temp.refuses('demo school: and no meeting to ask for',
     $q$SELECT public.request_meeting('hello', ARRAY[now() + interval '1 day'])$q$, 'not_linked');
 
@@ -1641,9 +1564,9 @@ DECLARE
 BEGIN
   PERFORM pg_temp.ok('demo school: an account the owner flagged joins, with every switch off',
     v #>> '{school,name}' = 'Guard Demo School'
-    AND v -> 'sharing' = '{"college_list": false, "portfolio": false, "quest": false, "essays": false}'::jsonb);
+    AND v -> 'sharing' = '{"college_list": false, "portfolio": false, "essays": false}'::jsonb);
   PERFORM pg_temp.ok('demo school: and shares what it likes',
-    public.set_sharing(true, true, true, true) #>> '{sharing,portfolio}' = 'true');
+    public.set_sharing(true, true, true) #>> '{sharing,portfolio}' = 'true');
 END;
 $$;
 SELECT pg_temp.be('dc');
@@ -1665,7 +1588,7 @@ DO $$ BEGIN
   PERFORM pg_temp.ok('an ordinary school still takes that real account',
     public.join_school(pg_temp.get('code_a')) #>> '{school,name}' = 'Guard School A');
   PERFORM pg_temp.ok('who shares their Portfolio there',
-    public.set_sharing(false, true, false, false) #>> '{sharing,portfolio}' = 'true');
+    public.set_sharing(false, true, false) #>> '{sharing,portfolio}' = 'true');
 END; $$;
 SELECT pg_temp.be('ca');
 DO $$ BEGIN PERFORM pg_temp.ok('and the ordinary school''s counselor reads it',

@@ -820,7 +820,7 @@ def bt(w, monkeypatch):
     w.db.t.setdefault("outreach_finds", [])
     if "outreach_finds" not in fakedb.DEFAULTS:
         monkeypatch.setitem(fakedb.DEFAULTS, "outreach_finds", {"status": "searching", "purpose_hint": None,
-                                                                 "candidates": [], "quest_task_id": None})
+                                                                 "candidates": []})
         monkeypatch.setitem(fakedb.NOW_DEFAULTS, "outreach_finds", ("updated_at",))
     monkeypatch.setattr(svc, "_now", lambda: fake.now)
     monkeypatch.setattr(usage, "_now", lambda: fake.now)
@@ -1029,8 +1029,7 @@ def finds_table(w, monkeypatch):
     w.db.t.setdefault("outreach_finds", [])
     if "outreach_finds" not in fakedb.DEFAULTS:
         monkeypatch.setitem(fakedb.DEFAULTS, "outreach_finds", {"status": "searching", "purpose_hint": None,
-                                                                 "candidates": [], "picks": [],
-                                                                 "quest_task_id": None})
+                                                                 "candidates": [], "picks": []})
         monkeypatch.setitem(fakedb.NOW_DEFAULTS, "outreach_finds", ("updated_at",))
     svc._WORKING.clear()
     yield w

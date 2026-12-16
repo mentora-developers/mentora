@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { requireUser } from "../lib/auth.js";
 import { agentsApi, agentErrorMessage, finishGmailReturn } from "../lib/agentsApi.js";
-import { questTaskFor, rememberQuestTask } from "../lib/questLink.js";
 import { BEAKER_LINES } from "../lib/agents/registry.js";
 import StepRail from "../components/agents/StepRail.jsx";
 import { MascotSays } from "../components/agents/SpeechBubble.jsx";
@@ -17,7 +16,6 @@ import BatchStep, { mergeCard, mergeFindCards, reviewPath } from "../components/
 import ResearchStep from "../components/agents/outreach/ResearchStep.jsx";
 import BeakerAtWork from "../components/agents/outreach/BeakerAtWork.jsx";
 import GmailConnectSheet from "../components/agents/outreach/GmailConnectSheet.jsx";
-import QuestTaskBanner from "../components/quest/QuestTaskBanner.jsx";
 import { mergeProgress } from "../components/agents/outreach/ProgressChecklist.jsx";
 import { mergeScreen } from "../components/agents/screen/screenModel.js";
 import {
@@ -40,16 +38,13 @@ import { useIsMobile } from "../hooks/useIsMobile.js";
 // A named person: Who -> Details -> research and draft -> its review page,
 // with the look-alike pick and Beaker's one question as before.
 //
-// Query: ?goal= or ?name=&org=&url= prefill the Who step (Quest's "Do it with
-// Beaker", the board's "Draft with Beaker"), ?find=<id> resumes a find at the
+// Query: ?goal= or ?name=&org=&url= prefill the Who step (the board's "Draft
+// with Beaker"), ?find=<id> resumes a find at the
 // pick (or the drafting, once it has drafts; the page puts it there itself so
 // a reload lands back in the flow), and ?purpose=&voice=&note= carry what the
 // chat advisor already asked. ?try=<id> resumes a named-person draft from
 // status (a look-alike pick or Beaker's question still waiting).
-// ?gmail=connected|denied|no_send|error is Google sending the student back,
-// ?quest_task=<id> is a Quest task's "Do it with Beaker" (kept in
-// src/lib/questLink.js, sent with the find and the draft, and shown as the
-// banner back to Quest).
+// ?gmail=connected|denied|no_send|error is Google sending the student back.
 //
 // The Who step's "Help me figure it out" (GoalQuiz) writes a goal into the
 // box and, from the same answers, preselects the purpose on Details and, for
@@ -145,8 +140,6 @@ export default function OutreachNewPage({ navigate, api = REAL_API, search }) {
   const isMobile = useIsMobile();
   const ink = useAgentInk();
   const params = useMemo(() => readParams(search ?? (typeof window !== "undefined" ? window.location.search : "")), [search]);
-  // Before the first render, so the banner and the first call both see it.
-  useState(() => rememberQuestTask(search ?? (typeof window !== "undefined" ? window.location.search : ""), "beaker"));
 
   const [phase, setPhase] = useState("loading");   // loading | ready | error
   const [userId, setUserId] = useState(null);
@@ -530,9 +523,7 @@ export default function OutreachNewPage({ navigate, api = REAL_API, search }) {
     setStep("finding");
     setRunning("find");
     try {
-      const res = await api.findPeople(goal.trim(), {
-        questTaskId: questTaskFor("beaker")?.id ?? null, onEvent, signal: ctl.signal,
-      });
+      const res = await api.findPeople(goal.trim(), { onEvent, signal: ctl.signal });
       if (!alive.current) return;
       setFindParam(res.find.id);
       showFind(res.find);
@@ -614,7 +605,7 @@ export default function OutreachNewPage({ navigate, api = REAL_API, search }) {
     setStep("research");
     setRunning("draft");
     try {
-      const final = await api.draft(body, onEvent, { signal: ctl.signal, questTaskId: questTaskFor("beaker")?.id ?? null });
+      const final = await api.draft(body, onEvent, { signal: ctl.signal });
       if (final?.type === "draft" && final.contact?.id) {
         try { if (userId) sessionStorage.removeItem(FLOW_KEY(userId)); } catch { /* nothing saved */ }
         navigate?.(`/agents/outreach/${final.contact.id}`);
@@ -799,7 +790,6 @@ export default function OutreachNewPage({ navigate, api = REAL_API, search }) {
   return (
     <div data-sidebar-offset style={pagePad}>
       <div style={{ maxWidth: 760, margin: "0 auto", width: "100%" }}>
-        <QuestTaskBanner agent="beaker" navigate={navigate} style={{ marginBottom: 12 }} />
         <button type="button" className="ag-focus" onClick={() => navigate?.(BOARD)}
           style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "0 6px", marginLeft: -6,
             border: "none", background: "none", cursor: "pointer", fontFamily: SANS, fontSize: "0.98rem", fontWeight: 700,

@@ -57,12 +57,7 @@ class StudentState(TypedDict, total=False):
 
     # ── Identity ──────────────────────────────────────────────────────────────
     user_id: str
-    node_id: Optional[str]  # set when a chat conversation is scoped to one roadmap node
     chat_id: Optional[str]  # the chat_sessions row this conversation is saved in, when the page sends it
-    # Where the student is talking from: "quest" for the Quest page's side
-    # panel (its own section at the end of the prompt, and change_today_task),
-    # None for the Chat page. Declared, or LangGraph drops it between nodes.
-    surface: Optional[str]
 
     # ── Profile (loaded from Supabase on each request) ────────────────────────
     profile: ProfileSnapshot
@@ -87,7 +82,6 @@ class StudentState(TypedDict, total=False):
     _awards: list[dict[str, Any]]
     _courses: list[dict[str, Any]]
     _scores: list[dict[str, Any]]
-    _quest: Optional[dict[str, Any]]
     _college_list: list[dict[str, Any]]
     _outreach: list[dict[str, Any]]
     _outreach_tries_left: Optional[int]
@@ -105,9 +99,7 @@ class StudentState(TypedDict, total=False):
     _deleted_titles: list[str]
     _recent_research: list[str]
     _chat_topics: list[str]
-    _roadmap_nodes: list[dict[str, Any]]
     _portfolio_summary: list[dict[str, Any]]
-    _node_context: Optional[dict[str, Any]]
     _system_prompt: str
     # The same prompt as two blocks, so the shared one caches across students.
     _system_shared: str

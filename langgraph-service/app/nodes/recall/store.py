@@ -1,11 +1,10 @@
 """
 Saving what a student says, and running memory work in the background.
 
-A memory is one line in their own words: a chat message, a Quest check-in, or
-the answer to a check-in's follow-up question. It is saved exactly as written
-(clipped to 500 characters), with where it was said and when. Saving happens
-after the thing it came from has already landed, in the background, so a slow
-or failed save can never cost a check-in, a streak or a chat reply.
+A memory is one line in their own words: a chat message. It is saved exactly
+as written (clipped to 500 characters), with where it was said and when.
+Saving happens after the reply has already landed, in the background, so a
+slow or failed save can never cost a chat reply.
 
 Nothing is saved when memory is off for the student (profiles.memory_enabled),
 when there is no OpenAI key, or when safety.worth_saving says no.
@@ -24,10 +23,10 @@ logger = logging.getLogger(__name__)
 
 MAX_BODY = 500
 MAX_CONTEXT = 120
-# Newest kept, oldest dropped. About four years of daily check-ins; the cap
-# exists so one student's memories cannot grow without bound.
+# Newest kept, oldest dropped. The cap exists so one student's memories cannot
+# grow without bound.
 MEMORY_CAP = 1500
-SOURCES = {"chat", "checkin", "followup"}
+SOURCES = {"chat"}
 
 
 # ── Background work ───────────────────────────────────────────────────────────
@@ -65,8 +64,8 @@ def chat_key(body: str) -> str:
 
 
 def memory_text(body: str, context: str = "") -> str:
-    """What gets embedded: the words, led by where they were said, so a check-in
-    about a task is findable by the task ("problems with the dataset")."""
+    """What gets embedded: the words, led by where they were said when there
+    is a context, so a line is findable by its topic too."""
     return f"{context}: {body}" if context else body
 
 
@@ -96,7 +95,7 @@ SAVE_BATCH = 50  # rows per database call; each carries a 1536-number vector
 
 
 async def remember(user_id: str, *, body: str, source: str, dedupe_key: str, context: str = "",
-                   quest_id: Optional[str] = None, created_at: Optional[datetime] = None,
+                   created_at: Optional[datetime] = None,
                    enabled: Optional[bool] = None, started: Optional[datetime] = None) -> bool:
     """Save one thing they said. True if it was saved (or already was).
 
@@ -105,7 +104,7 @@ async def remember(user_id: str, *, body: str, source: str, dedupe_key: str, con
     began, so that if they delete everything while the save is under way, the
     save loses (see remember_many)."""
     item = {"body": body, "source": source, "dedupe_key": dedupe_key, "context": context,
-            "quest_id": quest_id, "created_at": created_at}
+            "created_at": created_at}
     return await remember_many(user_id, [item], enabled=enabled, started=started) == 1
 
 
@@ -115,8 +114,8 @@ async def remember_many(user_id: str, items: list[dict], *, enabled: Optional[bo
     one, the backfill a student's whole history. Returns how many were saved
     (or already were), 0 when nothing was written. Never raises.
 
-    Each item has body, source and dedupe_key, and optionally context, quest_id
-    and created_at (a datetime: a backfilled line keeps the day it was said).
+    Each item has body, source and dedupe_key, and optionally context and
+    created_at (a datetime: a backfilled line keeps the day it was said).
 
     The write itself checks the student's switch and whether they have deleted
     their memory since `started` (default: now, before the embedding call), in
@@ -135,7 +134,7 @@ async def remember_many(user_id: str, items: list[dict], *, enabled: Optional[bo
         seen.add(key)
         when = item.get("created_at")
         rows.append({"body": body, "context": context, "source": item["source"],
-                     "quest_id": item.get("quest_id"), "dedupe_key": key,
+                     "dedupe_key": key,
                      "embedding_model": embed.model_label(), "created_at": when.isoformat() if when else None})
         texts.append(memory_text(body, context))
     if not rows:

@@ -3,7 +3,6 @@ import { motion, AnimatePresence, useInView, useScroll, useTransform, useSpring 
 import { supabase } from "../lib/supabase";
 import { FixedTheme } from "../lib/ThemeContext.jsx";
 import PortfolioShot, { PORTFOLIO_SHOT } from "../components/landingShots/PortfolioShot.jsx";
-import QuestShot, { QUEST_SHOT } from "../components/landingShots/QuestShot.jsx";
 import AgentPanels from "../components/landingShots/AgentPanels.jsx";
 
 // ─── Tokens ───────────────────────────────────────────────────────────────────
@@ -295,59 +294,10 @@ function LaptopRecord() {
 }
 
 
-// ─── Visual 3: Phone showing Quest ────────────────────────────────────────────
-// The real Quest home screen (landingShots/QuestShot.jsx), laid out at a
-// 360 x 725 phone and scaled into the 268 x 540 screen.
-const PHONE_SCREEN = { w: 268, h: 540 };
-
-function PhoneQuest() {
-  const ref = useRef(null);
-  const iv  = useInView(ref, { once: true, margin: "-50px" });
-  return (
-    <div ref={ref} aria-hidden="true" style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", padding: "3rem 0 1rem" }}>
-      <div style={{ position: "absolute", width: 520, height: 400, borderRadius: "50%",
-        background: "radial-gradient(ellipse,rgba(29,78,216,0.15),transparent 65%)", pointerEvents: "none", top: "10%", zIndex: 0 }}/>
-      <motion.div
-        initial={{ opacity: 0, y: 80, rotateX: 58, rotateY: -14 }}
-        animate={iv ? { opacity: 1, y: [0,-14,0], rotateX: 38, rotateY: [-8,-6,-8], rotateZ: [0,0.6,0] } : {}}
-        transition={{
-          opacity:  { duration: 0.7, ease: EASE },
-          y:        { duration: 6, repeat: Infinity, ease: "easeInOut", delay: 0.8 },
-          rotateX:  { duration: 1.2, ease: EASE },
-          rotateY:  { duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.8 },
-          rotateZ:  { duration: 9, repeat: Infinity, ease: "easeInOut", delay: 0.8 },
-        }}
-        style={{ transformPerspective: 1100, position: "relative", zIndex: 1, width: 290,
-          borderRadius: 52, background: "#1c1c1e",
-          boxShadow: "0 20px 60px rgba(0,0,0,0.5), 0 0 0 1.5px rgba(255,255,255,0.08)" }}>
-        <div style={{ borderRadius: 52, border: "11px solid #1c1c1e", background: "#000" }}>
-          <div style={{ height: 52, background: "#000", position: "relative", borderTopLeftRadius: 41, borderTopRightRadius: 41 }}>
-            <div style={{ position: "absolute", top: 10, left: "50%", transform: "translateX(-50%)",
-              width: 110, height: 28, borderRadius: 999, background: "#000", border: "1px solid rgba(255,255,255,0.07)" }}/>
-            <span style={{ position: "absolute", left: 14, top: 15, fontFamily: SANS, fontSize: "0.6rem", fontWeight: 700, color: "rgba(255,255,255,0.9)" }}>9:41</span>
-          </div>
-          <div style={{ height: PHONE_SCREEN.h, position: "relative", overflow: "hidden", background: "#F5F5F5" }}>
-            <FixedTheme>
-              <div style={{ width: QUEST_SHOT.w, height: QUEST_SHOT.h, transform: `scale(${PHONE_SCREEN.w / QUEST_SHOT.w})`,
-                transformOrigin: "0 0" }}>
-                <QuestShot/>
-              </div>
-            </FixedTheme>
-          </div>
-          <div style={{ height: 20, background: "#000", display: "flex", alignItems: "center", justifyContent: "center",
-            borderBottomLeftRadius: 41, borderBottomRightRadius: 41 }}>
-            <div style={{ width: 100, height: 4, borderRadius: 999, background: "rgba(255,255,255,0.18)" }}/>
-          </div>
-        </div>
-      </motion.div>
-    </div>
-  );
-}
-
-// ─── Visual 4: Chat window ────────────────────────────────────────────────────
+// ─── Visual 2: Chat window ────────────────────────────────────────────────────
 const CHAT_SCRIPT = [
   { role: "user", text: "What should I focus on this semester to stand out for CS programs?" },
-  { role: "ai",   text: "Great question. Based on your Quest, two moves matter most right now:\n\n**1. Ship one real project.** A working robotics app says far more than another club membership.\n\n**2. Protect your math trajectory.** Strong calculus signals you're ready for rigorous CS coursework." },
+  { role: "ai",   text: "Great question. Based on your record, two moves matter most right now:\n\n**1. Ship one real project.** A working robotics app says far more than another club membership.\n\n**2. Protect your math trajectory.** Strong calculus signals you're ready for rigorous CS coursework." },
   { role: "user", text: "How do I make the project actually stand out?" },
   { role: "ai",   text: "Solve a problem *you* genuinely have, then write up how you approached it. Showing how you think is more compelling than a polished screenshot." },
   { role: "user", text: "Got it. Anything for my application essay?" },
@@ -839,20 +789,12 @@ export default function LandingPage() {
           visual={<LaptopRecord/>}
           center
           flip={false}/>
-
-        <div style={{ marginTop: "-6.5rem" }}>
-          <FeatureRow
-            num="02" italic="Move" rest="forward every day."
-            body="Pick one project and Quest splits it into milestones, then hands you one small task each day. Check in with what you did to keep your streak going."
-            visual={<PhoneQuest/>}
-            flip={true}/>
-        </div>
       </div>
 
       {/* The agents: three cards that open on hover */}
       <section style={{ maxWidth: 1120, margin: "0 auto", padding: "4.5rem clamp(1.25rem,4vw,2.5rem) 2rem" }}>
         <FadeUp style={{ textAlign: "center", marginBottom: "2.8rem" }}>
-          <FeatureNumber>03</FeatureNumber>
+          <FeatureNumber>02</FeatureNumber>
           <Heading italic="Meet" rest="your agents." size="clamp(2rem,3.6vw,2.9rem)"/>
           <p style={{ fontFamily: BODY, fontWeight: 300, fontSize: "1.02rem", color: MUT,
             lineHeight: 1.85, margin: "1.6rem auto 0", maxWidth: 520 }}>
@@ -866,7 +808,7 @@ export default function LandingPage() {
       <ScrollScale>
         <section style={{ maxWidth: 900, margin: "0 auto", padding: "4.5rem clamp(1.25rem,4vw,2.5rem) 5rem", textAlign: "center" }}>
           <FadeUp style={{ marginBottom: "2.8rem", display: "inline-block" }}>
-            <FeatureNumber>04</FeatureNumber>
+            <FeatureNumber>03</FeatureNumber>
             <Heading italic="Ask" rest="anything, anytime." size="clamp(2rem,3.6vw,2.9rem)"/>
             <p style={{ fontFamily: BODY, fontWeight: 300, fontSize: "1.02rem", color: MUT,
               lineHeight: 1.85, margin: "1.6rem auto 0", maxWidth: 480 }}>

@@ -3,7 +3,7 @@ Agent budgets: spend, refund and count what is left.
 
 The counts live in agent_usage, one row per (student, agent, kind, bucket),
 and only change through agent_bump_usage (an atomic check-and-increment, with
-the same dev-email bypass as Quest) and agent_refund_usage. The bucket is
+the dev-email bypass) and agent_refund_usage. The bucket is
 "all" for a lifetime cap and the UTC date for a daily one. Not the student's
 own date: profiles.timezone is theirs to edit, and a day counted in it could
 be restarted by moving the zone (registry.py).
@@ -25,7 +25,7 @@ from typing import Optional
 
 from app.db.supabase import get_supabase
 from app.nodes.agents.registry import get_agent
-from app.nodes.quest.schedule import valid_zone
+from app.nodes.common import valid_zone
 
 logger = logging.getLogger(__name__)
 

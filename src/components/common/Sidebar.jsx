@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import FeedbackModal from "./FeedbackModal.jsx";
 import { useTheme } from "../../lib/ThemeContext.jsx";
-import { isEnabled } from "../../lib/features.js";
+import { HOME_PATH, isEnabled } from "../../lib/features.js";
 import { readableOn } from "../../lib/theme.js";
-import { useQuest } from "../../lib/QuestContext.jsx";
-import { Flame, TreasureMapIcon } from "../quest/questUi.jsx";
 import { PixelBeakIcon } from "../ui/PixelIcons.jsx";
 
 const FONT = "'Outfit', 'Raleway', sans-serif";
@@ -35,13 +33,8 @@ const icon = (children) => (
 );
 
 const TOP_NAV = [
-  { key: "scorecard", label: "Scorecard", path: "/scorecard",
-    icon: icon(<><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></>) },
-  { key: "quest", label: "Quest", path: "/quest", icon: <TreasureMapIcon strokeWidth={1.8} /> },
   { key: "colleges", label: "College List", path: "/college-list",
     icon: icon(<><path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></>) },
-  { key: "roadmap", label: "Roadmap", path: "/roadmap",
-    icon: icon(<><line x1="6" y1="3" x2="6" y2="15" /><circle cx="18" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M18 9a9 9 0 0 1-9 9" /></>) },
   { key: "chat", label: "Chat", path: "/chat",
     icon: icon(<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />) },
   { key: "portfolio", label: "Portfolio", path: "/portfolio",
@@ -73,38 +66,6 @@ function NavItem({ label, icon: glyph, active, onClick, collapsed, accentRgb, ac
       }}>
       <span style={{ display: "flex", flexShrink: 0 }}>{glyph}</span>
       {!collapsed && <span style={{ whiteSpace: "nowrap" }}>{label}</span>}
-    </button>
-  );
-}
-
-/** The streak: a live campfire and the count beside it, no chip. Lit once
- *  today's task is done (or it is a rest day), dim while it is still open. */
-function Streak({ collapsed, onClick }) {
-  const { summary } = useQuest();
-  if (!summary || (!summary.ever && !summary.has_quest)) return null;
-  const lit = ["done", "rest"].includes(summary.today_state);
-  const open = ["open", "blocked"].includes(summary.today_state);
-  const label = `${summary.streak} day streak, level ${summary.level}.${open ? " Today's task is still open." : ""} Open Quest`;
-  return (
-    <button type="button" onClick={onClick} aria-label={label} title={label} className="sidebar-item"
-      style={{
-        display: "flex", flexDirection: collapsed ? "column" : "row", alignItems: "center",
-        gap: collapsed ? 2 : 10, margin: "16px 0 4px", padding: collapsed ? "6px 0" : "6px 8px",
-        background: "transparent", border: "none", borderRadius: 14, cursor: "pointer", fontFamily: FONT,
-        width: collapsed ? 56 : "100%", flexShrink: 0, "--hover": "rgba(20,20,19,0.04)",
-      }}>
-      <Flame size={collapsed ? 32 : 44} lit={lit} animate={lit} streak={summary.streak} />
-      <span style={{ display: "flex", flexDirection: "column", alignItems: collapsed ? "center" : "flex-start" }}>
-        <span style={{ fontSize: collapsed ? 19 : 30, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.02em",
-          color: lit ? INK : "#6a6760" }}>
-          {summary.streak}
-        </span>
-        {!collapsed && (
-          <span style={{ fontSize: 13, fontWeight: 700, color: INK_2, marginTop: 4, whiteSpace: "nowrap" }}>
-            day streak
-          </span>
-        )}
-      </span>
     </button>
   );
 }
@@ -157,7 +118,7 @@ export default function Sidebar({ activePath, navigate }) {
         </svg>
       </button>
 
-      <button type="button" onClick={() => navigate("/quest")} aria-label="Mentorable home"
+      <button type="button" onClick={() => navigate(HOME_PATH)} aria-label="Mentorable home"
         style={{ display: "flex", alignItems: "center", gap: 10, padding: collapsed ? 0 : "0 8px", background: "none",
           border: "none", cursor: "pointer", flexShrink: 0 }}>
         <img src="/favicon.png" alt="" width={34} height={34} style={{ display: "block", borderRadius: "50%" }} />
@@ -168,9 +129,7 @@ export default function Sidebar({ activePath, navigate }) {
         )}
       </button>
 
-      {isEnabled("quest") && <Streak collapsed={collapsed} onClick={() => navigate("/quest")} />}
-
-      <nav style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 8, alignItems: collapsed ? "center" : "stretch" }}>
+      <nav style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 20, alignItems: collapsed ? "center" : "stretch" }}>
         {TOP_NAV.filter((i) => isEnabled(i.key)).map(item)}
       </nav>
 

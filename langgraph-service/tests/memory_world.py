@@ -1,8 +1,8 @@
 """
-The shared world for the memory flow tests: an in-memory database
-(tests/fakedb.py), a scripted model, a fake embedder that maps texts sharing
-words to nearby vectors, and a clock the Quest service reads. The `w` fixture
-in conftest.py builds one per test and patches it into the app.
+The shared world for the flow tests: an in-memory database (tests/fakedb.py),
+a model that refuses any call a test did not script for itself, and a fake
+embedder that maps texts sharing words to nearby vectors. The `w` fixture in
+conftest.py builds one per test and patches it into the app.
 """
 import asyncio
 import hashlib
@@ -10,7 +10,6 @@ import math
 import os
 import sys
 import types
-from datetime import datetime, timezone
 from types import SimpleNamespace as NS
 
 for _k in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "ANTHROPIC_API_KEY",
@@ -22,8 +21,7 @@ sys.modules.setdefault("app.db.supabase", _stub)
 
 from tests.fakedb import FakeDB, crude_lexemes  # noqa: E402
 
-START = datetime(2026, 9, 21, 16, 0, tzinfo=timezone.utc)
-U, V, TZ = "11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222", "America/New_York"
+U, V = "11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"
 REAL_SLEEP = asyncio.sleep
 
 
@@ -37,20 +35,16 @@ def fake_vector(text):
 
 
 class World:
-    """The fake database, the scripted model, the fake embedder and the clock."""
+    """The fake database, the model stand-in and the fake embedder."""
 
     def __init__(self):
         self.db = FakeDB()
-        self.now = START
-        self.prompts = []            # (tool name, prompt) for every scripted model call
-        self.sensitive = False       # what the check-in reply says about the line (None: leaves it out)
-        self.followup = "Which part did you get working?"
+        self.prompts = []            # (tool name, prompt) for every model call that reached the stand-in
         self.emb = {"calls": 0, "mode": "ok", "delay": 0.0}
         for uid in (U, V):
             self.db.t["profiles"].append({
                 "id": uid, "full_name": "Ada", "grade_level": 11, "timezone": None, "narrative": {},
-                "candidate_majors": [], "target_colleges": [], "quest_suggestions": [],
-                "quest_suggestions_key": None, "memory_enabled": True, "chat_signals": []})
+                "candidate_majors": [], "target_colleges": [], "memory_enabled": True, "chat_signals": []})
 
     @property
     def profile(self):
@@ -60,30 +54,12 @@ class World:
         return [m for m in self.db.t["student_memories"]
                 if m["user_id"] == uid and all(m.get(k) == v for k, v in match.items())]
 
-    def last_prompt(self, name):
-        return [p for n, p in self.prompts if n == name][-1]
-
     async def fake_create(self, **kw):
-        name = kw["tools"][0]["name"]
-        prompt = kw["messages"][0]["content"]
-        self.prompts.append((name, prompt))
-        if name == "save_quest_plan":
-            inp = {"title": "Club scheduler app", "summary": "An app clubs use.", "goal_kind": "passion_project",
-                   "direction": "An app three clubs use by spring.",
-                   "milestones": [{"title": "Build the signup screen", "description": "Write the python code for it.", "days": 4},
-                                  {"title": "Test with a club", "description": "Get one club to try it.", "days": 4},
-                                  {"title": "Polish", "description": "Fix what they found.", "days": 4}]}
-        elif name == "set_task":
-            inp = {"title": "Code the signup screen", "detail": "The form and its checks.", "minutes": 25}
-        elif name == "reply_to_checkin":
-            body = prompt.split('"""')[1] if '"""' in prompt else ""
-            thin = len(body.split()) < 6
-            inp = {"reply": "Nice, that is real progress.", "thin": thin, "followup": self.followup if thin else ""}
-            if self.sensitive is not None:
-                inp["sensitive"] = self.sensitive
-        else:
-            raise AssertionError(name)
-        return NS(stop_reason="tool_use", content=[NS(type="tool_use", name=name, input=inp)])
+        """The shared Anthropic client. Tests that need a model reply patch the
+        call they exercise; anything that reaches here was not expected."""
+        name = (kw.get("tools") or [{}])[0].get("name")
+        self.prompts.append((name, kw.get("messages")))
+        raise AssertionError(f"unexpected model call: {name}")
 
     async def fake_embed(self, model, input, dimensions):
         self.emb["calls"] += 1

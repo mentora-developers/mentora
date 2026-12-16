@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { MascotSays } from "../SpeechBubble.jsx";
 import { BEAKER_LINES } from "../../../lib/agents/registry.js";
-import { formatDay, parseDay } from "../../../lib/quest.js";
+import { formatDay, parseDay } from "../../../lib/dates.js";
 import { AMBER_TEXT, SANS, TEXT_MUTED } from "../agentUi.js";
 import { Button, Card, Counter, FieldLabel, Heading, INPUT_CLASS, LinkButton, Notice, inputStyle } from "./flowUi.jsx";
 import { FOLLOWUP_MAX, FOLLOWUP_MAX_WORDS, wordCount } from "./options.js";

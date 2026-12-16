@@ -3,14 +3,12 @@ import { motion } from "framer-motion";
 import FeedbackModal from "./FeedbackModal.jsx";
 import { useTheme } from "../../lib/ThemeContext.jsx";
 import { isEnabled } from "../../lib/features.js";
-import { useQuest } from "../../lib/QuestContext.jsx";
-import { Flame, TreasureMapIcon } from "../quest/questUi.jsx";
 import { PixelBeakIcon } from "../ui/PixelIcons.jsx";
 import { TEXT_MUTED } from "../ui/tokens.js";
 
 const FONT = "'Outfit', 'Raleway', sans-serif";
 
-// Labels sit at the text floor (0.9rem). Six of them fit from 360px up; on a
+// Labels sit at the text floor (0.9rem). Five of them fit from 360px up; on a
 // narrower phone only the active tab shows its word; the others are hidden
 // visually only, so screen readers still read every tab's name.
 const NAV_CSS = `
@@ -19,40 +17,12 @@ const NAV_CSS = `
 
 const NAV_ITEMS = [
   {
-    key: "scorecard",
-    label: "Scorecard",
-    path: "/scorecard",
-    icon: (active) => (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.5 : 2} strokeLinecap="round" strokeLinejoin="round">
-        <line x1="18" y1="20" x2="18" y2="10"/>
-        <line x1="12" y1="20" x2="12" y2="4"/>
-        <line x1="6" y1="20" x2="6" y2="14"/>
-      </svg>
-    ),
-  },
-  {
-    key: "quest",
-    label: "Quest",
-    path: "/quest",
-    icon: (active) => <QuestTabIcon active={active} />,
-  },
-  {
     key: "colleges",
     label: "Colleges",
     path: "/college-list",
     icon: (active) => (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.5 : 2} strokeLinecap="round" strokeLinejoin="round">
         <path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>
-      </svg>
-    ),
-  },
-  {
-    key: "roadmap",
-    label: "Roadmap",
-    path: "/roadmap",
-    icon: (active) => (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.5 : 2} strokeLinecap="round" strokeLinejoin="round">
-        <line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>
       </svg>
     ),
   },
@@ -94,30 +64,6 @@ const NAV_ITEMS = [
     ),
   },
 ];
-
-// The Quest tab carries the streak on phones, where there is no sidebar: the
-// map, with a badge holding the flame and the day count. The flame is lit once
-// today's task is done.
-function QuestTabIcon({ active }) {
-  const { summary } = useQuest();
-  const lit = !!summary && ["done", "rest"].includes(summary.today_state);
-  const streak = summary?.streak || 0;
-  return (
-    <span style={{ position: "relative", display: "inline-flex" }}>
-      <TreasureMapIcon size={22} strokeWidth={active ? 2.5 : 2} />
-      {streak > 0 && (
-        <span style={{
-          position: "absolute", right: -16, top: -9, height: 20, display: "inline-flex", alignItems: "center", gap: 1,
-          padding: "0 5px 0 3px", borderRadius: 99, background: "#fff", boxSizing: "border-box",
-          border: `1.5px solid ${lit ? "#FF8A00" : "#d6d5d2"}`, color: lit ? "#C24E00" : TEXT_MUTED,
-          fontFamily: FONT, fontWeight: 800, fontSize: "0.9rem", lineHeight: 1,
-        }}>
-          <Flame size={11} lit={lit} streak={streak} />{streak}
-        </span>
-      )}
-    </span>
-  );
-}
 
 export default function MobileNav({ activePath, navigate }) {
   const [feedbackOpen, setFeedbackOpen] = useState(false);

@@ -5,14 +5,13 @@ import { Card, LINK_CLASS, SR_ONLY } from "../ui/kit.jsx";
 import {
   AMBER_BG, AMBER_TEXT, BORDER, FOCUS_CLASS, RADIUS, SANS, SURFACE, TEXT, TEXT_MID, TEXT_MUTED, useAgentInk,
 } from "../ui/tokens.js";
-import { essayCell, gradeOf, listCell, questCell, sharesNothing, shortMark, streakCell } from "./caseloadRules.js";
+import { essayCell, gradeOf, listCell, sharesNothing, shortMark } from "./caseloadRules.js";
 import { AttentionMarks, ROW_CLASS, SKEL_CLASS, gradeLine, linkProps, recordPath, studentPath, toDate } from "./counselorUi.jsx";
 
 // The caseload as a dense grid: one line per student, so a laptop screen holds
-// the whole of a small caseload. Milestones and the personal statement's stage
-// are small bars, the College List is its three counts (a zero under Likely in
-// amber), then the streak, the record link and why a student may need the
-// counselor. Every bar has a number or a word beside it and a sentence for a
+// the whole of a small caseload. The College List is its three counts (a zero
+// under Likely in amber), the personal statement's stage is small bars, then
+// the record link and why a student may need the counselor. Every bar has a number or a word beside it and a sentence for a
 // screen reader, so nothing is said by colour or length alone. The longer
 // details (word counts, supplements, the note on a list's balance, the
 // portfolio's counts) are on the student's page.
@@ -23,8 +22,7 @@ import { AttentionMarks, ROW_CLASS, SKEL_CLASS, gradeLine, linkProps, recordPath
 
 const RULE = "#d9d0c6";        // the line between columns
 const ROW_LINE = "#d3cac0";    // the line between rows and under the header
-const BAR_OFF = "#ddd7ce";     // a milestone or stage not reached yet
-const BAR_HELD = "#86817a";    // a paused quest's done milestones (3.9:1 on white)
+const BAR_OFF = "#ddd7ce";     // a stage not reached yet
 const AMBER_LINE = "#f3d9a4";
 const MARK_STAMP = { request: "letter" };
 const NUMS = "lining-nums tabular-nums";
@@ -34,8 +32,6 @@ const NUMS = "lining-nums tabular-nums";
 const COLS = [
   { key: "student", width: 0 },
   { key: "grade", width: 5.5 },
-  { key: "quest", width: 10.75 },
-  { key: "streak", width: 6 },   // "100 days" on one line
   { key: "list", width: 11 },
   { key: "essays", width: 9.75 },
   { key: "record", width: 7.5 },
@@ -105,8 +101,8 @@ function MeetingLine({ row, style }) {
 }
 
 /** A row of small bars, `filled` of them lit. Decorative: the words beside
- *  them say the same. `held` greys the lit ones (a paused quest). */
-function Bars({ count, filled, held = false, narrow = false }) {
+ *  them say the same. */
+function Bars({ count, filled, narrow = false }) {
   const ink = useAgentInk();
   if (!count) return null;
   const many = count > 5;
@@ -115,7 +111,7 @@ function Bars({ count, filled, held = false, narrow = false }) {
     <span aria-hidden="true" style={{ display: "inline-flex", gap: many ? 2 : 3, flexShrink: 0 }}>
       {Array.from({ length: count }, (_, i) => (
         <span key={i} style={{ width, height: 10, borderRadius: 3,
-          background: i < filled ? (held ? BAR_HELD : ink.button.bg) : BAR_OFF }} />
+          background: i < filled ? ink.button.bg : BAR_OFF }} />
       ))}
     </span>
   );
@@ -131,29 +127,6 @@ function Measured({ bars, text, words, quiet }) {
         <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{text}</span>
       </span>
       <span style={SR_ONLY}>{words}</span>
-    </>
-  );
-}
-
-function QuestValue({ quest }) {
-  const c = questCell(quest);
-  return <Measured bars={<Bars count={c.bars} filled={c.done} held={c.held} />} text={c.text} words={c.words} quiet={c.quiet} />;
-}
-
-/** The streak. In the grid its column says "Streak"; a card spells it out. */
-function StreakValue({ quest, spelled = false }) {
-  const c = streakCell(quest);
-  const paused = c.text === "Paused";
-  const shown = spelled && c.text && !paused ? c.words : c.text;
-  return (
-    <>
-      {shown && (
-        <span aria-hidden="true" style={{ fontVariantNumeric: NUMS, ...(spelled ? null : { whiteSpace: "nowrap" }),
-          ...(paused ? { ...QUIET, fontWeight: 600 } : null) }}>
-          {shown}
-        </span>
-      )}
-      <span style={SR_ONLY}>{c.words}</span>
     </>
   );
 }
@@ -233,7 +206,7 @@ function ShortMarks({ marks }) {
   );
 }
 
-/** A student who shares none of the four sections: one quiet line. */
+/** A student who shares none of the three sections: one quiet line. */
 function NothingShared() {
   return (
     <span style={{ ...QUIET, fontSize: "0.95rem", display: "inline-flex", alignItems: "center", gap: 8 }}>
@@ -327,8 +300,6 @@ export default function CaseloadTable({ rows, marksFor, sort, onSort, navigate, 
           <tr>
             <SortHeader label="Student" sortKey="name" sort={sort} onSort={onSort} first />
             <SortHeader label="Grade" sortKey="grade" sort={sort} onSort={onSort} />
-            <PlainHeader label="Quest" note="milestones done" />
-            <PlainHeader label="Streak" />
             <PlainHeader label="College list" counts />
             <PlainHeader label="Essays" note="statement stage" />
             <PlainHeader label="Portfolio" />
@@ -368,11 +339,9 @@ export default function CaseloadTable({ rows, marksFor, sort, onSort, navigate, 
                   {grade ?? <><span aria-hidden="true">Not set</span><span style={SR_ONLY}>No grade on file</span></>}
                 </td>
                 {sharesNothing(row) ? (
-                  <td colSpan={5} style={CELL}><NothingShared /></td>
+                  <td colSpan={3} style={CELL}><NothingShared /></td>
                 ) : (
                   <>
-                    <td style={CELL}><QuestValue quest={row.quest} /></td>
-                    <td style={CELL}><StreakValue quest={row.quest} /></td>
                     <td style={CELL}><ListValue list={row.college_list} /></td>
                     <td style={CELL}><EssayValue essays={row.essays} /></td>
                     <td style={CELL}><RecordValue row={row} navigate={navigate} style={{ margin: "-4px 0" }} /></td>
@@ -400,7 +369,6 @@ export function CaseloadCards({ rows, marksFor, navigate }) {
     <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12, gridTemplateColumns: CARD_GRID }}>
       {rows.map((row) => {
         const marks = marksFor(row);
-        const quest = questCell(row.quest);
         return (
           <li key={row.student_id} style={{ minWidth: 0 }}>
             <Card style={{ padding: 0, height: "100%", boxShadow: marks.length ? `inset 3px 0 0 ${AMBER_TEXT}` : "none" }}>
@@ -421,11 +389,6 @@ export function CaseloadCards({ rows, marksFor, navigate }) {
                 ) : (
                   <dl style={{ margin: 0, paddingTop: 8, borderTop: `1px solid ${BORDER}`, display: "grid",
                     gridTemplateColumns: "minmax(0, 6rem) minmax(0, 1fr)", gap: "6px 10px", alignItems: "center" }}>
-                    <dt style={TERM}>Quest</dt>
-                    <dd style={{ ...VALUE, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 12px" }}>
-                      <span><QuestValue quest={row.quest} /></span>
-                      {!quest.quiet && <span><StreakValue quest={row.quest} spelled /></span>}
-                    </dd>
                     <dt style={TERM}>College list</dt>
                     <dd style={VALUE}><ListValue list={row.college_list} labelled /></dd>
                     <dt style={TERM}>Essays</dt>
@@ -450,7 +413,7 @@ function Bar({ w, h = 14, style }) {
 }
 
 const SKELETON_COLUMNS = `minmax(${STUDENT_MIN}rem, 1fr) ${COLS.slice(1).map((c) => `${c.width}rem`).join(" ")}`;
-const SKELETON_WIDTHS = ["70%", "35%", "80%", "55%", "85%", "75%", "80%", "60%"];
+const SKELETON_WIDTHS = ["70%", "35%", "85%", "75%", "80%", "60%"];
 
 /** The caseload's shape while it loads. Decorative: the page says it is
  *  loading. The shimmer stops under reduced motion. */

@@ -25,7 +25,7 @@ from typing import Optional
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 from app.nodes.agents.outreach import pages
-from app.nodes.quest.common import clean_text
+from app.nodes.common import clean_text
 
 LANES = ("scholarship", "activity")
 KINDS = ("scholarship", "summer_program", "competition", "research", "internship", "volunteering", "other")

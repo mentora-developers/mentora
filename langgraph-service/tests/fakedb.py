@@ -1,14 +1,12 @@
 """In-memory stand-in for the supabase-py client, for the flow tests.
 
 Implements the query-builder subset the code uses, the unique constraints that
-matter (one open quest, one task per slot, one check-in per task, one memory per
-dedupe key, one first email per address, per canonical recipient and per
-sending Gmail address, and the primary keys in KEYS), the
+matter (one memory per dedupe key, one first email per address, per canonical
+recipient and per sending Gmail address, and the primary keys in KEYS), the
 outreach tables' CHECK constraints, interview_mocks' (and its unique
-conversation_id), ON DELETE CASCADE for quests (SET NULL for
-an outreach card), and
-Python mirrors of the Quest SQL functions, of the memory ones (recall_memories
-through rank.py, and the guarded saves) and of the agents' budget ones. These are mirrors: they let the Python around the database be
+conversation_id), ON DELETE SET NULL for an outreach card, and Python mirrors
+of the memory SQL functions (recall_memories through rank.py, and the guarded
+saves) and of the agents' budget ones. These are mirrors: they let the Python around the database be
 tested, and say nothing about the SQL itself.
 """
 import copy
@@ -17,16 +15,6 @@ from datetime import datetime, timezone
 from types import SimpleNamespace as NS
 
 DEFAULTS = {
-    "quests": {"summary": "", "goal_kind": "other", "status": "draft", "daily_minutes": 30,
-               "rest_days": [], "schedule": [], "start_date": None, "paused_on": None, "ended_on": None,
-               "hard_deadline": None, "add_to_portfolio": True, "portfolio_draft": None,
-               "portfolio_activity_id": None, "started_at": None, "completed_at": None, "direction": ""},
-    "quest_milestones": {"description": "", "status": "pending", "completed_at": None},
-    "quest_tasks": {"detail": "", "est_minutes": 15, "fallback": False, "status": "open", "done_on": None,
-                    "resources": None, "resources_at": None},
-    "quest_checkins": {"advisor_reply": "", "followup": None, "followup_answer": None, "thin": False,
-                       "on_time": False, "xp_awarded": 0},
-    "quest_stats": {"xp": 0, "streak": 0, "streak_date": None, "best_streak": 0},
     "student_activities": {},
     # 20260930_agents_outreach.sql
     "outreach_contacts": {"stage": "to_contact", "created_by": "student", "title": "", "organization": "",
@@ -51,8 +39,6 @@ NOW_DEFAULTS = {
     "outreach_sends": ("sent_at",),
     "interview_mocks": ("started_at", "updated_at"),
 }
-OPEN = {"draft", "active", "paused"}
-DEV_EMAILS = {"app.mentora.ai@gmail.com"}
 # agent_bump_usage's own list (20260930_agents_outreach.sql).
 AGENT_DEV_EMAILS = {"app.mentora.ai@gmail.com", "kwu.1600@gmail.com"}
 # Tables whose primary key is not an id column: a duplicate insert is refused,
@@ -166,8 +152,7 @@ class Violation(Exception):
 
 class FakeDB:
     def __init__(self):
-        self.t = {k: [] for k in ["profiles", "quests", "quest_milestones", "quest_tasks", "quest_checkins",
-                                  "quest_stats", "quest_usage", "student_activities", "student_awards",
+        self.t = {k: [] for k in ["profiles", "student_activities", "student_awards",
                                   "student_courses", "student_test_scores", "student_memories",
                                   "chat_sessions", "agent_usage", "google_connections",
                                   "outreach_contacts", "outreach_tries", "outreach_sends",
@@ -195,15 +180,6 @@ class FakeDB:
             cols = KEYS[table]
             if any(all(str(r.get(c)) == str(row.get(c)) for c in cols) for r in rows):
                 raise Violation(f"duplicate key value violates unique constraint {table}_pkey")
-        if table == "quests" and row.get("status") in OPEN:
-            if any(r["user_id"] == row["user_id"] and r["status"] in OPEN for r in rows):
-                raise Violation("duplicate key value violates unique constraint quests_one_open_per_user")
-        if table == "quest_tasks":
-            if any(r["quest_id"] == row["quest_id"] and r["slot"] == row["slot"] for r in rows):
-                raise Violation("duplicate key quest_tasks_quest_id_slot_key")
-        if table == "quest_checkins":
-            if any(r["task_id"] == row["task_id"] for r in rows):
-                raise Violation("duplicate key quest_checkins_task_id_key")
         if table == "student_memories":
             if any(r["user_id"] == row["user_id"] and r["dedupe_key"] == row["dedupe_key"] for r in rows):
                 raise Violation("duplicate key student_memories_user_id_dedupe_key_key")
@@ -211,9 +187,6 @@ class FakeDB:
                 raise Violation("check constraint on student_memories")
             if len(row.get("embedding") or []) != 1536:
                 raise Violation("expected 1536 dimensions")
-        if table == "quest_milestones":
-            if any(r["quest_id"] == row["quest_id"] and r["position"] == row["position"] for r in rows):
-                raise Violation("duplicate key quest_milestones_quest_id_position_key")
         if table in OUTREACH_CHECKS:
             for col, ok in OUTREACH_CHECKS[table].items():
                 if not ok(row.get(col)):
@@ -249,10 +222,6 @@ class FakeDB:
                 for r in self.t[child]:
                     if r.get("contact_id") in ids:
                         r["contact_id"] = None
-        if table == "quests":
-            ids = {r["id"] for r in deleted}
-            for child in ("quest_milestones", "quest_tasks", "quest_checkins"):
-                self.t[child] = [r for r in self.t[child] if r.get("quest_id") not in ids]
 
 
 def _match(row, filters):
@@ -416,7 +385,7 @@ class RPC:
         got = R.rank(rows, p_embedding, crude_lexemes(p_query), now=now, settings=settings,
                      limit=p_limit, exclude_key=p_exclude_key)
         return [{"id": g["id"], "body": g["body"], "context": g.get("context", ""), "source": g["source"],
-                 "quest_id": g.get("quest_id"), "created_at": g["created_at"].isoformat(),
+                 "created_at": g["created_at"].isoformat(),
                  "similarity": g["similarity"], "matched": g["matched"], "score": g["score"]} for g in got]
 
     def _guard_ok(self, p_user_id, p_started):
@@ -457,25 +426,6 @@ class RPC:
         self.db.t["student_memories"] = [r for r in self.db.t["student_memories"] if r["id"] not in doomed]
         return len(doomed)
 
-    def _quest_bump_usage(self, p_user_id, p_kind, p_bucket, p_limit):
-        if self.db.emails.get(p_user_id) in DEV_EMAILS:
-            return {"allowed": True, "used": 0, "limit": p_limit}
-        rows = self.db.t["quest_usage"]
-        row = next((r for r in rows if r["user_id"] == p_user_id and r["kind"] == p_kind and r["bucket"] == p_bucket), None)
-        if row is None:
-            row = {"user_id": p_user_id, "kind": p_kind, "bucket": p_bucket, "used": 0}
-            rows.append(row)
-        if row["used"] >= p_limit:
-            return {"allowed": False, "used": row["used"], "limit": p_limit}
-        row["used"] += 1
-        return {"allowed": True, "used": row["used"], "limit": p_limit}
-
-    def _quest_refund_usage(self, p_user_id, p_kind, p_bucket):
-        for r in self.db.t["quest_usage"]:
-            if r["user_id"] == p_user_id and r["kind"] == p_kind and r["bucket"] == p_bucket:
-                r["used"] = max(0, r["used"] - 1)
-        return None
-
     def _agent_bump_usage(self, p_user_id, p_agent, p_kind, p_bucket, p_limit):
         if self.db.emails.get(p_user_id) in AGENT_DEV_EMAILS:
             return {"allowed": True, "used": 0, "limit": p_limit}
@@ -495,66 +445,3 @@ class RPC:
             if r["user_id"] == p_user_id and r["agent"] == p_agent and r["kind"] == p_kind and r["bucket"] == p_bucket:
                 r["used"] = max(0, r["used"] - 1)
         return None
-
-    def _quest_complete_task(self, p_user_id, p_task_id, p_body, p_thin, p_today, p_on_time,
-                             p_streak_alive, p_task_xp, p_milestone_xp, p_quest_xp):
-        db = self.db
-        task = next((t for t in db.t["quest_tasks"] if t["id"] == p_task_id and t["user_id"] == p_user_id), None)
-        if not task:
-            return {"ok": False, "error": "not_found"}
-        if task["status"] == "done":
-            c = next((c for c in db.t["quest_checkins"] if c["task_id"] == task["id"]), None)
-            return {"ok": True, "already": True, "checkin_id": c["id"] if c else None}
-        q = next((q for q in db.t["quests"] if q["id"] == task["quest_id"] and q["user_id"] == p_user_id), None)
-        if not q or q["status"] != "active":
-            return {"ok": False, "error": "not_active"}
-        cid = str(uuid.uuid4())
-        db.t["quest_checkins"].append({**DEFAULTS["quest_checkins"], "id": cid, "user_id": p_user_id,
-                                       "quest_id": task["quest_id"], "task_id": task["id"], "body": p_body,
-                                       "thin": p_thin, "on_time": p_on_time,
-                                       "created_at": datetime.now(timezone.utc).isoformat() + f"-{len(db.t['quest_checkins']):05d}"})
-        task["status"], task["done_on"] = "done", p_today
-        xp = p_task_xp
-        ms = next(m for m in db.t["quest_milestones"] if m["id"] == task["milestone_id"])
-        done_count = sum(1 for t in db.t["quest_tasks"] if t["milestone_id"] == ms["id"] and t["status"] == "done")
-        ms_completed = q_completed = False
-        if done_count >= ms["expected_days"] and ms["status"] != "done":
-            ms["status"], ms["completed_at"] = "done", datetime.now(timezone.utc).isoformat()
-            ms_completed = True
-            xp += p_milestone_xp
-        if ms_completed:
-            remaining = sum(1 for m in db.t["quest_milestones"] if m["quest_id"] == q["id"] and m["status"] != "done")
-            if remaining == 0 and q["status"] == "active":
-                q["status"], q["ended_on"] = "completed", p_today
-                q["completed_at"] = datetime.now(timezone.utc).isoformat()
-                q_completed = True
-                xp += p_quest_xp
-        stats = next((s for s in db.t["quest_stats"] if s["user_id"] == p_user_id), None)
-        if stats is None:
-            stats = {**DEFAULTS["quest_stats"], "user_id": p_user_id}
-            db.t["quest_stats"].append(stats)
-        new_streak, new_date = stats["streak"], stats["streak_date"]
-        if p_on_time and (stats["streak_date"] is None or stats["streak_date"] < p_today):
-            new_streak = stats["streak"] + 1 if p_streak_alive else 1
-            new_date = p_today
-        stats.update(xp=stats["xp"] + xp, streak=new_streak, streak_date=new_date,
-                     best_streak=max(stats["best_streak"], new_streak))
-        next(c for c in db.t["quest_checkins"] if c["id"] == cid)["xp_awarded"] = xp
-        return {"ok": True, "already": False, "checkin_id": cid, "xp_gained": xp, "xp": stats["xp"],
-                "streak": stats["streak"], "best_streak": stats["best_streak"],
-                "milestone_completed": ms["position"] if ms_completed else None,
-                "quest_completed": q_completed}
-
-    def _quest_answer_followup(self, p_user_id, p_checkin_id, p_answer, p_bonus_xp):
-        c = next((c for c in self.db.t["quest_checkins"] if c["id"] == p_checkin_id and c["user_id"] == p_user_id
-                  and c.get("followup") and c.get("followup_answer") is None), None)
-        if not c:
-            return {"ok": False}
-        c["followup_answer"] = p_answer
-        c["xp_awarded"] += p_bonus_xp
-        stats = next((s for s in self.db.t["quest_stats"] if s["user_id"] == p_user_id), None)
-        if stats is None:
-            stats = {**DEFAULTS["quest_stats"], "user_id": p_user_id}
-            self.db.t["quest_stats"].append(stats)
-        stats["xp"] += p_bonus_xp
-        return {"ok": True, "xp_gained": p_bonus_xp, "xp": stats["xp"]}

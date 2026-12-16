@@ -3,12 +3,8 @@ Allow: /
 Disallow: /auth
 Disallow: /agents
 Disallow: /onboarding
-Disallow: /scorecard
 Disallow: /chat
 Disallow: /profile
-Disallow: /research
-Disallow: /quest
-Disallow: /roadmap
 Disallow: /portfolio
 
 Sitemap: https://mentorable.net/sitemap.xml

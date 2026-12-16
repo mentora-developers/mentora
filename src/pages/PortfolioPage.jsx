@@ -443,40 +443,6 @@ function RecordList({ children }) {
 /** A row of fields that wraps as the card narrows. */
 const fieldRow = { display: "flex", gap: 10, alignItems: "flex-start", flexWrap: "wrap" };
 
-// ─── Kept for ScorecardPage, which renders this beside its portfolio banner ───
-export function LearnMore() {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [open]);
-  return (
-    <span ref={ref} style={{ position: "relative", display: "inline-flex", verticalAlign: "middle" }}>
-      <button onClick={() => setOpen((o) => !o)} aria-label="What is the portfolio for?" className={FOCUS_CLASS}
-        style={{ width: 24, height: 24, borderRadius: "50%", border: `1.5px solid ${TEXT_MUTED}`, background: WHITE,
-          color: TEXT_MUTED, fontFamily: SANS, fontSize: "0.9rem", fontWeight: 800, cursor: "pointer",
-          display: "inline-flex", alignItems: "center", justifyContent: "center", padding: 0, lineHeight: 1 }}>
-        ?
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }} transition={{ duration: 0.15 }}
-            style={{ position: "absolute", top: 30, left: "50%", transform: "translateX(-50%)", zIndex: 50, width: 290,
-              background: WHITE, border: `1px solid ${BORDER}`, borderRadius: RADIUS.control, padding: "12px 14px",
-              boxShadow: "0 12px 32px rgba(20,20,19,0.12)" }}>
-            <p style={{ fontFamily: SANS, fontSize: "0.95rem", fontWeight: 500, color: TEXT_MID, lineHeight: 1.55, margin: 0 }}>
-              Your portfolio is the record Mentorable reasons from: your grades, scores, classes, activities and awards. The more of it is filled in, the more specific its advice can be.
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </span>
-  );
-}
-
 // ─── Academics ────────────────────────────────────────────────────────────────
 
 /** GPA saves itself like everything else: when a field loses focus, and as
