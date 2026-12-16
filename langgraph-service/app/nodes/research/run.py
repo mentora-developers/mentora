@@ -23,7 +23,6 @@ from app import costs
 from app.config import BRAVE_API_KEY
 from app.llm import _anthropic  # the shared client: 120 s timeout, the SDK's own retries
 from app.db.supabase import get_supabase
-from app.nodes.memory.synthesize import maybe_refresh_living_profile
 from app.models import SONNET
 
 logger = logging.getLogger(__name__)
@@ -160,9 +159,6 @@ async def run_research(user_id: str, query: str, session_id: str) -> dict:
     """
     supabase = get_supabase()
     normalized = query.strip()
-
-    # Living profile: refresh in the background if enough activity has accrued.
-    await maybe_refresh_living_profile(user_id)
 
     # ── 1. Cache check ────────────────────────────────────────────────────────
     seven_days_ago = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
